@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CANVAS PRINT — In Ấn Sáng Tạo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- CURSOR FOLLOWER -->
+<!-- ═══════════════════════════════════════ -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- NAVIGATION -->
+<!-- ═══════════════════════════════════════ -->
+<nav class="nav" id="mainNav">
+  <a href="#" class="nav-logo">
+    <span class="logo-mark">C</span>
+    <span class="logo-text">ANVAS</span>
+    <span class="logo-sub">PRINT</span>
+  </a>
+  <div class="nav-links">
+    <a href="#services">Dịch vụ</a>
+    <a href="#cup-showcase">In Ly Nhựa</a>
+    <a href="#portfolio">Portfolio</a>
+    <a href="#contact">Liên hệ</a>
+  </div>
+  <a href="#contact" class="nav-cta">Báo giá ngay <span class="arrow">→</span></a>
+  <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#services" onclick="closeMobileMenu()">Dịch vụ</a>
+  <a href="#cup-showcase" onclick="closeMobileMenu()">In Ly Nhựa</a>
+  <a href="#portfolio" onclick="closeMobileMenu()">Portfolio</a>
+  <a href="#contact" onclick="closeMobileMenu()">Liên hệ</a>
+  <a href="#contact" class="mobile-cta" onclick="closeMobileMenu()">Báo giá ngay →</a>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- HERO SECTION -->
+<!-- ═══════════════════════════════════════ -->
+<section class="hero" id="hero">
+  <!-- Background noise texture -->
+  <div class="hero-noise"></div>
+  <!-- Animated grid lines -->
+  <div class="hero-grid"></div>
+
+  <!-- Campaign mode (toggle with JS data) -->
+  <div class="hero-campaign" id="heroCampaign" style="display:none">
+    <div class="campaign-badge">🔥 CAMPAIGN ĐANG CHẠY</div>
+    <h1 class="campaign-title" id="campaignTitle">FLASH SALE<br>IN LY NHỰA</h1>
+    <p class="campaign-sub" id="campaignSub">Giảm 30% đơn từ 1.000 ly — chỉ trong 72 giờ</p>
+    <div class="campaign-countdown" id="countdown">
+      <div class="cd-block"><span id="cd-h">47</span><small>giờ</small></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-block"><span id="cd-m">23</span><small>phút</small></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-block"><span id="cd-s">11</span><small>giây</small></div>
+    </div>
+    <a href="#contact" class="btn-primary">Đặt ngay — ưu đãi có hạn</a>
+  </div>
+
+  <!-- Default (no campaign) mode -->
+  <div class="hero-default" id="heroDefault">
+    <div class="hero-eyebrow">
+      <span class="eyebrow-line"></span>
+      <span>Studio In Ấn Sáng Tạo</span>
+    </div>
+    <h1 class="hero-title">
+      <span class="ht-line" data-delay="0">TỪ Ý</span>
+      <span class="ht-line accent" data-delay="0.12">TƯỞNG</span>
+      <span class="ht-line" data-delay="0.22">ĐẾN</span>
+      <span class="ht-line stroke-text" data-delay="0.32">THỰC TẾ</span>
+    </h1>
+    <p class="hero-sub">In ly nhựa · Bảng hiệu · Bao bì · Namecard · Tờ rơi<br>Chất lượng agency — giá xưởng sản xuất</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">Báo giá miễn phí →</a>
+      <a href="#cup-showcase" class="btn-ghost">Xem sản phẩm</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-n">500<sup>+</sup></span><span class="stat-l">Khách hàng</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-n">8</span><span class="stat-l">Năm kinh nghiệm</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-n">24h</span><span class="stat-l">Giao hàng nhanh</span></div>
+    </div>
+  </div>
+
+  <!-- Hero visual -->
+  <div class="hero-visual">
+    <div class="cup-hero-wrap" id="cupHeroWrap">
+      <div class="cup-glow"></div>
+      <div class="cup cup-back-l"></div>
+      <div class="cup cup-back-r"></div>
+      <div class="cup cup-main">
+        <div class="cup-label">
+          <div class="cup-label-brand">YOUR<br>BRAND</div>
+          <div class="cup-label-line"></div>
+        </div>
+        <div class="cup-shine"></div>
+      </div>
+      <div class="cup-shadow"></div>
+    </div>
+    <!-- Floating tags -->
+    <div class="float-tag ft1">Full color</div>
+    <div class="float-tag ft2">MOQ thấp</div>
+    <div class="float-tag ft3">24h giao</div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- MARQUEE TICKER -->
+<!-- ═══════════════════════════════════════ -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <span>In Ly Nhựa</span><span class="sep">✦</span>
+    <span>Bảng Hiệu Alu</span><span class="sep">✦</span>
+    <span>Bao Bì Thực Phẩm</span><span class="sep">✦</span>
+    <span>Tờ Rơi A5/A4</span><span class="sep">✦</span>
+    <span>Name Card UV</span><span class="sep">✦</span>
+    <span>Standee Quảng Cáo</span><span class="sep">✦</span>
+    <span>In Offset Chất Lượng</span><span class="sep">✦</span>
+    <span>In Ly Nhựa</span><span class="sep">✦</span>
+    <span>Bảng Hiệu Alu</span><span class="sep">✦</span>
+    <span>Bao Bì Thực Phẩm</span><span class="sep">✦</span>
+    <span>Tờ Rơi A5/A4</span><span class="sep">✦</span>
+    <span>Name Card UV</span><span class="sep">✦</span>
+    <span>Standee Quảng Cáo</span><span class="sep">✦</span>
+    <span>In Offset Chất Lượng</span><span class="sep">✦</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SERVICES SECTION -->
+<!-- ═══════════════════════════════════════ -->
+<section class="services" id="services">
+  <div class="services-header">
+    <div class="section-label">02 — DỊCH VỤ</div>
+    <h2 class="section-title">Chúng tôi làm<br><em>được những gì</em></h2>
+  </div>
+
+  <div class="services-grid">
+
+    <div class="service-card sc-featured" data-service="cup">
+      <div class="sc-number">01</div>
+      <div class="sc-content">
+        <h3>In Ly Nhựa</h3>
+        <p>Từ 150ml đến 700ml, in offset độ phân giải cao, màu sắc trung thực. MOQ linh hoạt, phù hợp từ quán nhỏ đến chuỗi lớn.</p>
+        <ul class="sc-specs">
+          <li>Offset, Flexo, Kỹ thuật số</li>
+          <li>Ly PP, PET, Giấy</li>
+          <li>MOQ từ 500 ly</li>
+        </ul>
+      </div>
+      <a href="#contact" class="sc-cta">Báo giá ngay →</a>
+      <div class="sc-badge">⭐ Chủ lực</div>
+      <div class="sc-bg-num">01</div>
+    </div>
+
+    <div class="service-card" data-service="signage">
+      <div class="sc-number">02</div>
+      <div class="sc-content">
+        <h3>Thi Công Bảng Hiệu</h3>
+        <p>Bảng hiệu Alu, Mica, Led hộp, bảng chữ nổi Inox. Thiết kế miễn phí, thi công toàn quốc.</p>
+      </div>
+      <a href="#contact" class="sc-cta">Xem thêm →</a>
+      <div class="sc-bg-num">02</div>
+    </div>
+
+    <div class="service-card" data-service="packaging">
+      <div class="sc-number">03</div>
+      <div class="sc-content">
+        <h3>In Ấn Bao Bì</h3>
+        <p>Hộp giấy, túi giấy, tem nhãn, bao bì thực phẩm — chuẩn FDA, in màu đẹp, cắt die-cut sắc nét.</p>
+      </div>
+      <a href="#contact" class="sc-cta">Xem thêm →</a>
+      <div class="sc-bg-num">03</div>
+    </div>
+
+    <div class="service-card" data-service="print">
+      <div class="sc-number">04</div>
+      <div class="sc-content">
+        <h3>In Ấn Quảng Cáo</h3>
+        <p>Tờ rơi, catalogue, brochure, poster — in offset hoặc kỹ thuật số, số lượng linh hoạt từ 50 tờ.</p>
+      </div>
+      <a href="#contact" class="sc-cta">Xem thêm →</a>
+      <div class="sc-bg-num">04</div>
+    </div>
+
+    <div class="service-card" data-service="namecard">
+      <div class="sc-number">05</div>
+      <div class="sc-content">
+        <h3>Namecard & Tem Nhãn</h3>
+        <p>Name card cao cấp — UV cục bộ, nổi, mạ vàng, giấy đặc biệt. Tem nhãn chống nước, chống giả.</p>
+      </div>
+      <a href="#contact" class="sc-cta">Xem thêm →</a>
+      <div class="sc-bg-num">05</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- CUP SHOWCASE SECTION -->
+<!-- ═══════════════════════════════════════ -->
+<section class="cup-showcase" id="cup-showcase">
+  <div class="cs-bg-text">LY NHỰA</div>
+
+  <div class="cs-layout">
+    <div class="cs-info">
+      <div class="section-label light">03 — SẢN PHẨM CHỦ LỰC</div>
+      <h2 class="cs-title">IN LY NHỰA<br><span class="accent">CHẤT LƯỢNG CAO</span></h2>
+      <p class="cs-desc">Chuyên in ly nhựa số lượng lớn cho chuỗi trà sữa, cafe, thương hiệu F&B. Màu sắc bền đẹp, không phai — đảm bảo an toàn thực phẩm.</p>
+
+      <div class="cs-specs-grid">
+        <div class="spec-item">
+          <span class="spec-icon">🎨</span>
+          <span class="spec-label">Lên đến CMYK + 2 màu spot</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-icon">📦</span>
+          <span class="spec-label">MOQ từ 500 ly/đơn</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-icon">⚡</span>
+          <span class="spec-label">Sản xuất 7–14 ngày làm việc</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-icon">✅</span>
+          <span class="spec-label">Chứng nhận an toàn thực phẩm</span>
+        </div>
+      </div>
+
+      <div class="cs-sizes">
+        <button class="size-btn active" data-size="150">150ml</button>
+        <button class="size-btn" data-size="250">250ml</button>
+        <button class="size-btn" data-size="350">350ml</button>
+        <button class="size-btn" data-size="500">500ml</button>
+        <button class="size-btn" data-size="700">700ml</button>
+      </div>
+
+      <a href="#contact" class="btn-primary">Yêu cầu mẫu thử miễn phí →</a>
+    </div>
+
+    <!-- Cup carousel -->
+    <div class="cs-visual">
+      <div class="cup-carousel" id="cupCarousel">
+        <div class="cc-track" id="ccTrack">
+          <div class="cc-slide active">
+            <div class="cc-cup style-1">
+              <div class="cc-cup-body">
+                <div class="cc-label cc-l1">
+                  <div class="cc-brand">BUBBLE TEA</div>
+                  <div class="cc-tagline">Premium Quality</div>
+                </div>
+              </div>
+              <div class="cc-base"></div>
+            </div>
+            <div class="cc-caption">Trà sữa / F&B — Ly 500ml</div>
+          </div>
+          <div class="cc-slide">
+            <div class="cc-cup style-2">
+              <div class="cc-cup-body">
+                <div class="cc-label cc-l2">
+                  <div class="cc-brand">CAFÉ</div>
+                  <div class="cc-tagline">Est. 2019</div>
+                </div>
+              </div>
+              <div class="cc-base"></div>
+            </div>
+            <div class="cc-caption">Cafe / Đồ uống — Ly 350ml</div>
+          </div>
+          <div class="cc-slide">
+            <div class="cc-cup style-3">
+              <div class="cc-cup-body">
+                <div class="cc-label cc-l3">
+                  <div class="cc-brand">FRESH</div>
+                  <div class="cc-tagline">JUICE BAR</div>
+                </div>
+              </div>
+              <div class="cc-base"></div>
+            </div>
+            <div class="cc-caption">Nước ép / Smoothie — Ly 700ml</div>
+          </div>
+        </div>
+        <div class="cc-controls">
+          <button class="cc-btn" id="ccPrev">←</button>
+          <div class="cc-dots" id="ccDots">
+            <button class="cc-dot active" data-idx="0"></button>
+            <button class="cc-dot" data-idx="1"></button>
+            <button class="cc-dot" data-idx="2"></button>
+          </div>
+          <button class="cc-btn" id="ccNext">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- PROCESS SECTION (Scroll storytelling) -->
+<!-- ═══════════════════════════════════════ -->
+<section class="process" id="process">
+  <div class="process-header">
+    <div class="section-label">04 — QUY TRÌNH</div>
+    <h2 class="section-title">4 bước<br><em>đơn giản</em></h2>
+  </div>
+  <div class="process-steps">
+    <div class="ps-item" data-step="1">
+      <div class="ps-num">01</div>
+      <div class="ps-content">
+        <h3>Gửi yêu cầu</h3>
+        <p>Mô tả sản phẩm cần in, số lượng, deadline — qua Zalo, email hoặc form báo giá.</p>
+      </div>
+      <div class="ps-connector"></div>
+    </div>
+    <div class="ps-item" data-step="2">
+      <div class="ps-num">02</div>
+      <div class="ps-content">
+        <h3>Nhận báo giá & thiết kế</h3>
+        <p>Trong 2 giờ, bạn nhận báo giá chi tiết. Đội thiết kế hỗ trợ file artwork miễn phí.</p>
+      </div>
+      <div class="ps-connector"></div>
+    </div>
+    <div class="ps-item" data-step="3">
+      <div class="ps-num">03</div>
+      <div class="ps-content">
+        <h3>Duyệt mẫu & sản xuất</h3>
+        <p>Xem mẫu in thử (proofing) trước khi chạy loạt. Sản xuất nhanh, đúng tiến độ.</p>
+      </div>
+      <div class="ps-connector"></div>
+    </div>
+    <div class="ps-item" data-step="4">
+      <div class="ps-num">04</div>
+      <div class="ps-content">
+        <h3>Giao hàng tận nơi</h3>
+        <p>Đóng gói cẩn thận, giao toàn quốc. Hỗ trợ sau bán hàng — đổi trả nếu lỗi in.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- PORTFOLIO / WORK -->
+<!-- ═══════════════════════════════════════ -->
+<section class="portfolio" id="portfolio">
+  <div class="port-header">
+    <div class="section-label">05 — CÔNG TRÌNH</div>
+    <h2 class="section-title">Một số<br><em>dự án tiêu biểu</em></h2>
+    <div class="port-filter">
+      <button class="filter-btn active" data-filter="all">Tất cả</button>
+      <button class="filter-btn" data-filter="cup">Ly nhựa</button>
+      <button class="filter-btn" data-filter="signage">Bảng hiệu</button>
+      <button class="filter-btn" data-filter="packaging">Bao bì</button>
+      <button class="filter-btn" data-filter="print">In ấn</button>
+    </div>
+  </div>
+
+  <div class="port-grid" id="portGrid">
+    <div class="port-item pi-tall" data-cat="cup">
+      <div class="pi-inner">
+        <div class="pi-mockup pm-cup1"></div>
+        <div class="pi-overlay">
+          <span class="pi-cat">In Ly Nhựa</span>
+          <h4>Chuỗi Trà Sữa BOBA</h4>
+          <p>10,000 ly/tháng · Ly 500ml · 4 màu</p>
+        </div>
+      </div>
+    </div>
+    <div class="port-item" data-cat="signage">
+      <div class="pi-inner">
+        <div class="pi-mockup pm-sign1"></div>
+        <div class="pi-overlay">
+          <span class="pi-cat">Bảng Hiệu</span>
+          <h4>Bảng hiệu LED chuỗi spa</h4>
+          <p>15 chi nhánh toàn quốc</p>
+        </div>
+      </div>
+    </div>
+    <div class="port-item" data-cat="packaging">
+      <div class="pi-inner">
+        <div class="pi-mockup pm-pack1"></div>
+        <div class="pi-overlay">
+          <span class="pi-cat">Bao Bì</span>
+          <h4>Hộp bánh Trung Thu cao cấp</h4>
+          <p>In offset 5 màu · Mạ vàng</p>
+        </div>
+      </div>
+    </div>
+    <div class="port-item pi-wide" data-cat="cup">
+      <div class="pi-inner">
+        <div class="pi-mockup pm-cup2"></div>
+        <div class="pi-overlay">
+          <span class="pi-cat">In Ly Nhựa</span>
+          <h4>CAFÉ HIGHLAND style</h4>
+          <p>50,000 ly · Thiết kế độc quyền</p>
+        </div>
+      </div>
+    </div>
+    <div class="port-item" data-cat="print">
+      <div class="pi-inner">
+        <div class="pi-mockup pm-print1"></div>
+        <div class="pi-overlay">
+          <span class="pi-cat">In Ấn</span>
+          <h4>Catalogue thương hiệu mỹ phẩm</h4>
+          <p>48 trang · Giấy mỹ thuật 200gsm</p>
+        </div>
+      </div>
+    </div>
+    <div class="port-item" data-cat="packaging">
+      <div class="pi-inner">
+        <div class="pi-mockup pm-pack2"></div>
+        <div class="pi-overlay">
+          <span class="pi-cat">Bao Bì</span>
+          <h4>Túi giấy thương hiệu thời trang</h4>
+          <p>Kraft nâu + in 2 màu Pantone</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- TESTIMONIALS / TRUST -->
+<!-- ═══════════════════════════════════════ -->
+<section class="trust" id="trust">
+  <div class="trust-inner">
+    <div class="section-label">06 — KHÁCH HÀNG NÓI GÌ</div>
+    <div class="testimonials-track">
+      <div class="testimonial">
+        <div class="t-quote">"</div>
+        <p>Đã hợp tác in ly nhựa 2 năm nay, chất lượng ổn định, màu sắc đẹp hơn so với nhà cung cấp cũ. Giao hàng luôn đúng hẹn.</p>
+        <div class="t-author">
+          <div class="t-avatar">NL</div>
+          <div><strong>Nguyễn Lan</strong><br><small>Chủ chuỗi trà sữa — TP.HCM</small></div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <div class="t-quote">"</div>
+        <p>Báo giá nhanh, thiết kế hỗ trợ nhiệt tình. In bảng hiệu rất đẹp, thi công sạch sẽ. Sẽ tiếp tục hợp tác lâu dài.</p>
+        <div class="t-author">
+          <div class="t-avatar">TM</div>
+          <div><strong>Trần Minh</strong><br><small>Quản lý thương hiệu — Hà Nội</small></div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <div class="t-quote">"</div>
+        <p>Lần đầu làm bao bì cho sản phẩm, team tư vấn rất cặn kẽ từ chất liệu đến kỹ thuật in. Hộp sản phẩm ra rất đẹp và chuyên nghiệp.</p>
+        <div class="t-author">
+          <div class="t-avatar">HT</div>
+          <div><strong>Hà Thu</strong><br><small>Founder thương hiệu mỹ phẩm</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- CONTACT / CTA SECTION -->
+<!-- ═══════════════════════════════════════ -->
+<section class="contact" id="contact">
+  <div class="contact-inner">
+    <div class="contact-left">
+      <div class="section-label light">07 — BÁO GIÁ & LIÊN HỆ</div>
+      <h2 class="contact-title">Bắt đầu<br>dự án của bạn<br><span class="accent">hôm nay.</span></h2>
+      <div class="contact-info">
+        <div class="ci-item">
+          <span class="ci-icon">📞</span>
+          <div><strong>Hotline</strong><br>0909 XXX XXX</div>
+        </div>
+        <div class="ci-item">
+          <span class="ci-icon">💬</span>
+          <div><strong>Zalo</strong><br>0909 XXX XXX</div>
+        </div>
+        <div class="ci-item">
+          <span class="ci-icon">📧</span>
+          <div><strong>Email</strong><br>info@canvasprint.vn</div>
+        </div>
+        <div class="ci-item">
+          <span class="ci-icon">📍</span>
+          <div><strong>Địa chỉ</strong><br>123 Đường ABC, Quận 1, TP.HCM</div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-right">
+      <form class="quote-form" id="quoteForm">
+        <div class="form-group">
+          <label>Họ tên *</label>
+          <input type="text" placeholder="Nguyễn Văn A" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Số điện thoại *</label>
+            <input type="tel" placeholder="0909 XXX XXX" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" placeholder="email@cty.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Dịch vụ cần báo giá *</label>
+          <select required>
+            <option value="">Chọn dịch vụ...</option>
+            <option value="cup">In Ly Nhựa ⭐</option>
+            <option value="signage">Thi công bảng hiệu</option>
+            <option value="packaging">In ấn bao bì</option>
+            <option value="print">In tờ rơi / Namecard</option>
+            <option value="other">Khác</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Mô tả yêu cầu</label>
+          <textarea placeholder="Số lượng, kích thước, deadline... (càng chi tiết càng tốt)" rows="4"></textarea>
+        </div>
+        <button type="submit" class="btn-primary btn-full">
+          <span>Gửi yêu cầu báo giá →</span>
+        </button>
+        <p class="form-note">Phản hồi trong vòng 2 giờ làm việc</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- FOOTER -->
+<!-- ═══════════════════════════════════════ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <span class="logo-mark">C</span>
+        <span class="logo-text">ANVAS</span>
+        <span class="logo-sub">PRINT</span>
+      </div>
+      <p>Studio in ấn sáng tạo — chuyên in ly nhựa, bảng hiệu, bao bì và ấn phẩm quảng cáo cao cấp.</p>
+      <div class="footer-social">
+        <a href="#" class="social-btn">FB</a>
+        <a href="#" class="social-btn">TT</a>
+        <a href="#" class="social-btn">ZL</a>
+        <a href="#" class="social-btn">YT</a>
+      </div>
+    </div>
+    <div class="footer-links">
+      <h4>Dịch vụ</h4>
+      <a href="#">In Ly Nhựa</a>
+      <a href="#">Thi Công Bảng Hiệu</a>
+      <a href="#">In Ấn Bao Bì</a>
+      <a href="#">In Tờ Rơi</a>
+      <a href="#">Name Card</a>
+    </div>
+    <div class="footer-links">
+      <h4>Công ty</h4>
+      <a href="#">Về chúng tôi</a>
+      <a href="#">Portfolio</a>
+      <a href="#">Quy trình làm việc</a>
+      <a href="#">Blog in ấn</a>
+      <a href="#">Tuyển dụng</a>
+    </div>
+    <div class="footer-links">
+      <h4>Hỗ trợ</h4>
+      <a href="#">Hướng dẫn gửi file</a>
+      <a href="#">Bảng màu Pantone</a>
+      <a href="#">Chính sách đổi trả</a>
+      <a href="#">FAQ</a>
+      <a href="#">Liên hệ</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 CANVAS PRINT. All rights reserved.</span>
+    <span>Thiết kế bởi CANVAS STUDIO</span>
+  </div>
+</footer>
+
+<!-- Back to top -->
+<button class="back-top" id="backTop" aria-label="Về đầu trang">↑</button>
+
+<script src="main.js"></script>
+</body>
+</html>

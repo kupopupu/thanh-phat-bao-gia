@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thanh Phát - In Ấn &amp; Quảng Cáo Chuyên Nghiệp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    * {
+      font-family: 'Montserrat', sans-serif;
+    }
+    .gradient-bg {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0d1b2a 100%);
+    }
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .nav-link {
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #f59e0b;
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+    .fade-in {
+      animation: fadeIn 0.5s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pulse-btn {
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+      50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-gray-50">
+  <div id="app" class="h-full w-full overflow-auto"><!-- Header -->
+   <header class="gradient-bg text-white sticky top-0 z-50 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="flex items-center justify-between h-16 sm:h-20"><!-- Logo -->
+      <div class="flex items-center gap-3">
+       <div class="w-10 h-10 sm:w-12 sm:h-12 bg-amber-500 rounded-lg flex items-center justify-center">
+        <svg class="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5h3V8h4v4h3l-5 5z" />
+        </svg>
+       </div>
+       <div>
+        <h1 id="header-company" class="text-lg sm:text-xl font-bold">Thanh Phát</h1>
+        <p id="header-slogan" class="text-xs sm:text-sm text-amber-400 hidden sm:block">Giải pháp in ấn chuyên nghiệp</p>
+       </div>
+      </div><!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-8"><button onclick="showPage('home')" class="nav-link text-white font-medium active" data-page="home">Trang chủ</button> <button onclick="showPage('products')" class="nav-link text-white font-medium" data-page="products">Sản phẩm</button> <button onclick="showPage('about')" class="nav-link text-white font-medium" data-page="about">Giới thiệu</button> <button onclick="showPage('contact')" class="nav-link text-white font-medium" data-page="contact">Liên hệ</button>
+      </nav><!-- Mobile Menu Button --> <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg hover:bg-white/10">
+       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+       </svg></button>
+     </div><!-- Mobile Navigation -->
+     <div id="mobile-menu" class="hidden md:hidden pb-4">
+      <div class="flex flex-col gap-2"><button onclick="showPage('home'); toggleMobileMenu()" class="text-left px-4 py-2 rounded-lg hover:bg-white/10 font-medium">Trang chủ</button> <button onclick="showPage('products'); toggleMobileMenu()" class="text-left px-4 py-2 rounded-lg hover:bg-white/10 font-medium">Sản phẩm</button> <button onclick="showPage('about'); toggleMobileMenu()" class="text-left px-4 py-2 rounded-lg hover:bg-white/10 font-medium">Giới thiệu</button> <button onclick="showPage('contact'); toggleMobileMenu()" class="text-left px-4 py-2 rounded-lg hover:bg-white/10 font-medium">Liên hệ</button>
+      </div>
+     </div>
+    </div>
+   </header><!-- HOME PAGE -->
+   <div id="page-home" class="page-content"><!-- Hero Section -->
+    <section class="gradient-bg text-white py-16 sm:py-24 relative overflow-hidden">
+     <div class="absolute inset-0 opacity-10">
+      <div class="absolute top-10 left-10 w-32 h-32 border-4 border-white rounded-full"></div>
+      <div class="absolute bottom-10 right-10 w-48 h-48 border-4 border-amber-500 rounded-full"></div>
+      <div class="absolute top-1/2 left-1/4 w-20 h-20 bg-amber-500 rounded-lg transform rotate-45"></div>
+     </div>
+     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="text-center fade-in"><span class="inline-block bg-amber-500 text-white px-4 py-1 rounded-full text-sm font-semibold mb-6">🏆 Uy tín hàng đầu</span>
+       <h2 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold mb-6 leading-tight">Dịch Vụ In Ấn &amp;<br><span class="text-amber-400">Quảng Cáo Chuyên Nghiệp</span></h2>
+       <p class="text-lg sm:text-xl text-gray-300 max-w-3xl mx-auto mb-10">Chúng tôi cung cấp giải pháp in ấn toàn diện: Bảng hiệu quảng cáo, in khổ lớn, in ly nhựa, in túi, in bao bì với chất lượng cao và giá cả cạnh tranh.</p>
+       <div class="flex flex-col sm:flex-row gap-4 justify-center"><button onclick="showPage('products')" class="pulse-btn bg-amber-500 hover:bg-amber-600 text-white font-bold px-8 py-4 rounded-xl transition-all transform hover:scale-105"> Xem Sản Phẩm → </button> <button onclick="showPage('contact')" class="bg-white/10 hover:bg-white/20 text-white font-bold px-8 py-4 rounded-xl border-2 border-white/30 transition-all"> Liên Hệ Ngay </button>
+       </div>
+      </div>
+     </div>
+    </section><!-- Product Carousel -->
+    <section class="py-16 sm:py-20 bg-white">
+     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+       <h3 class="text-2xl sm:text-4xl font-bold text-gray-800 mb-4">Sản Phẩm Tiêu Biểu</h3>
+       <p class="text-gray-600 max-w-2xl mx-auto">Hình ảnh thực tế các sản phẩm chất lượng cao mà chúng tôi đã thực hiện</p>
+      </div><!-- Carousel Container -->
+      <div class="relative overflow-hidden rounded-3xl shadow-2xl mb-16">
+       <div id="carousel-track" class="flex transition-transform duration-700 ease-in-out"><!-- Slide 1 -->
+        <div class="min-w-full h-96 sm:h-[500px] relative flex-shrink-0">
+         <div class="absolute inset-0 bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center">
+          <div class="text-center text-white p-8">
+           <svg class="w-32 h-32 mx-auto mb-6 opacity-90" fill="currentColor" viewbox="0 0 24 24"><path d="M4 4h16v2H4V4zm0 4h16v12H4V8zm2 2v8h12v-8H6z" />
+           </svg>
+           <h4 class="text-3xl sm:text-4xl font-bold mb-4">Bảng Hiệu LED Cao Cấp</h4>
+           <p class="text-xl text-blue-100 max-w-2xl mx-auto">Chữ nổi Mica, đèn LED chất lượng cao, thiết kế hiện đại</p>
+          </div>
+         </div>
+        </div><!-- Slide 2 -->
+        <div class="min-w-full h-96 sm:h-[500px] relative flex-shrink-0">
+         <div class="absolute inset-0 bg-gradient-to-br from-green-500 to-green-700 flex items-center justify-center">
+          <div class="text-center text-white p-8">
+           <svg class="w-32 h-32 mx-auto mb-6 opacity-90" fill="currentColor" viewbox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
+           </svg>
+           <h4 class="text-3xl sm:text-4xl font-bold mb-4">Banner &amp; Backdrop Sự Kiện</h4>
+           <p class="text-xl text-green-100 max-w-2xl mx-auto">In Hiflex, Backlit chất lượng cao, màu sắc sống động</p>
+          </div>
+         </div>
+        </div><!-- Slide 3 -->
+        <div class="min-w-full h-96 sm:h-[500px] relative flex-shrink-0">
+         <div class="absolute inset-0 bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center">
+          <div class="text-center text-white p-8">
+           <svg class="w-32 h-32 mx-auto mb-6 opacity-90" fill="currentColor" viewbox="0 0 24 24"><path d="M3 14c0 1.3.84 2.4 2 2.82V20H3v2h6v-2H7v-3.18C8.16 16.4 9 15.3 9 14V6H3v8zm2-6h2v6H5V8zm14-4h-4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 12h-4V6h4v10z" />
+           </svg>
+           <h4 class="text-3xl sm:text-4xl font-bold mb-4">Ly Nhựa In Logo Thương Hiệu</h4>
+           <p class="text-xl text-amber-100 max-w-2xl mx-auto">Ly PP, PET cao cấp, in logo sắc nét, an toàn thực phẩm</p>
+          </div>
+         </div>
+        </div><!-- Slide 4 -->
+        <div class="min-w-full h-96 sm:h-[500px] relative flex-shrink-0">
+         <div class="absolute inset-0 bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center">
+          <div class="text-center text-white p-8">
+           <svg class="w-32 h-32 mx-auto mb-6 opacity-90" fill="currentColor" viewbox="0 0 24 24"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2zm6 16H6V8h12v12z" />
+           </svg>
+           <h4 class="text-3xl sm:text-4xl font-bold mb-4">Túi &amp; Bao Bì Cao Cấp</h4>
+           <p class="text-xl text-purple-100 max-w-2xl mx-auto">Túi giấy kraft, hộp giấy sang trọng, thân thiện môi trường</p>
+          </div>
+         </div>
+        </div>
+       </div><!-- Carousel Navigation Dots -->
+       <div class="absolute bottom-6 left-0 right-0 flex justify-center gap-3 z-10"><button onclick="goToSlide(0)" class="carousel-dot w-3 h-3 rounded-full bg-white transition-all active" data-slide="0"></button> <button onclick="goToSlide(1)" class="carousel-dot w-3 h-3 rounded-full bg-white/50 transition-all" data-slide="1"></button> <button onclick="goToSlide(2)" class="carousel-dot w-3 h-3 rounded-full bg-white/50 transition-all" data-slide="2"></button> <button onclick="goToSlide(3)" class="carousel-dot w-3 h-3 rounded-full bg-white/50 transition-all" data-slide="3"></button>
+       </div><!-- Carousel Arrow Controls --> <button onclick="prevSlide()" class="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center text-white backdrop-blur-sm transition-all z-10">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg></button> <button onclick="nextSlide()" class="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center text-white backdrop-blur-sm transition-all z-10">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg></button>
+      </div>
+     </div>
+    </section><!-- Services Overview -->
+    <section class="py-16 sm:py-20 bg-gray-50">
+     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+       <h3 class="text-2xl sm:text-4xl font-bold text-gray-800 mb-4">Dịch Vụ Của Chúng Tôi</h3>
+       <p class="text-gray-600 max-w-2xl mx-auto">Đa dạng sản phẩm in ấn chất lượng cao, đáp ứng mọi nhu cầu quảng cáo của doanh nghiệp</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"><!-- Service 1 -->
+       <div class="card-hover bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 border border-blue-200">
+        <div class="w-16 h-16 bg-blue-500 rounded-xl flex items-center justify-center mb-4">
+         <svg class="w-8 h-8 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M4 4h16v2H4V4zm0 4h16v12H4V8zm2 2v8h12v-8H6z" />
+         </svg>
+        </div>
+        <h4 class="text-xl font-bold text-gray-800 mb-2">Bảng Hiệu Quảng Cáo</h4>
+        <p class="text-gray-600 text-sm">Bảng hiệu LED, Alu, Mica, Hiflex chất lượng cao</p>
+       </div><!-- Service 2 -->
+       <div class="card-hover bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-6 border border-green-200">
+        <div class="w-16 h-16 bg-green-500 rounded-xl flex items-center justify-center mb-4">
+         <svg class="w-8 h-8 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
+         </svg>
+        </div>
+        <h4 class="text-xl font-bold text-gray-800 mb-2">In Ấn Khổ Lớn</h4>
+        <p class="text-gray-600 text-sm">Banner, Poster, Backdrop, Standee chuyên nghiệp</p>
+       </div><!-- Service 3 -->
+       <div class="card-hover bg-gradient-to-br from-amber-50 to-amber-100 rounded-2xl p-6 border border-amber-200">
+        <div class="w-16 h-16 bg-amber-500 rounded-xl flex items-center justify-center mb-4">
+         <svg class="w-8 h-8 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M3 14c0 1.3.84 2.4 2 2.82V20H3v2h6v-2H7v-3.18C8.16 16.4 9 15.3 9 14V6H3v8zm2-6h2v6H5V8zm14-4h-4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 12h-4V6h4v10z" />
+         </svg>
+        </div>
+        <h4 class="text-xl font-bold text-gray-800 mb-2">In Ly Nhựa</h4>
+        <p class="text-gray-600 text-sm">Ly nhựa PP, PET, PS in logo theo yêu cầu</p>
+       </div><!-- Service 4 -->
+       <div class="card-hover bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-6 border border-purple-200">
+        <div class="w-16 h-16 bg-purple-500 rounded-xl flex items-center justify-center mb-4">
+         <svg class="w-8 h-8 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2zm6 16H6V8h12v12z" />
+         </svg>
+        </div>
+        <h4 class="text-xl font-bold text-gray-800 mb-2">In Túi &amp; Bao Bì</h4>
+        <p class="text-gray-600 text-sm">Túi giấy, túi nilon, hộp giấy cao cấp</p>
+       </div>
+      </div>
+     </div>
+    </section><!-- Why Choose Us -->
+    <section class="py-16 sm:py-20 bg-gray-100">
+     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+       <h3 class="text-2xl sm:text-4xl font-bold text-gray-800 mb-4">Tại Sao Chọn Chúng Tôi?</h3>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+       <div class="text-center">
+        <div class="w-20 h-20 bg-amber-500 rounded-full flex items-center justify-center mx-auto mb-4"><span class="text-3xl">⚡</span>
+        </div>
+        <h4 class="text-xl font-bold text-gray-800 mb-2">Giao Hàng Nhanh</h4>
+        <p class="text-gray-600">Cam kết giao hàng đúng hẹn, hỗ trợ giao hàng toàn quốc</p>
+       </div>
+       <div class="text-center">
+        <div class="w-20 h-20 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4"><span class="text-3xl">💎</span>
+        </div>
+        <h4 class="text-xl font-bold text-gray-800 mb-2">Chất Lượng Cao</h4>
+        <p class="text-gray-600">Sử dụng công nghệ in hiện đại, mực in cao cấp nhập khẩu</p>
+       </div>
+       <div class="text-center">
+        <div class="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4"><span class="text-3xl">💰</span>
+        </div>
+        <h4 class="text-xl font-bold text-gray-800 mb-2">Giá Cả Hợp Lý</h4>
+        <p class="text-gray-600">Báo giá minh bạch, chiết khấu cao cho khách hàng sỉ</p>
+       </div>
+      </div>
+     </div>
+    </section><!-- Stats -->
+    <section class="py-12 gradient-bg text-white">
+     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+       <div>
+        <div class="text-3xl sm:text-4xl font-extrabold text-amber-400">
+         10+
+        </div>
+        <div class="text-gray-300 mt-1">
+         Năm Kinh Nghiệm
+        </div>
+       </div>
+       <div>
+        <div class="text-3xl sm:text-4xl font-extrabold text-amber-400">
+         5000+
+        </div>
+        <div class="text-gray-300 mt-1">
+         Khách Hàng
+        </div>
+       </div>
+       <div>
+        <div class="text-3xl sm:text-4xl font-extrabold text-amber-400">
+         20000+
+        </div>
+        <div class="text-gray-300 mt-1">
+         Dự Án Hoàn Thành
+        </div>
+       </div>
+       <div>
+        <div class="text-3xl sm:text-4xl font-extrabold text-amber-400">
+         100%
+        </div>
+        <div class="text-gray-300 mt-1">
+         Hài Lòng
+        </div>
+       </div>
+      </div>
+     </div>
+    </section>
+   </div><!-- PRODUCTS PAGE -->
+   <div id="page-products" class="page-content hidden">
+    <section class="py-12 sm:py-16 bg-white">
+     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12 fade-in">
+       <h2 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-4">Sản Phẩm &amp; Dịch Vụ</h2>
+       <p class="text-gray-600 max-w-2xl mx-auto">Khám phá đầy đủ các sản phẩm in ấn và quảng cáo chất lượng cao của chúng tôi</p>
+      </div><!-- Category Tabs -->
+      <div class="flex flex-wrap justify-center gap-2 sm:gap-4 mb-10"><button onclick="filterProducts('all')" class="product-tab active bg-amber-500 text-white px-4 sm:px-6 py-2 rounded-full font-medium transition-all" data-cat="all">Tất cả</button> <button onclick="filterProducts('banghieu')" class="product-tab bg-gray-200 text-gray-700 px-4 sm:px-6 py-2 rounded-full font-medium transition-all hover:bg-gray-300" data-cat="banghieu">Bảng hiệu</button> <button onclick="filterProducts('inkholon')" class="product-tab bg-gray-200 text-gray-700 px-4 sm:px-6 py-2 rounded-full font-medium transition-all hover:bg-gray-300" data-cat="inkholon">In khổ lớn</button> <button onclick="filterProducts('lynhua')" class="product-tab bg-gray-200 text-gray-700 px-4 sm:px-6 py-2 rounded-full font-medium transition-all hover:bg-gray-300" data-cat="lynhua">Ly nhựa</button> <button onclick="filterProducts('tuibaobì')" class="product-tab bg-gray-200 text-gray-700 px-4 sm:px-6 py-2 rounded-full font-medium transition-all hover:bg-gray-300" data-cat="tuibaobì">Túi &amp; Bao bì</button>
+      </div><!-- Products Grid -->
+      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"><!-- Bảng hiệu products -->
+       <div class="product-card card-hover bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100" data-category="banghieu">
+        <div class="h-48 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
+         <svg class="w-20 h-20 text-white/80" fill="currentColor" viewbox="0 0 24 24"><path d="M4 4h16v2H4V4zm0 4h16v12H4V8zm2 2v8h12v-8H6z" />
+         </svg>
+        </div>
+        <div class="p-5"><span class="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded-full font-medium">Bảng hiệu</span>
+         <h4 class="text-lg font-bold text-gray-800 mt-3 mb-2">Bảng Hiệu Alu Chữ Nổi</h4>
+         <p class="text-gray-600 text-sm mb-4">Bảng hiệu Alu composite, chữ nổi Mica LED, thiết kế theo yêu cầu</p>
+         <div class="flex justify-between items-center"><span class="text-amber-500 font-bold">Liên hệ báo gi  </span> <button onclick="showPage('contact')" class="text-blue-500 hover:text-blue-700 font-medium text-sm">Chi tiết →</button>
+         </div>
+        </div>
+       </div>
+       <div class="product-card card-hover bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100" data-category="banghieu">
+        <div class="h-48 bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center">
+         <svg class="w-20 h-20 text-white/80" fill="currentColor" viewbox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z" />
+         </svg>
+        </div>
+        <div class="p-5"><span class="text-xs bg-cyan-100 text-cyan-600 px-2 py-1 rounded-full font-medium">Bảng hiệu</span>
+         <h4 class="text-lg font-bold text-gray-800 mt-3 mb-2">Hộp Đèn Qu   ng Cáo</h4>
+         <p class="text-gray-600 text-sm mb-4">Hộp đèn Mica, hộp đèn vải, hộp đèn siêu mỏng hiện đại</p>
+         <div class="flex justify-between items-center"><span class="text-amber-500 font-bold">Liên hệ báo giá</span> <button onclick="showPage('contact')" class="text-blue-500 hover:text-blue-700 font-medium text-sm">Chi tiết →</button>
+         </div>
+        </div>
+       </div><!-- In khổ lớn products -->
+       <div class="product-card card-hover bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100" data-category="inkholon">
+        <div class="h-48 bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
+         <svg class="w-20 h-20 text-white/80" fill="currentColor" viewbox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
+         </svg>
+        </div>
+        <div class="p-5"><span class="text-xs bg-green-100 text-green-600 px-2 py-1 rounded-full font-medium">In khổ lớn</span>
+         <h4 class="text-lg font-bold text-gray-800 mt-3 mb-2">In Banner &amp; Backdrop</h4>
+         <p class="text-gray-600 text-sm mb-4">In banner Hiflex, backdrop sự kiện, chất lượng hình ảnh sắc nét</p>
+         <div class="flex justify-between items-center"><span class="text-amber-500 font-bold">Từ 35.000đ/m²</span> <button onclick="showPage('contact')" class="text-blue-500 hover:text-blue-700 font-medium text-sm">Chi tiết →</button>
+         </div>
+        </div>
+       </div>
+       <div class="product-card card-hover bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100" data-category="inkholon">
+        <div class="h-48 bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center">
+         <svg class="w-20 h-20 text-white/80" fill="currentColor" viewbox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14zM5 15h14v3H5z" />
+         </svg>
+        </div>
+        <div class="p-5"><span class="text-xs bg-emerald-100 text-emerald-600 px-2 py-1 rounded-full font-medium">In khổ lớn</span>
+         <h4 class="text-lg font-bold text-gray-800 mt-3 mb-2">In Standee &amp; X-Banner</h4>
+         <p class="text-gray-600 text-sm mb-4">Standee chân sắt, X-banner, mini standee tiện lợi</p>
+         <div class="flex justify-between items-center"><span class="text-amber-500 font-bold">Từ 150.000đ/cái</span> <button onclick="showPage('contact')" class="text-blue-500 hover:text-blue-700 font-medium text-sm">Chi tiết →</button>
+         </div>
+        </div>
+       </div><!-- Ly nhựa products -->
+       <div class="product-card card-hover bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100" data-category="lynhua">
+        <div class="h-48 bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center">
+         <svg class="w-20 h-20 text-white/80" fill="currentColor" viewbox="0 0 24 24"><path d="M3 14c0 1.3.84 2.4 2 2.82V20H3v2h6v-2H7v-3.18C8.16 16.4 9 15.3 9 14V6H3v8zm2-6h2v6H5V8zm14-4h-4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 12h-4V6h4v10z" />
+         </svg>
+        </div>
+        <div class="p-5"><span class="text-xs bg-amber-100 text-amber-600 px-2 py-1 rounded-full font-medium">Ly nhựa</span>
+         <h4 class="text-lg font-bold text-gray-800 mt-3 mb-2">Ly Nhựa PP In Logo</h4>
+         <p class="text-gray-600 text-sm mb-4">Ly nhựa PP đựng trà sữa, cafe, in logo thương hiệu</p>
+         <div class="flex justify-between items-center"><span class="text-amber-500 font-bold">Từ 500đ/ly</span> <button onclick="showPage('contact')" class="text-blue-500 hover:text-blue-700 font-medium text-sm">Chi tiết →</button>
+         </div>
+        </div>
+       </div>
+       <div class="product-card card-hover bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100" data-category="lynhua">
+        <div class="h-48 bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center">
+         <svg class="w-20 h-20 text-white/80" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 1.78.67 3.4 1.77 4.63L12 22l5.23-8.37C18.33 12.4 19 10.78 19 9c0-3.87-3.13-7-7-7z" />
+         </svg>
+        </div>
+        <div class="p-5"><span class="text-xs bg-orange-100 text-orange-600 px-2 py-1 rounded-full font-medium">Ly nhựa</span>
+         <h4 class="text-lg font-bold text-gray-800 mt-3 mb-2">Ly PET Trong Suốt</h4>
+         <p class="text-gray-600 text-sm mb-4">Ly PET trong suốt, phù hợp đựng nước ép, sinh tố</p>
+         <div class="flex justify-between items-center"><span class="text-amber-500 font-bold">Từ 600đ/ly</span> <button onclick="showPage('contact')" class="text-blue-500 hover:text-blue-700 font-medium text-sm">Chi tiết →</button>
+         </div>
+        </div>
+       </div><!-- Túi & Bao bì products -->
+       <div class="product-card card-hover bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100" data-category="tuibaobì">
+        <div class="h-48 bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center">
+         <svg class="w-20 h-20 text-white/80" fill="currentColor" viewbox="0 0 24 24"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2zm6 16H6V8h12v12z" />
+         </svg>
+        </div>
+        <div class="p-5"><span class="text-xs bg-purple-100 text-purple-600 px-2 py-1 rounded-full font-medium">Túi &amp; Bao bì</span>
+         <h4 class="text-lg font-bold text-gray-800 mt-3 mb-2">Túi Giấy Kraft</h4>
+         <p class="text-gray-600 text-sm mb-4">Túi giấy kraft cao cấp, in logo, thân thiện môi trường</p>
+         <div class="flex justify-between items-center"><span class="text-amber-500 font-bold">Từ 2.500đ/túi</span> <button onclick="showPage('contact')" class="text-blue-500 hover:text-blue-700 font-medium text-sm">Chi tiết →</button>
+         </div>
+        </div>
+       </div>
+       <div class="product-card card-hover bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100" data-category="tuibaobì">
+        <div class="h-48 bg-gradient-to-br from-pink-400 to-pink-600 flex items-center justify-center">
+         <svg class="w-20 h-20 text-white/80" fill="currentColor" viewbox="0 0 24 24"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4h16v3z" />
+         </svg>
+        </div>
+        <div class="p-5"><span class="text-xs bg-pink-100 text-pink-600 px-2 py-1 rounded-full font-medium">Túi &amp; Bao bì</span>
+         <h4 class="text-lg font-bold text-gray-800 mt-3 mb-2">Hộp Giấy Cao Cấp</h4>
+         <p class="text-gray-600 text-sm mb-4">Hộp giấy đựng sản phẩm, quà tặng, thiết kế sang trọng</p>
+         <div class="flex justify-between items-center"><span class="text-amber-500 font-bold">Từ 5.000đ/hộp</span> <button onclick="showPage('contact')" class="text-blue-500 hover:text-blue-700 font-medium text-sm">Chi tiết →</button>
+         </div>
+        </div>
+       </div>
+       <div class="product-card card-hover bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100" data-category="tuibaobì">
+        <div class="h-48 bg-gradient-to-br from-indigo-400 to-indigo-600 flex items-center justify-center">
+         <svg class="w-20 h-20 text-white/80" fill="currentColor" viewbox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4 6h-4v2h4v2h-4v2h4v2H9V7h6v2z" />
+         </svg>
+        </div>
+        <div class="p-5"><span class="text-xs bg-indigo-100 text-indigo-600 px-2 py-1 rounded-full font-medium">Túi &amp; Bao bì</span>
+         <h4 class="text-lg font-bold text-gray-800 mt-3 mb-2">Túi Nilon In Logo</h4>
+         <p class="text-gray-600 text-sm mb-4">Túi nilon HD, PE in logo, nhiều kích thước</p>
+         <div class="flex justify-between items-center"><span class="text-amber-500 font-bold">Liên hệ báo giá</span> <button onclick="showPage('contact')" class="text-blue-500 hover:text-blue-700 font-medium text-sm">Chi tiết →</button>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section>
+   </div><!-- ABOUT PAGE -->
+   <div id="page-about" class="page-content hidden">
+    <section class="py-12 sm:py-16">
+     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><!-- Hero About -->
+      <div class="gradient-bg rounded-3xl p-8 sm:p-12 text-white mb-12 fade-in">
+       <div class="max-w-3xl">
+        <h2 class="text-3xl sm:text-4xl font-bold mb-6">Về Chúng Tôi</h2>
+        <p class="text-lg text-gray-300 leading-relaxed"><span id="about-company-name" class="text-amber-400 font-semibold">Thanh Phát</span> là đơn vị chuyên cung cấp dịch vụ in ấn và quảng cáo hàng đầu tại Việt Nam. Với hơn 10 năm kinh nghiệm trong ngành, chúng tôi tự hào mang đến cho khách hàng những sản phẩm in ấn chất lượng cao, đáp ứng mọi nhu cầu từ cá nhân đến doanh nghiệp.</p>
+       </div>
+      </div><!-- Vision & Mission -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+       <div class="bg-white rounded-2xl p-8 shadow-lg border border-gray-100">
+        <div class="w-16 h-16 bg-blue-500 rounded-xl flex items-center justify-center mb-6"><span class="text-3xl">👁️</span>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-4">Tầm Nhìn</h3>
+        <p class="text-gray-600 leading-relaxed">Trở thành đơn vị cung cấp giải pháp in ấn và quảng cáo hàng đầu Đông Nam Á, mang đến giá trị thiết thực cho mọi doanh nghiệp thông qua sản phẩm chất lượng và dịch vụ tận tâm.</p>
+       </div>
+       <div class="bg-white rounded-2xl p-8 shadow-lg border border-gray-100">
+        <div class="w-16 h-16 bg-amber-500 rounded-xl flex items-center justify-center mb-6"><span class="text-3xl">🎯</span>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-4">Sứ Mệnh</h3>
+        <p class="text-gray-600 leading-relaxed">Cung cấp sản phẩm in ấn chất lượng cao với giá thành hợp lý, hỗ trợ doanh nghiệp xây dựng thương hiệu mạnh mẽ và phát triển bền vững trong thị trường cạnh tranh.</p>
+       </div>
+      </div><!-- Core Values -->
+      <div class="bg-gray-100 rounded-3xl p-8 sm:p-12 mb-12">
+       <h3 class="text-2xl sm:text-3xl font-bold text-gray-800 text-center mb-10">Giá Trị Cốt Lõi</h3>
+       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="text-center">
+         <div class="w-16 h-16 bg-gradient-to-br from-blue-400 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg"><span class="text-2xl">✨</span>
+         </div>
+         <h4 class="font-bold text-gray-800 mb-2">Chất Lượng</h4>
+         <p class="text-gray-600 text-sm">Cam kết sản phẩm đạt tiêu chuẩn cao nhất</p>
+        </div>
+        <div class="text-center">
+         <div class="w-16 h-16 bg-gradient-to-br from-green-400 to-green-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg"><span class="text-2xl">🤝</span>
+         </div>
+         <h4 class="font-bold text-gray-800 mb-2">Uy Tín</h4>
+         <p class="text-gray-600 text-sm">Luôn giữ đúng cam kết với khách hàng</p>
+        </div>
+        <div class="text-center">
+         <div class="w-16 h-16 bg-gradient-to-br from-amber-400 to-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg"><span class="text-2xl">  </span>
+         </div>
+         <h4 class="font-bold text-gray-800 mb-2">Sáng Tạo</h4>
+         <p class="text-gray-600 text-sm">Không ngừng đổi mới và cải tiến</p>
+        </div>
+        <div class="text-center">
+         <div class="w-16 h-16 bg-gradient-to-br from-purple-400 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg"><span class="text-2xl">❤️</span>
+         </div>
+         <h4 class="font-bold text-gray-800 mb-2">Tận Tâm</h4>
+         <p class="text-gray-600 text-sm">Đặt lợi ích khách hàng lên hàng đầu</p>
+        </div>
+       </div>
+      </div><!-- Team/Facilities -->
+      <div class="bg-white rounded-3xl p-8 sm:p-12 shadow-lg border border-gray-100">
+       <h3 class="text-2xl sm:text-3xl font-bold text-gray-800 text-center mb-10">Năng Lực Của Chúng Tôi</h3>
+       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="text-center">
+         <div class="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-12 h-12 text-blue-500" fill="currentColor" viewbox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z" />
+          </svg>
+         </div>
+         <h4 class="text-xl font-bold text-gray-800 mb-2">Đội Ngũ Chuyên Nghiệp</h4>
+         <p class="text-gray-600">50+ nhân viên giàu kinh nghiệm, được đào tạo bài bản</p>
+        </div>
+        <div class="text-center">
+         <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-12 h-12 text-green-500" fill="currentColor" viewbox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+          </svg>
+         </div>
+         <h4 class="text-xl font-bold text-gray-800 mb-2">Máy Móc Hiện Đại</h4>
+         <p class="text-gray-600">Trang thiết bị in ấn công nghệ cao nhập khẩu từ Nhật, Đức</p>
+        </div>
+        <div class="text-center">
+         <div class="w-24 h-24 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-12 h-12 text-amber-500" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+          </svg>
+         </div>
+         <h4 class="text-xl font-bold text-gray-800 mb-2">Chứng Nhận ISO</h4>
+         <p class="text-gray-600">Đạt tiêu chuẩn ISO 9001:2015 về quản lý chất lượng</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section>
+   </div><!-- CONTACT PAGE -->
+   <div id="page-contact" class="page-content hidden">
+    <section class="py-12 sm:py-16">
+     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12 fade-in">
+       <h2 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-4">Liên Hệ Với Chúng Tôi</h2>
+       <p class="text-gray-600 max-w-2xl mx-auto">Hãy để lại thông tin, chúng tôi sẽ liên hệ tư vấn và báo giá miễn phí cho bạn</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8"><!-- Contact Form -->
+       <div class="bg-white rounded-3xl p-8 shadow-lg border border-gray-100">
+        <h3 class="text-2xl font-bold text-gray-800 mb-6">Gửi Yêu Cầu Báo Giá</h3>
+        <form id="contact-form" class="space-y-5">
+         <div><label for="name" class="block text-sm font-medium text-gray-700 mb-1">Họ và tên *</label> <input type="text" id="name" name="name" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all" placeholder="Nhập họ và tên">
+         </div>
+         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label for="contact-phone" class="block text-sm font-medium text-gray-700 mb-1">Số điện thoại *</label> <input type="tel" id="contact-phone" name="phone" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all" placeholder="0909 xxx xxx">
+          </div>
+          <div><label for="contact-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label> <input type="email" id="contact-email" name="email" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all" placeholder="email@example.com">
+          </div>
+         </div>
+         <div><label for="service" class="block text-sm font-medium text-gray-700 mb-1">Dịch vụ quan tâm *</label> <select id="service" name="service" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"> <option value="">-- Chọn dịch vụ --</option> <option value="banghieu">Bảng hiệu quảng cáo</option> <option value="inkholon">In ấn khổ lớn</option> <option value="lynhua">In ly nhựa</option> <option value="tuibaobì">In túi &amp; bao bì</option> <option value="khac">Khác</option> </select>
+         </div>
+         <div><label for="message" class="block text-sm font-medium text-gray-700 mb-1">Nội dung yêu cầu</label> <textarea id="message" name="message" rows="4" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all resize-none" placeholder="Mô tả chi tiết yêu cầu của bạn..."></textarea>
+         </div><button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-4 rounded-xl transition-all transform hover:scale-[1.02] shadow-lg"> Gửi Yêu Cầu Báo Giá </button>
+        </form>
+        <div id="form-success" class="hidden mt-6 p-4 bg-green-100 rounded-xl text-green-700 text-center font-medium">
+         ✅ Cảm ơn bạn! Chúng tôi sẽ liên hệ trong thời gian sớm nhất.
+        </div>
+       </div><!-- Contact Info -->
+       <div class="space-y-6"><!-- Info Cards -->
+        <div class="bg-gradient-to-br from-blue-500 to-blue-700 rounded-3xl p-8 text-white">
+         <h3 class="text-2xl font-bold mb-6">Thông Tin Liên Hệ</h3>
+         <div class="space-y-5">
+          <div class="flex items-start gap-4">
+           <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+            </svg>
+           </div>
+           <div>
+            <h4 class="font-semibold mb-1">Địa chỉ</h4>
+            <p id="contact-address" class="text-blue-100">123 Nguyễn Văn Linh, Quận 7, TP.HCM</p>
+           </div>
+          </div>
+          <div class="flex items-start gap-4">
+           <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
+            </svg>
+           </div>
+           <div>
+            <h4 class="font-semibold mb-1">Điện thoại</h4>
+            <p id="contact-phone-display" class="text-blue-100">0909 123 456</p>
+           </div>
+          </div>
+          <div class="flex items-start gap-4">
+           <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+            </svg>
+           </div>
+           <div>
+            <h4 class="font-semibold mb-1">Email</h4>
+            <p id="contact-email-display" class="text-blue-100">info@vietprintpro.vn</p>
+           </div>
+          </div>
+          <div class="flex items-start gap-4">
+           <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
+            </svg>
+           </div>
+           <div>
+            <h4 class="font-semibold mb-1">Giờ làm việc</h4>
+            <p class="text-blue-100">Thứ 2 - Thứ 7: 8:00 - 18:00</p>
+            <p class="text-blue-100">Chủ nhật: 8:00 - 12:00</p>
+           </div>
+          </div>
+         </div>
+        </div><!-- Quick Contact -->
+        <div class="bg-amber-500 rounded-3xl p-8 text-white">
+         <h3 class="text-xl font-bold mb-4">Hotline Tư Vấn 24/7</h3>
+         <div class="flex items-center gap-4">
+          <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center">
+           <svg class="w-8 h-8 text-amber-500" fill="currentColor" viewbox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
+           </svg>
+          </div>
+          <div>
+           <p id="hotline-display" class="text-3xl font-extrabold">0909 123 456</p>
+           <p class="text-amber-100">Gọi ngay để được tư vấn miễn phí</p>
+          </div>
+         </div>
+        </div><!-- Social Media -->
+        <div class="bg-white rounded-3xl p-6 shadow-lg border border-gray-100">
+         <h3 class="text-lg font-bold text-gray-800 mb-4">Kết nối với chúng tôi</h3>
+         <div class="flex gap-4"><a href="#" class="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center text-white hover:bg-blue-700 transition-all">
+           <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+           </svg></a> <a href="#" class="w-12 h-12 bg-pink-500 rounded-xl flex items-center justify-center text-white hover:bg-pink-600 transition-all">
+           <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+           </svg></a> <a href="#" class="w-12 h-12 bg-blue-400 rounded-xl flex items-center justify-center text-white hover:bg-blue-500 transition-all">
+           <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
+           </svg></a> <a href="#" class="w-12 h-12 bg-red-600 rounded-xl flex items-center justify-center text-white hover:bg-red-700 transition-all">
+           <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+           </svg></a>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section>
+   </div><!-- Footer -->
+   <footer class="gradient-bg text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+      <div class="col-span-1 md:col-span-2">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 bg-amber-500 rounded-lg flex items-center justify-center">
+         <svg class="w-6 h-6 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5h3V8h4v4h3l-5 5z" />
+         </svg>
+        </div>
+        <h4 id="footer-company" class="text-xl font-bold">Thanh Phát</h4>
+       </div>
+       <p id="footer-slogan" class="text-gray-400 mb-4">Giải pháp in ấn chuyên nghiệp - Uy tín hàng đầu</p>
+       <p class="text-gray-400 text-sm">Chuyên cung cấp dịch vụ in ấn và quảng cáo: Bảng hiệu, in khổ lớn, in ly nhựa, in túi, in bao bì với chất lượng cao nhất.</p>
+      </div>
+      <div>
+       <h4 class="font-bold mb-4 text-amber-400">Dịch Vụ</h4>
+       <ul class="space-y-2 text-gray-400 text-sm">
+        <li><button onclick="showPage('products')" class="hover:text-white transition-colors">Bảng hiệu quảng cáo</button></li>
+        <li><button onclick="showPage('products')" class="hover:text-white transition-colors">In ấn khổ lớn</button></li>
+        <li><button onclick="showPage('products')" class="hover:text-white transition-colors">In ly nhựa</button></li>
+        <li><button onclick="showPage('products')" class="hover:text-white transition-colors">In túi &amp; bao bì</button></li>
+       </ul>
+      </div>
+      <div>
+       <h4 class="font-bold mb-4 text-amber-400">Liên Kết</h4>
+       <ul class="space-y-2 text-gray-400 text-sm">
+        <li><button onclick="showPage('home')" class="hover:text-white transition-colors">Trang chủ</button></li>
+        <li><button onclick="showPage('about')" class="hover:text-white transition-colors">Giới thiệu</button></li>
+        <li><button onclick="showPage('products')" class="hover:text-white transition-colors">Sản phẩm</button></li>
+        <li><button onclick="showPage('contact')" class="hover:text-white transition-colors">Liên hệ</button></li>
+       </ul>
+      </div>
+     </div>
+     <div class="border-t border-gray-700 pt-8 text-center">
+      <p class="text-gray-400 text-sm">© 2024 <span id="copyright-company">Thanh Phát</span>. Tất cả quyền được bảo lưu.</p>
+     </div>
+    </div>
+   </footer>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      company_name: 'Thanh Phát',
+      slogan: 'Giải pháp in ấn chuyên nghiệp',
+      phone: '0909 123 456',
+      email: 'info@vietprintpro.vn',
+      address: '123 Nguyễn Văn Linh, Quận 7, TP.HCM',
+      primary_color: '#f59e0b',
+      secondary_color: '#1e3a5f',
+      text_color: '#1f2937',
+      surface_color: '#ffffff',
+      accent_color: '#3b82f6'
+    };
+
+    let currentPage = 'home';
+    let currentSlide = 0;
+    let carouselInterval;
+    const totalSlides = 4;
+
+    // Carousel functions
+    function goToSlide(slideIndex) {
+      currentSlide = slideIndex;
+      const track = document.getElementById('carousel-track');
+      track.style.transform = `translateX(-${currentSlide * 100}%)`;
+      
+      // Update dots
+      document.querySelectorAll('.carousel-dot').forEach((dot, index) => {
+        if (index === currentSlide) {
+          dot.classList.remove('bg-white/50');
+          dot.classList.add('bg-white', 'active');
+        } else {
+          dot.classList.remove('bg-white', 'active');
+          dot.classList.add('bg-white/50');
+        }
+      });
+    }
+
+    function nextSlide() {
+      currentSlide = (currentSlide + 1) % totalSlides;
+      goToSlide(currentSlide);
+    }
+
+    function prevSlide() {
+      currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+      goToSlide(currentSlide);
+    }
+
+    function startCarousel() {
+      carouselInterval = setInterval(nextSlide, 5000);
+    }
+
+    function stopCarousel() {
+      if (carouselInterval) {
+        clearInterval(carouselInterval);
+      }
+    }
+
+    // Start carousel when page loads
+    startCarousel();
+
+    // Pause carousel on hover
+    const carouselContainer = document.getElementById('carousel-track');
+    if (carouselContainer) {
+      carouselContainer.parentElement.addEventListener('mouseenter', stopCarousel);
+      carouselContainer.parentElement.addEventListener('mouseleave', startCarousel);
+    }
+
+    // Page navigation
+    function showPage(pageName) {
+      document.querySelectorAll('.page-content').forEach(page => {
+        page.classList.add('hidden');
+      });
+      
+      document.getElementById('page-' + pageName).classList.remove('hidden');
+      
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.dataset.page === pageName) {
+          link.classList.add('active');
+        }
+      });
+      
+      currentPage = pageName;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Mobile menu toggle
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    // Product filtering
+    function filterProducts(category) {
+      const cards = document.querySelectorAll('.product-card');
+      const tabs = document.querySelectorAll('.product-tab');
+      
+      tabs.forEach(tab => {
+        tab.classList.remove('bg-amber-500', 'text-white');
+        tab.classList.add('bg-gray-200', 'text-gray-700');
+        if (tab.dataset.cat === category) {
+          tab.classList.remove('bg-gray-200', 'text-gray-700');
+          tab.classList.add('bg-amber-500', 'text-white');
+        }
+      });
+      
+      cards.forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.style.display = 'block';
+          card.classList.add('fade-in');
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    // Contact form handling
+    document.getElementById('contact-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      document.getElementById('form-success').classList.remove('hidden');
+      this.reset();
+      setTimeout(() => {
+        document.getElementById('form-success').classList.add('hidden');
+      }, 5000);
+    });
+
+    // Update UI based on config
+    async function onConfigChange(config) {
+      const companyName = config.company_name || defaultConfig.company_name;
+      const slogan = config.slogan || defaultConfig.slogan;
+      const phone = config.phone || defaultConfig.phone;
+      const email = config.email || defaultConfig.email;
+      const address = config.address || defaultConfig.address;
+
+      // Update header
+      document.getElementById('header-company').textContent = companyName;
+      document.getElementById('header-slogan').textContent = slogan;
+
+      // Update about page
+      document.getElementById('about-company-name').textContent = companyName;
+
+      // Update contact page
+      document.getElementById('contact-address').textContent = address;
+      document.getElementById('contact-phone-display').textContent = phone;
+      document.getElementById('contact-email-display').textContent = email;
+      document.getElementById('hotline-display').textContent = phone;
+
+      // Update footer
+      document.getElementById('footer-company').textContent = companyName;
+      document.getElementById('footer-slogan').textContent = slogan + ' - Uy tín hàng đầu';
+      document.getElementById('copyright-company').textContent = companyName;
+    }
+
+    // Map to capabilities for editing
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.primary_color || defaultConfig.primary_color,
+            set: (value) => {
+              config.primary_color = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ primary_color: value });
+            }
+          },
+          {
+            get: () => config.secondary_color || defaultConfig.secondary_color,
+            set: (value) => {
+              config.secondary_color = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ secondary_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.surface_color || defaultConfig.surface_color,
+            set: (value) => {
+              config.surface_color = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ surface_color: value });
+            }
+          },
+          {
+            get: () => config.accent_color || defaultConfig.accent_color,
+            set: (value) => {
+              config.accent_color = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ accent_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    // Map to edit panel values
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ['company_name', config.company_name || defaultConfig.company_name],
+        ['slogan', config.slogan || defaultConfig.slogan],
+        ['phone', config.phone || defaultConfig.phone],
+        ['email', config.email || defaultConfig.email],
+        ['address', config.address || defaultConfig.address]
+      ]);
+    }
+
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    } else {
+      onConfigChange(defaultConfig);
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c4cdd1337a2fde6',t:'MTc2OTU2NTI4NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

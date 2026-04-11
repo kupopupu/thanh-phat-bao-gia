@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh Phát – Báo Giá</title>
+
+    <!-- Third-party libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <!-- Google Font: Be Vietnam Pro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Application styles (load order matters) -->
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/table.css">
+    <link rel="stylesheet" href="assets/css/summary.css">
+    <link rel="stylesheet" href="assets/css/modal.css">
+    <link rel="stylesheet" href="assets/css/preview.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         HEADER
+    ═══════════════════════════════════════════════════════════════ -->
+    <div class="header">
+        <div class="header-inner">
+            <div class="logo-section">
+                <img src="assets/image/Thanh Phát Trắng.png" alt="Thanh Phát" style="height:40px;object-fit:contain;display:block;">
+            </div>
+            <div class="company-info">
+                <h2>THÔNG TIN CÔNG TY</h2>
+                <p><strong>Địa chỉ:</strong> 114/12 hẻm Quản Cơ Thành, K. Bình Thới 2, P. Bình Đức, An Giang</p>
+                <p><strong>ĐT:</strong> 0966 767 731 | <strong>Email:</strong> thanhhien.po24@gmail.com</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PAGE ROW  (menu  |  main content)
+    ═══════════════════════════════════════════════════════════════ -->
+    <div class="page-row">
+
+        <!-- ── LEFT SIDEBAR MENU ── -->
+        <div id="menuInline">
+            <div style="background:#fff;border:1px solid #e9ecef;border-radius:10px;padding:12px 16px;box-sizing:border-box;max-height:calc(100vh - 48px);overflow:auto;">
+
+                <div class="menu-section">
+                    <h4>📊 Báo cáo &amp; Thống kê</h4>
+                    <button class="menu-item" onclick="showCustomerList()">👥 Danh sách khách hàng</button>
+                    <button class="menu-item" onclick="showInventoryStats()">📦 Thống kê nhập hàng</button>
+                </div>
+
+                <div class="menu-section">
+                    <h4>💰 Báo cáo doanh thu</h4>
+                    <button class="menu-item" onclick="showTotalRevenue()">💵 Tổng doanh thu</button>
+                    <button class="menu-item" onclick="showMonthlyRevenue()">📅 Doanh thu theo tháng</button>
+                    <button class="menu-item" onclick="showCustomRevenue()">🗓️ Doanh thu tùy chọn</button>
+                </div>
+
+                <div class="menu-section">
+                    <h4>⚙️ Cài đặt thông tin</h4>
+                    <button class="menu-item" onclick="editCompanyInfo()">🏢 Thông tin công ty</button>
+                    <button class="menu-item" onclick="editBankInfo()">🏦 Thông tin ngân hàng</button>
+                    <button class="menu-item" onclick="templateSettings()">🎨 Mẫu báo giá</button>
+                </div>
+
+                <div class="menu-section">
+                    <h4>📥 Tải dữ liệu</h4>
+                    <button class="menu-item" onclick="downloadStatistics()">📊 Tải thống kê Excel</button>
+                    <button class="menu-item" onclick="downloadCustomerData()">👥 Tải dữ liệu khách hàng</button>
+                    <button class="menu-item" onclick="downloadRevenueReport()">💰 Tải báo cáo doanh thu</button>
+                    <hr>
+                    <div style="padding:6px 0;font-size:13px;color:#333;">Import sản phẩm (chỉ dùng cho In Ly)</div>
+                    <button class="menu-item" onclick="document.getElementById('productXlsx').click()">📥 Import sản phẩm (Excel)</button>
+                </div>
+
+                <div class="menu-section">
+                    <h4>🔧 Công cụ hệ thống</h4>
+                    <button class="menu-item" onclick="clearAllData()">🗑️ Xóa tất cả dữ liệu</button>
+                    <button class="menu-item" onclick="exportData()">💾 Sao lưu dữ liệu</button>
+                    <button class="menu-item" onclick="importData()">📂 Khôi phục dữ liệu</button>
+                </div>
+
+                <div class="menu-section">
+                    <h4>❓ Hỗ trợ</h4>
+                    <button class="menu-item" onclick="showHelp()">📖 Hướng dẫn sử dụng</button>
+                    <button class="menu-item" onclick="showAbout()">ℹ️ Thông tin phiên bản</button>
+                </div>
+
+            </div>
+        </div><!-- /#menuInline -->
+
+        <!-- ── MAIN CONTENT ── -->
+        <div class="container">
+            <div class="main-content">
+                <div>
+
+                    <!-- CUSTOMER INFO -->
+                    <div class="section" style="padding:15px;margin-bottom:20px;">
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+                            <h3 style="margin:0;font-size:16px;">▣ THÔNG TIN KHÁCH HÀNG</h3>
+                            <div id="currentQuoteDisplay">&nbsp;</div>
+                            <div style="display:flex;gap:6px;align-items:center;margin-left:auto;">
+                                <input type="tel" id="customerPhoneSearch" placeholder="Tìm SĐT khách"
+                                    style="padding:6px 12px;font-size:12px;border-radius:18px;border:1px solid #ced4da;background:#fff;width:150px;">
+                                <button class="btn btn-primary" onclick="searchCustomerByPhone()"
+                                    style="padding:6px 14px;font-size:12px;border-radius:18px;">Tìm</button>
+                                <button class="btn" onclick="clearCustomerFields()"
+                                    style="padding:6px 12px;font-size:11px;background:#f8f9fa;border:1px solid #ddd;border-radius:18px;">Clear</button>
+                            </div>
+                        </div>
+
+                        <input type="hidden" id="customerCode" value="">
+
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px;">
+                            <div style="display:flex;flex-direction:column;">
+                                <label for="customerName" style="font-size:12px;margin-bottom:5px;">Tên khách hàng *</label>
+                                <input type="text" id="customerName" placeholder="Nhập tên khách hàng"
+                                    style="padding:8px 14px;font-size:12px;border-radius:22px;border:1px solid #ced4da;background:#fff;box-sizing:border-box;">
+                            </div>
+                            <div style="display:flex;flex-direction:column;">
+                                <label for="customerPhone" style="font-size:12px;margin-bottom:5px;">Số điện thoại *</label>
+                                <input type="tel" id="customerPhone" placeholder="Nhập số điện thoại"
+                                    style="padding:8px 14px;font-size:12px;border-radius:22px;border:1px solid #ced4da;background:#fff;box-sizing:border-box;">
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom:4px;">
+                            <label for="customerAddress" style="font-size:12px;margin-bottom:5px;">Địa chỉ *</label>
+                            <input type="text" id="customerAddress" placeholder="Nhập địa chỉ khách hàng"
+                                style="padding:8px 14px;font-size:12px;border-radius:22px;border:1px solid #ced4da;background:#fff;width:100%;box-sizing:border-box;">
+                        </div>
+                    </div>
+
+                    <!-- MAIN LAYOUT: items (left) + summary (right) -->
+                    <div class="main-layout">
+
+                        <!-- Items table -->
+                        <div class="section">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+                                <h3 style="margin:0;">▣ CHI TIẾT HÀNG HÓA</h3>
+                                <div style="display:flex;gap:8px;">
+                                    <button id="quoteTypeCup" class="quote-type-btn active" onclick="selectQuoteType('cup')"
+                                        style="padding:6px 12px;border:1px solid #1D75AE;background:#1D75AE;color:white;border-radius:15px;font-size:11px;font-weight:500;cursor:pointer;transition:all 0.3s;">
+                                        In ly
+                                    </button>
+                                    <button id="quoteTypeOther" class="quote-type-btn" onclick="selectQuoteType('other')"
+                                        style="padding:6px 12px;border:1px solid #1D75AE;background:white;color:#1D75AE;border-radius:15px;font-size:11px;font-weight:500;cursor:pointer;transition:all 0.3s;">
+                                        In khác
+                                    </button>
+                                </div>
+                            </div>
+
+                            <table class="items-table" id="itemsTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width:50px;">STT</th>
+                                        <th style="width:200px;">Tên hàng hóa</th>
+                                        <th style="width:150px;">ĐVT</th>
+                                        <th style="width:80px;">Số lượng</th>
+                                        <th style="width:100px;">Đơn giá</th>
+                                        <th style="width:100px;">Thành tiền</th>
+                                        <th style="width:50px;">Xóa</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="itemsBody">
+                                    <tr>
+                                        <td>1</td>
+                                        <td class="product-name-cell"><input type="text" placeholder="Ly giấy 12oz, Ly nhựa PP 16oz..." onchange="updateRowTotal(this)"></td>
+                                        <td class="unit-cell"><input type="text" placeholder="Thùng" onchange="updateRowTotal(this); handleUnitChange(this)"></td>
+                                        <td><input type="number" placeholder="1" min="1" step="1" onchange="updateRowTotal(this)"></td>
+                                        <td><input type="number" min="1" step="1" onchange="updateRowTotal(this)"></td>
+                                        <td class="row-total">0đ</td>
+                                        <td><button class="remove-btn" onclick="removeRow(this)" disabled>Xóa</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <button class="add-row-btn" onclick="addRow()">+ Thêm hàng</button>
+                        </div>
+
+                        <!-- Summary panel -->
+                        <div class="summary">
+                            <h3>■ TỔNG KẾT</h3>
+                            <div class="summary-row">
+                                <span>Tổng tiền hàng:</span>
+                                <span id="subtotal">0 VNĐ</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Chiết khấu:</span>
+                                <div style="display:flex;gap:5px;align-items:center;">
+                                    <input type="number" id="discount" class="summary-input" placeholder="0" min="0" step="0.01" onchange="updateSummary()" style="width:100px;">
+                                    <select id="discountType" onchange="updateDiscountType()" style="padding:8px;border:1px solid #ddd;border-radius:5px;font-size:12px;">
+                                        <option value="percent">%</option>
+                                        <option value="amount">VNĐ</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="summary-row">
+                                <span>Thuế VAT (%):</span>
+                                <input type="number" id="vat" class="summary-input" placeholder="10" min="0" max="100" step="0.01" onchange="updateSummary()">
+                            </div>
+                            <div class="summary-row">
+                                <span>TỔNG THANH TOÁN:</span>
+                                <span id="total">0 VNĐ</span>
+                            </div>
+                            <div class="summary-row" style="border-top:2px solid #1D75AE;margin-top:15px;padding-top:15px;align-items:center;display:flex;gap:12px;">
+                                <div style="flex:1;display:flex;align-items:center;gap:12px;">
+                                    <span>Tiền cọc (40%):</span>
+                                    <span id="deposit">0 VNĐ</span>
+                                </div>
+                                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                                    <label class="switch">
+                                        <input type="checkbox" id="depositToggle" onchange="toggleDepositDisabled(this.checked)">
+                                        <span class="slider"></span>
+                                    </label>
+                                    <span style="font-size:12px;white-space:nowrap;">Không cọc</span>
+                                </div>
+                            </div>
+                            <div class="summary-row">
+                                <span>Còn lại (60%):</span>
+                                <span id="remaining">0 VNĐ</span>
+                            </div>
+                        </div>
+
+                    </div><!-- /.main-layout -->
+
+                    <!-- ACTION BUTTONS -->
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="uploadImage()" id="addImageBtn">Thêm ảnh</button>
+
+                        <!-- Preview dropdown -->
+                        <div class="dropdown-container">
+                            <button class="btn btn-primary dropdown-btn" onclick="toggleDropdown('previewDropdown')">
+                                ◉ Xem trước <span class="dropdown-arrow">▼</span>
+                            </button>
+                            <div id="previewDropdown" class="dropdown-menu">
+                                <button class="dropdown-item" onclick="previewQuote(); closeDropdown('previewDropdown')">▦ Báo giá</button>
+                                <button class="dropdown-item" onclick="previewDeliveryNote(); closeDropdown('previewDropdown')">▤ Phiếu giao hàng</button>
+                                <div class="dropdown-divider"></div>
+                                <button class="dropdown-item special" onclick="previewFinalizeQuote(); closeDropdown('previewDropdown')" id="finalizeDropdownBtn">✓ Chốt file in với KH</button>
+                            </div>
+                        </div>
+
+                        <!-- Export dropdown -->
+                        <div class="dropdown-container">
+                            <button class="btn btn-success dropdown-btn" onclick="toggleDropdown('exportDropdown')">
+                                ▲ Xuất file <span class="dropdown-arrow">▼</span>
+                            </button>
+                            <div id="exportDropdown" class="dropdown-menu">
+                                <div class="dropdown-section">
+                                    <div class="dropdown-header">▦ Báo giá</div>
+                                    <button class="dropdown-item" onclick="exportToPDF(); closeDropdown('exportDropdown')">PDF – Báo giá</button>
+                                    <button class="dropdown-item" onclick="exportQuoteAsJPG(); closeDropdown('exportDropdown')">JPG – Báo giá</button>
+                                </div>
+                                <div class="dropdown-divider"></div>
+                                <div class="dropdown-section">
+                                    <div class="dropdown-header">▤ Phiếu giao hàng</div>
+                                    <button class="dropdown-item" onclick="exportDeliveryNote(); closeDropdown('exportDropdown')">PDF – Phiếu giao hàng</button>
+                                    <button class="dropdown-item" onclick="exportDeliveryAsJPG(); closeDropdown('exportDropdown')">JPG – Phiếu giao hàng</button>
+                                </div>
+                                <div class="dropdown-divider"></div>
+                                <div class="dropdown-section">
+                                    <div class="dropdown-header">✅ Xác nhận file in</div>
+                                    <button class="dropdown-item" onclick="exportFinalizeToPDF(); closeDropdown('exportDropdown')">PDF – Xác nhận file in</button>
+                                    <button class="dropdown-item" onclick="exportFinalizeAsJPG(); closeDropdown('exportDropdown')">JPG – Xác nhận file in</button>
+                                </div>
+                                <div class="dropdown-divider"></div>
+                                <button class="dropdown-item special" onclick="exportAllAsJPG(); closeDropdown('exportDropdown')">▣ Xuất tất cả JPG</button>
+                            </div>
+                        </div>
+
+                        <button id="finalizeQuoteBtn" class="btn btn-success" onclick="finalizeQuoteNumber()">Xác nhận đã xong báo giá</button>
+                        <button id="quoteListBtn" class="btn" onclick="showQuoteList()">📋 Danh sách báo giá</button>
+                    </div>
+
+                </div>
+            </div><!-- /.main-content -->
+        </div><!-- /.container -->
+    </div><!-- /.page-row -->
+
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         MODALS
+    ═══════════════════════════════════════════════════════════════ -->
+
+    <!-- Preview: báo giá -->
+    <div id="previewModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:1000;overflow-y:auto;">
+        <div style="background:#fff;margin:10px auto;width:calc(100vw - 40px);height:calc(100vh - 40px);max-width:1800px;border-radius:8px;position:relative;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,0.35);">
+            <div style="position:sticky;top:0;background:#1D75AE;color:#fff;padding:10px 15px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center;z-index:1001;">
+                <h3 style="margin:0;font-size:16px;">Xem trước báo giá</h3>
+                <button onclick="closePreview()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">×</button>
+            </div>
+            <div id="previewContent" style="padding:8px;height:calc(100% - 80px);overflow:hidden;box-sizing:border-box;display:flex;align-items:center;justify-content:center;"></div>
+            <div style="padding:10px 15px;border-top:1px solid #eee;text-align:center;background:#f8f9fa;border-radius:0 0 8px 8px;">
+                <button class="btn btn-primary" onclick="exportToPDF(); closePreview();" style="margin-right:8px;padding:8px 16px;font-size:14px;">📄 Xuất PDF</button>
+                <button class="btn" onclick="closePreview()" style="background:#6c757d;color:#fff;padding:8px 16px;font-size:14px;">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview: phiếu giao hàng -->
+    <div id="deliveryPreviewModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:1000;overflow-y:auto;">
+        <div style="background:#fff;margin:10px auto;width:calc(100vw - 40px);height:calc(100vh - 40px);max-width:2000px;border-radius:8px;position:relative;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,0.35);">
+            <div style="position:sticky;top:0;background:#1D75AE;color:#fff;padding:10px 15px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center;z-index:1001;">
+                <h3 style="margin:0;font-size:16px;">Xem trước phiếu giao hàng</h3>
+                <button onclick="closeDeliveryPreview()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">×</button>
+            </div>
+            <div id="deliveryPreviewContent" style="padding:8px;height:calc(100% - 80px);overflow:hidden;box-sizing:border-box;display:flex;align-items:center;justify-content:center;"></div>
+            <div style="padding:10px 15px;border-top:1px solid #eee;text-align:center;background:#f8f9fa;border-radius:0 0 8px 8px;">
+                <button class="btn btn-success" onclick="exportDeliveryNote(); closeDeliveryPreview();" style="margin-right:8px;padding:8px 16px;font-size:14px;">🚚 Xuất PDF</button>
+                <button class="btn" onclick="closeDeliveryPreview()" style="background:#6c757d;color:#fff;padding:8px 16px;font-size:14px;">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview: chốt file -->
+    <div id="finalizePreviewModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:1000;overflow-y:auto;">
+        <div style="background:#fff;margin:10px auto;width:calc(100vw - 40px);height:calc(100vh - 40px);max-width:1600px;border-radius:8px;position:relative;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,0.35);">
+            <div style="position:sticky;top:0;background:#1D75AE;color:#fff;padding:10px 15px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center;z-index:1001;">
+                <h3 style="margin:0;font-size:16px;">✅ Xem trước chốt file với khách hàng</h3>
+                <button onclick="closeFinalizePreview()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">×</button>
+            </div>
+            <div id="finalizePreviewContent" style="padding:8px;height:calc(100% - 120px);overflow:hidden;box-sizing:border-box;display:flex;align-items:center;justify-content:center;"></div>
+            <div style="padding:10px 15px;border-top:1px solid #eee;text-align:center;background:#f8f9fa;border-radius:0 0 8px 8px;">
+                <button class="btn btn-success" onclick="confirmFinalizeQuote(); closeFinalizePreview();" style="margin-right:8px;padding:8px 16px;font-size:14px;">✅ Xác nhận chốt file</button>
+                <button class="btn" onclick="closeFinalizePreview()" style="background:#6c757d;color:#fff;padding:8px 16px;font-size:14px;">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: danh sách báo giá -->
+    <div id="quoteListModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:1000;overflow-y:auto;">
+        <div style="background:#fff;margin:20px auto;width:calc(100vw - 40px);max-width:900px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.35);">
+            <div style="position:sticky;top:0;background:#1D75AE;color:#fff;padding:10px 15px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center;z-index:1001;">
+                <h3 style="margin:0;font-size:16px;">📋 Danh sách báo giá đã xác nhận</h3>
+                <button onclick="closeQuoteList()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">×</button>
+            </div>
+            <div style="padding:15px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
+                    <div style="font-size:12px;color:#666;">Hiển thị báo giá đã lưu</div>
+                    <input id="quoteSearchInput" type="text" placeholder="Tìm theo mã BG, tên KH, SĐT..."
+                        style="padding:8px 12px;border:1px solid #ddd;border-radius:6px;font-size:13px;min-width:260px;">
+                </div>
+                <div id="quoteListContainer" style="overflow:auto;max-height:calc(100vh - 220px);border:1px solid #eee;border-radius:8px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: thông tin in ấn / hình ảnh -->
+    <div id="printInfoModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:1000;overflow-y:auto;">
+        <div style="background:#fff;margin:20px auto;width:min(560px,calc(100vw - 40px));border-radius:8px;position:relative;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,0.35);display:flex;flex-direction:column;">
+            <div style="background:#1D75AE;color:#fff;padding:15px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center;flex:0 0 auto;">
+                <h3 style="margin:0;font-size:16px;">Thông tin in ấn</h3>
+                <button onclick="closePrintInfoModal()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">×</button>
+            </div>
+            <div style="padding:20px;box-sizing:border-box;overflow-y:auto;max-height:calc(100vh - 160px);">
+                <div id="printInfoModalInner" style="width:100%;box-sizing:border-box;">
+
+                    <!-- Màu in -->
+                    <div style="display:grid;grid-template-columns:1fr 100px;gap:12px;margin-bottom:16px;">
+                        <div>
+                            <label style="display:block;margin-bottom:6px;font-weight:600;color:#1D75AE;font-size:13px;">Màu in:</label>
+                            <input type="text" id="printColor" placeholder="VD: đen, CMYK, xanh đỏ..."
+                                style="width:100%;padding:10px 12px;border:1px solid #dee2e6;border-radius:6px;font-size:14px;font-family:inherit;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;margin-bottom:6px;font-weight:600;color:#1D75AE;font-size:13px;">Số màu:</label>
+                            <input type="number" id="colorCount" value="1" min="1" max="10"
+                                style="width:100%;padding:10px 12px;border:1px solid #dee2e6;border-radius:6px;font-size:14px;text-align:center;font-family:inherit;box-sizing:border-box;">
+                        </div>
+                    </div>
+
+                    <!-- Danh sách sản phẩm (cup rows) -->
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                            <label style="font-weight:600;color:#1D75AE;font-size:13px;">Danh sách sản phẩm in:</label>
+                            <button onclick="addCupRow()"
+                                style="background:#28a745;color:#fff;border:none;padding:6px 14px;border-radius:15px;font-size:12px;cursor:pointer;font-family:inherit;">
+                                + Thêm dòng
+                            </button>
+                        </div>
+                        <div style="border:1px solid #dee2e6;border-radius:8px;overflow:hidden;">
+                            <div style="background:#f8f9fa;padding:10px 12px;border-bottom:1px solid #dee2e6;font-size:12px;font-weight:600;color:#1D75AE;display:grid;grid-template-columns:2fr 1fr 40px;gap:8px;">
+                                <span>Tên sản phẩm</span><span>Số lượng</span><span></span>
+                            </div>
+                            <div id="cupRowsContainer" style="max-height:220px;overflow-y:auto;padding:8px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Image upload buttons -->
+                    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+                        <button id="designUploadBtn" onclick="proceedToImageUpload('design')"
+                            style="flex:1;background:#1D75AE;color:#fff;border:none;padding:10px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">
+                            📎 Chọn file thiết kế
+                        </button>
+                        <button id="mockupUploadBtn" onclick="proceedToImageUpload('mockup')"
+                            style="flex:1;background:#28a745;color:#fff;border:none;padding:10px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">
+                            📎 Chọn file mockup
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+            <div style="padding:12px 20px;border-top:1px solid #e0e0e0;text-align:center;background:#f8f9fa;border-radius:0 0 8px 8px;">
+                <button onclick="closePrintInfoModal()"
+                    style="background:#6c757d;color:#fff;border:none;padding:10px 28px;border-radius:20px;font-size:14px;cursor:pointer;font-family:inherit;">
+                    Hoàn tất
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden file inputs -->
+    <input type="file" id="imageUpload"  accept="image/*"       style="display:none;" onchange="handleImageUpload(event)">
+    <input type="file" id="productXlsx" accept=".xlsx,.xls"    style="display:none;" onchange="handleProductXlsx(event)">
+
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         SCRIPTS  (load order: utils → state → storage → product →
+                   quote → templates → preview → export → ui → app)
+    ═══════════════════════════════════════════════════════════════ -->
+    <script src="assets/js/utils/format.js"></script>
+    <script src="assets/js/utils/dom.js"></script>
+    <script src="assets/js/utils/helpers.js"></script>
+    <script src="assets/js/state.js"></script>
+    <script src="assets/js/storage/storage.js"></script>
+    <script src="assets/js/product/product-import.js"></script>
+    <script src="assets/js/product/product-select.js"></script>
+    <script src="assets/js/quote/quote-table.js"></script>
+    <script src="assets/js/quote/quote-summary.js"></script>
+    <script src="assets/js/quote/quote-type.js"></script>
+    <script src="assets/js/quote/quote-core.js"></script>
+    <script src="assets/js/templates/template-quote.js"></script>
+    <script src="assets/js/templates/template-delivery.js"></script>
+    <script src="assets/js/templates/template-finalize.js"></script>
+    <script src="assets/js/preview/preview.js"></script>
+    <script src="assets/js/export/export-pdf.js"></script>
+    <script src="assets/js/export/export-jpg.js"></script>
+    <script src="assets/js/ui/notification.js"></script>
+    <script src="assets/js/ui/dropdown.js"></script>
+    <script src="assets/js/ui/customer.js"></script>
+    <script src="assets/js/ui/menu.js"></script>
+    <script src="assets/js/ui/modal.js"></script>
+    <script src="assets/js/ui/image.js"></script>
+    <script src="assets/js/app.js"></script>
+
+</body>
+</html>
