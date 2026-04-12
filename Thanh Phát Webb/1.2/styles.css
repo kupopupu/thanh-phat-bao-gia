@@ -1,0 +1,94 @@
+:root {
+  --primary: #0a2a66;
+  --secondary: #3a7bfd;
+  --bg: #f8fafc;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+}
+
+.hero {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 40px;
+  background: linear-gradient(135deg, #0a2a66, #3a7bfd);
+  color: white;
+}
+
+.hero h1 {
+  font-size: 48px;
+}
+
+.btn {
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-right: 10px;
+  transition: 0.3s;
+}
+
+.primary {
+  background: white;
+  color: var(--primary);
+}
+
+.primary:hover {
+  transform: scale(1.05);
+}
+
+.outline {
+  border: 1px solid white;
+  color: white;
+  background: transparent;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+  gap: 20px;
+  padding: 40px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  transition: 0.3s;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+.floating-cta {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.floating-cta a {
+  background: var(--secondary);
+  color: white;
+  padding: 15px;
+  margin-top: 10px;
+  border-radius: 50%;
+  text-align: center;
+}
+
+section {
+  margin-bottom: 60px;
+  text-align: center;
+}
+
+.steps {
+  display: flex;
+  justify-content: space-around;
+  padding: 40px;
+}
