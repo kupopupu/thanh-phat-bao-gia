@@ -125,7 +125,7 @@ function saveCurrentQuote(optionalData) {
             try {
                 // Points-redemption row: capture qty, don't add to regular items
                 if (row.getAttribute('data-points-row') === 'true') {
-                    pointsUsed = parseInt(String(row.cells[3]?.textContent || '0'), 10) || 0;
+                    pointsUsed = parseInt(String(row.cells[3]?.textContent || row.cells[3]?.innerText || '0').replace(/[^0-9]/g, ''), 10) || 0;
                     return;
                 }
                 const nameCell  = row.querySelector('.product-name-cell');
@@ -295,6 +295,7 @@ function saveCurrentQuote(optionalData) {
 
         // State
         quoteNumber = generateQuoteNumber();
+        window._quoteExportCtx       = null;
         window.editingQuoteId       = null;
         window.editingLockedDeposit = false;
         window.editingDepositAmount = 0;
@@ -386,15 +387,20 @@ function loadQuoteIntoForm(id) {
         window.depositDisabled = isDisabled;
         window.depositToggleLocked = isDepositedLocked;
         if (isDepositedLocked) {
+            // A previously deposited order has a fixed deposit amount
             window.editingLockedDeposit  = true;
             window.editingDepositAmount  = (typeof q.depositAmount === 'number' ? q.depositAmount : Number(q.depositAmount) || 0);
-        } else if (!isDisabled) {
-            window.editingLockedDeposit  = true;
-            window.editingDepositAmount  = (typeof q.depositAmount === 'number' ? q.depositAmount : 0);
         } else {
+            // Not a locked deposit: keep deposit dynamically computed from total
             window.editingLockedDeposit  = false;
             window.editingDepositAmount  = 0;
         }
+
+        window._quoteExportCtx = {
+            orderStatus: q.orderStatus || 'pending',
+            depositAmount: Number(q.depositAmount) || 0,
+            createdAt: q.createdAt || q.savedAt || null
+        };
 
         // Items
         const tbody = document.getElementById('itemsBody');

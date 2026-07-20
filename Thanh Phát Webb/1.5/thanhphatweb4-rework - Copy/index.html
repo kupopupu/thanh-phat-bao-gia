@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Thanh Phát - dịch vụ in ấn, bao bì, bảng hiệu và vật tư take-away cho thương hiệu trẻ, quán cafe, shop online và doanh nghiệp. Báo giá nhanh qua Zalo.">
+<title>Thanh Phát - In Ấn Năng Động Cho Thương Hiệu Trẻ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700;800;900&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#0648a8;
+  --brand-2:#0a72ff;
+  --ink:#10182f;
+  --muted:#60708f;
+  --line:#dfe7f4;
+  --paper:#f6f9ff;
+  --white:#fff;
+  --cyan:#00c2ff;
+  --mint:#42e7a9;
+  --lime:#d8ff5f;
+  --coral:#ff6b4a;
+  --sun:#ffbf3f;
+  --dark:#06152e;
+  --radius:20px;
+  --radius-sm:12px;
+  --shadow:0 20px 60px rgba(6,72,168,.16);
+  --shadow-soft:0 14px 34px rgba(16,24,47,.10);
+  --ease:.28s cubic-bezier(.2,.8,.2,1);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Be Vietnam Pro",Arial,sans-serif;
+  color:var(--ink);
+  background:var(--white);
+  overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+a{color:inherit}
+button,input,textarea{font:inherit}
+
+.shell{width:min(1160px,calc(100% - 40px));margin:0 auto}
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  color:var(--brand-2);
+  font-size:.78rem;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.eyebrow::before{
+  content:"";
+  width:34px;
+  height:3px;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--cyan),var(--mint));
+}
+.section-head{
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  gap:32px;
+  margin-bottom:34px;
+}
+.section-copy{max-width:620px}
+.section-title{
+  font-family:"Barlow",Arial,sans-serif;
+  font-size:clamp(2rem,4vw,3.2rem);
+  line-height:.98;
+  letter-spacing:0;
+  margin:12px 0 0;
+  color:var(--dark);
+  text-transform:uppercase;
+}
+.section-text{
+  margin:0;
+  max-width:520px;
+  color:var(--muted);
+  line-height:1.75;
+  font-size:.98rem;
+}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:48px;
+  padding:0 22px;
+  border-radius:999px;
+  border:1px solid transparent;
+  text-decoration:none;
+  font-weight:800;
+  font-size:.92rem;
+  transition:transform var(--ease),box-shadow var(--ease),background var(--ease),border-color var(--ease);
+  white-space:nowrap;
+}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4}
+.btn-primary{
+  color:var(--white);
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  box-shadow:0 16px 32px rgba(10,114,255,.28);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 22px 46px rgba(10,114,255,.32)}
+.btn-zalo{background:linear-gradient(135deg,#0068ff,#00bcff)}
+.btn-soft{
+  color:var(--brand);
+  background:rgba(10,114,255,.08);
+  border-color:rgba(10,114,255,.18);
+}
+.btn-soft:hover{background:rgba(10,114,255,.13);transform:translateY(-2px)}
+.btn-light{
+  color:var(--dark);
+  background:var(--white);
+  box-shadow:0 16px 36px rgba(0,0,0,.16);
+}
+.btn-outline{
+  color:var(--white);
+  border-color:rgba(255,255,255,.36);
+  background:rgba(255,255,255,.08);
+  backdrop-filter:blur(12px);
+}
+.btn-outline:hover{background:rgba(255,255,255,.15);transform:translateY(-2px)}
+
+/* Navigation */
+.topbar{
+  position:fixed;
+  inset:0 0 auto;
+  z-index:50;
+  height:76px;
+  display:flex;
+  align-items:center;
+  border-bottom:1px solid rgba(223,231,244,.78);
+  background:rgba(255,255,255,.82);
+  backdrop-filter:blur(18px);
+  transition:box-shadow var(--ease),background var(--ease),height var(--ease);
+}
+.topbar.scrolled{
+  height:66px;
+  background:rgba(255,255,255,.94);
+  box-shadow:0 12px 34px rgba(16,24,47,.08);
+}
+.nav-wrap{
+  width:min(1220px,calc(100% - 32px));
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:22px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-decoration:none;
+  min-width:max-content;
+}
+.brand-mark{
+  width:46px;
+  height:46px;
+  border-radius:15px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(145deg,#fff,#edf5ff);
+  border:1px solid rgba(10,114,255,.14);
+  box-shadow:0 8px 24px rgba(6,72,168,.12);
+}
+.brand-mark img{width:34px;height:auto}
+.brand-name{
+  font-family:"Barlow",Arial,sans-serif;
+  color:var(--brand);
+  font-size:1.35rem;
+  font-weight:900;
+  letter-spacing:.01em;
+}
+.brand-name span{color:var(--cyan)}
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  list-style:none;
+  padding:0;
+  margin:0;
+}
+.nav-links a{
+  display:inline-flex;
+  align-items:center;
+  height:40px;
+  padding:0 13px;
+  border-radius:999px;
+  color:#2b3a59;
+  text-decoration:none;
+  font-weight:700;
+  font-size:.88rem;
+}
+.nav-links a:hover,.nav-links a.active{background:rgba(10,114,255,.08);color:var(--brand)}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.menu-btn{
+  display:none;
+  width:44px;
+  height:44px;
+  border:0;
+  border-radius:50%;
+  background:var(--brand);
+  color:white;
+  cursor:pointer;
+}
+.menu-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.4}
+.mobile-panel{
+  position:fixed;
+  z-index:49;
+  top:76px;
+  left:16px;
+  right:16px;
+  display:none;
+  padding:14px;
+  border-radius:18px;
+  background:rgba(255,255,255,.98);
+  box-shadow:var(--shadow);
+  border:1px solid var(--line);
+}
+.mobile-panel.open{display:block}
+.mobile-panel a{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:48px;
+  padding:0 14px;
+  border-radius:12px;
+  text-decoration:none;
+  color:var(--ink);
+  font-weight:800;
+}
+.mobile-panel a:hover{background:var(--paper);color:var(--brand)}
+
+/* Hero */
+.hero{
+  position:relative;
+  min-height:100svh;
+  padding:124px 0 52px;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 6% 15%,rgba(0,194,255,.18),transparent 27%),
+    radial-gradient(circle at 88% 10%,rgba(216,255,95,.24),transparent 24%),
+    linear-gradient(160deg,#f8fbff 0%,#edf6ff 48%,#ffffff 100%);
+}
+.hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(6,72,168,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(6,72,168,.06) 1px,transparent 1px);
+  background-size:42px 42px;
+  mask-image:linear-gradient(180deg,#000 0%,transparent 72%);
+  pointer-events:none;
+}
+.hero-grid{
+  position:relative;
+  z-index:1;
+  display:grid;
+  grid-template-columns:minmax(0,1.02fr) minmax(420px,.98fr);
+  gap:44px;
+  align-items:center;
+}
+.hero-kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 14px;
+  border-radius:999px;
+  background:rgba(255,255,255,.82);
+  border:1px solid rgba(10,114,255,.14);
+  box-shadow:0 10px 26px rgba(6,72,168,.08);
+  color:var(--brand);
+  font-weight:800;
+  font-size:.82rem;
+}
+.live-dot{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--mint);
+  box-shadow:0 0 0 7px rgba(66,231,169,.18);
+}
+.hero h1{
+  font-family:"Barlow",Arial,sans-serif;
+  margin:22px 0 18px;
+  color:var(--dark);
+  font-size:clamp(3.05rem,6.9vw,6.8rem);
+  line-height:.86;
+  letter-spacing:0;
+  text-transform:uppercase;
+}
+.hero h1 .stroke{
+  display:inline-block;
+  color:transparent;
+  -webkit-text-stroke:2px var(--brand);
+  text-stroke:2px var(--brand);
+}
+.hero h1 .accent{color:var(--brand-2)}
+.hero-lead{
+  max-width:650px;
+  margin:0;
+  color:#40516f;
+  font-size:1.06rem;
+  line-height:1.78;
+}
+.hero-actions{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:28px;
+}
+.hero-proof{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  max-width:650px;
+  margin-top:34px;
+}
+.proof-item{
+  padding:16px;
+  min-height:104px;
+  border-radius:18px;
+  background:rgba(255,255,255,.82);
+  border:1px solid rgba(10,114,255,.12);
+  box-shadow:0 14px 34px rgba(6,72,168,.08);
+}
+.proof-num{
+  font-family:"Barlow",Arial,sans-serif;
+  font-size:2rem;
+  font-weight:900;
+  color:var(--brand);
+  line-height:1;
+}
+.proof-label{
+  margin-top:8px;
+  color:var(--muted);
+  font-size:.8rem;
+  line-height:1.45;
+  font-weight:700;
+}
+.hero-note{
+  margin-top:22px;
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  color:#516382;
+  font-size:.9rem;
+  line-height:1.55;
+}
+.hero-note svg{width:20px;height:20px;min-width:20px;stroke:var(--coral);fill:none;stroke-width:2.2}
+
+.print-board{
+  position:relative;
+  min-height:570px;
+  perspective:1000px;
+}
+.board-panel{
+  position:absolute;
+  inset:38px 0 0 34px;
+  border-radius:34px;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.7),rgba(255,255,255,.28)),
+    radial-gradient(circle at 20% 12%,rgba(0,194,255,.20),transparent 26%),
+    radial-gradient(circle at 88% 84%,rgba(255,107,74,.18),transparent 28%),
+    #eef6ff;
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:var(--shadow);
+  transform:rotateY(-7deg) rotateX(4deg);
+  overflow:hidden;
+}
+.board-panel::before{
+  content:"";
+  position:absolute;
+  inset:-60px;
+  background-image:
+    linear-gradient(90deg,rgba(6,72,168,.08) 1px,transparent 1px),
+    linear-gradient(rgba(6,72,168,.08) 1px,transparent 1px);
+  background-size:34px 34px;
+  transform:rotate(-8deg);
+}
+.mockup{position:absolute;z-index:2}
+.card-stack{
+  top:70px;
+  left:10px;
+  width:280px;
+  height:184px;
+}
+.print-card{
+  position:absolute;
+  inset:0;
+  border-radius:18px;
+  background:linear-gradient(135deg,#fff 0%,#f5f9ff 55%,#dff3ff 100%);
+  box-shadow:0 20px 38px rgba(16,24,47,.17);
+  border:1px solid rgba(10,114,255,.12);
+  padding:22px;
+  overflow:hidden;
+}
+.print-card:nth-child(1){transform:rotate(-8deg) translate(-22px,22px);background:#fff}
+.print-card:nth-child(2){transform:rotate(5deg) translate(26px,0)}
+.print-card:nth-child(3){transform:rotate(-1deg) translate(0,-18px)}
+.print-card::after{
+  content:"";
+  position:absolute;
+  width:130px;
+  height:130px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--cyan),var(--lime));
+  right:-36px;
+  bottom:-42px;
+  opacity:.8;
+}
+.mini-logo{width:112px;position:relative;z-index:1}
+.card-lines{position:relative;z-index:1;margin-top:22px;display:grid;gap:8px}
+.card-lines span{display:block;height:8px;border-radius:999px;background:#d9e5f5}
+.card-lines span:nth-child(1){width:76%}
+.card-lines span:nth-child(2){width:54%}
+.cup{
+  right:38px;
+  top:48px;
+  width:156px;
+  height:210px;
+  filter:drop-shadow(0 22px 26px rgba(16,24,47,.20));
+}
+.cup-body{
+  position:absolute;
+  inset:34px 20px 0;
+  background:linear-gradient(90deg,#fff,#eff7ff 46%,#d6ebff);
+  clip-path:polygon(8% 0,92% 0,76% 100%,24% 100%);
+  border-radius:10px 10px 34px 34px;
+}
+.cup-lid{
+  position:absolute;
+  top:0;
+  left:10px;
+  right:10px;
+  height:42px;
+  border-radius:50% 50% 12px 12px;
+  background:linear-gradient(90deg,#10213e,#31527f);
+}
+.cup-label{
+  position:absolute;
+  left:42px;
+  top:102px;
+  width:74px;
+  height:54px;
+  border-radius:16px;
+  background:var(--brand);
+  display:grid;
+  place-items:center;
+}
+.cup-label img{width:44px;filter:brightness(0) invert(1)}
+.box{
+  right:22px;
+  bottom:82px;
+  width:240px;
+  height:178px;
+  transform:rotate(5deg);
+}
+.box-top{
+  height:62px;
+  border-radius:20px 20px 8px 8px;
+  background:linear-gradient(135deg,#ffcf54,#ff7a4e);
+  transform:skewX(-18deg);
+  transform-origin:left bottom;
+  box-shadow:0 18px 34px rgba(255,107,74,.24);
+}
+.box-front{
+  height:116px;
+  margin-top:-4px;
+  border-radius:12px 12px 24px 24px;
+  background:linear-gradient(135deg,#fff1d2,#fff 60%);
+  border:1px solid rgba(255,107,74,.18);
+  box-shadow:0 22px 42px rgba(16,24,47,.15);
+  padding:28px 24px;
+}
+.box-brand{
+  height:13px;
+  width:104px;
+  border-radius:999px;
+  background:var(--coral);
+  margin-bottom:14px;
+}
+.box-line{
+  height:9px;
+  border-radius:999px;
+  background:#ffd8c4;
+  margin:8px 0;
+}
+.box-line:nth-child(3){width:72%}
+.sticker-sheet{
+  left:66px;
+  bottom:90px;
+  width:230px;
+  min-height:178px;
+  border-radius:24px;
+  background:#fff;
+  box-shadow:0 24px 48px rgba(16,24,47,.14);
+  padding:20px;
+  transform:rotate(-3deg);
+}
+.sticker-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+.sticker{
+  aspect-ratio:1;
+  border-radius:18px;
+  background:var(--paper);
+  display:grid;
+  place-items:center;
+  color:var(--brand);
+  font-weight:900;
+}
+.sticker:nth-child(1){background:#e7f7ff}
+.sticker:nth-child(2){background:#fff0e8;color:var(--coral)}
+.sticker:nth-child(3){background:#f2ffe4;color:#38a873}
+.sticker:nth-child(4){background:#fff8d8;color:#b27b00}
+.sticker:nth-child(5){background:#eef0ff;color:#5b63d6}
+.sticker:nth-child(6){background:#eafcff;color:#00a7cc}
+.board-badge{
+  right:4px;
+  bottom:20px;
+  padding:14px 18px;
+  border-radius:18px;
+  color:#fff;
+  background:linear-gradient(135deg,var(--brand),#06152e);
+  box-shadow:0 24px 46px rgba(6,72,168,.22);
+  font-weight:900;
+  font-size:.86rem;
+}
+.board-badge span{display:block;color:var(--lime);font-family:"Barlow";font-size:1.9rem;line-height:.9;margin-bottom:4px}
+.float-chip{
+  position:absolute;
+  z-index:3;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 13px;
+  border-radius:999px;
+  background:rgba(255,255,255,.88);
+  border:1px solid rgba(10,114,255,.12);
+  box-shadow:0 16px 34px rgba(16,24,47,.12);
+  color:var(--brand);
+  font-weight:900;
+  font-size:.82rem;
+}
+.float-chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mint)}
+.chip-one{left:36px;top:0}
+.chip-two{right:28px;top:296px}
+
+/* Client strip */
+.strip{
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  background:var(--white);
+}
+.strip-row{
+  min-height:92px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  overflow:hidden;
+}
+.strip-label{font-weight:900;color:var(--brand);min-width:max-content}
+.strip-tags{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.strip-tags span{
+  display:inline-flex;
+  align-items:center;
+  min-height:36px;
+  padding:0 14px;
+  border-radius:999px;
+  background:var(--paper);
+  color:#40516f;
+  font-weight:800;
+  font-size:.82rem;
+}
+
+/* Services */
+.services{padding:84px 0;background:#fff}
+.service-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+}
+.service-card{
+  min-height:292px;
+  padding:22px;
+  border:1px solid var(--line);
+  border-radius:24px;
+  background:#fff;
+  box-shadow:0 10px 24px rgba(16,24,47,.04);
+  transition:transform var(--ease),box-shadow var(--ease),border-color var(--ease);
+  position:relative;
+  overflow:hidden;
+}
+.service-card::before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:7px;
+  background:linear-gradient(90deg,var(--brand-2),var(--cyan),var(--lime));
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform var(--ease);
+}
+.service-card:hover{
+  transform:translateY(-6px);
+  box-shadow:var(--shadow-soft);
+  border-color:rgba(10,114,255,.24);
+}
+.service-card:hover::before{transform:scaleX(1)}
+.service-icon{
+  width:52px;
+  height:52px;
+  border-radius:16px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#edf6ff,#fff);
+  color:var(--brand);
+  border:1px solid rgba(10,114,255,.13);
+}
+.service-icon svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:2.2}
+.service-card h3{
+  margin:22px 0 10px;
+  font-size:1.18rem;
+  line-height:1.25;
+  color:var(--dark);
+}
+.service-card p{
+  margin:0;
+  color:var(--muted);
+  line-height:1.65;
+  font-size:.9rem;
+}
+.service-tags{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+.service-tags span{
+  padding:7px 10px;
+  border-radius:999px;
+  background:var(--paper);
+  color:var(--brand);
+  font-size:.75rem;
+  font-weight:800;
+}
+
+/* Product packages */
+.packages{
+  padding:84px 0;
+  background:
+    radial-gradient(circle at 12% 0%,rgba(0,194,255,.15),transparent 28%),
+    linear-gradient(180deg,#f7fbff,#eef6ff);
+}
+.package-layout{
+  display:grid;
+  grid-template-columns:.85fr 1.15fr;
+  gap:24px;
+  align-items:stretch;
+}
+.deal-card{
+  border-radius:30px;
+  padding:30px;
+  background:linear-gradient(145deg,var(--dark),var(--brand) 64%,var(--brand-2));
+  color:#fff;
+  min-height:510px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.deal-card::before{
+  content:"";
+  position:absolute;
+  width:320px;
+  height:320px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(216,255,95,.28),transparent 66%);
+  right:-100px;
+  top:-90px;
+}
+.deal-card::after{
+  content:"";
+  position:absolute;
+  inset:auto -70px -120px auto;
+  width:300px;
+  height:300px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(0,194,255,.30),transparent 66%);
+}
+.deal-content{position:relative;z-index:1}
+.deal-label{
+  display:inline-flex;
+  min-height:34px;
+  align-items:center;
+  padding:0 12px;
+  border-radius:999px;
+  background:rgba(255,255,255,.12);
+  color:var(--lime);
+  font-weight:900;
+  font-size:.76rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.deal-card h3{
+  font-family:"Barlow",Arial,sans-serif;
+  margin:20px 0 12px;
+  font-size:clamp(2.2rem,4.6vw,4.2rem);
+  line-height:.9;
+  letter-spacing:0;
+  text-transform:uppercase;
+}
+.deal-text{margin:0;color:rgba(255,255,255,.76);line-height:1.72}
+.deal-price{
+  display:flex;
+  align-items:end;
+  gap:12px;
+  margin:32px 0 8px;
+}
+.deal-price strong{
+  font-family:"Barlow",Arial,sans-serif;
+  font-size:4rem;
+  line-height:.8;
+}
+.deal-price span{color:rgba(255,255,255,.66);font-weight:800}
+.deal-list{
+  display:grid;
+  gap:12px;
+  margin:28px 0 30px;
+  padding:0;
+  list-style:none;
+}
+.deal-list li{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  color:rgba(255,255,255,.86);
+  font-weight:700;
+  line-height:1.45;
+}
+.deal-list svg{width:18px;height:18px;min-width:18px;stroke:var(--mint);fill:none;stroke-width:2.5;margin-top:2px}
+.package-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+}
+.price-card{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  min-height:246px;
+  padding:22px;
+  border-radius:24px;
+  background:#fff;
+  border:1px solid rgba(10,114,255,.12);
+  box-shadow:0 12px 28px rgba(16,24,47,.06);
+}
+.price-top{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+}
+.price-icon{
+  width:46px;
+  height:46px;
+  border-radius:14px;
+  display:grid;
+  place-items:center;
+  color:var(--brand);
+  background:#edf6ff;
+}
+.price-icon svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2.2}
+.price-pill{
+  height:30px;
+  padding:0 10px;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  background:#fff5dd;
+  color:#9c6700;
+  font-weight:900;
+  font-size:.72rem;
+}
+.price-card h3{font-size:1.08rem;margin:18px 0 8px;color:var(--dark)}
+.price-card p{margin:0;color:var(--muted);line-height:1.6;font-size:.88rem}
+.price-row{
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:18px;
+  padding-top:18px;
+  border-top:1px solid var(--line);
+}
+.price-row strong{
+  font-family:"Barlow",Arial,sans-serif;
+  font-size:1.9rem;
+  color:var(--brand);
+  line-height:1;
+}
+.price-row span{color:var(--muted);font-size:.76rem;font-weight:800}
+
+/* Experience */
+.experience{padding:84px 0;background:#fff}
+.experience-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+}
+.exp-card{
+  padding:24px;
+  border-radius:24px;
+  min-height:250px;
+  border:1px solid var(--line);
+  background:
+    radial-gradient(circle at 100% 0%,rgba(0,194,255,.12),transparent 34%),
+    #fff;
+}
+.exp-card.highlight{
+  background:
+    radial-gradient(circle at 100% 0%,rgba(216,255,95,.26),transparent 34%),
+    linear-gradient(145deg,#081b39,#0b55c0);
+  color:#fff;
+  border-color:transparent;
+}
+.exp-number{
+  font-family:"Barlow",Arial,sans-serif;
+  font-size:3rem;
+  line-height:.9;
+  color:var(--brand-2);
+  font-weight:900;
+}
+.exp-card.highlight .exp-number{color:var(--lime)}
+.exp-card h3{margin:22px 0 10px;font-size:1.16rem}
+.exp-card p{margin:0;color:var(--muted);line-height:1.68;font-size:.9rem}
+.exp-card.highlight p{color:rgba(255,255,255,.76)}
+
+/* Process */
+.process{
+  padding:84px 0;
+  background:#f8fbff;
+}
+.process-row{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+  counter-reset:step;
+}
+.step{
+  position:relative;
+  min-height:230px;
+  padding:24px;
+  border-radius:24px;
+  background:#fff;
+  border:1px solid rgba(10,114,255,.12);
+  box-shadow:0 12px 28px rgba(16,24,47,.05);
+  overflow:hidden;
+}
+.step::before{
+  counter-increment:step;
+  content:"0" counter(step);
+  position:absolute;
+  right:18px;
+  top:12px;
+  font-family:"Barlow",Arial,sans-serif;
+  font-weight:900;
+  font-size:3.2rem;
+  color:rgba(10,114,255,.08);
+}
+.step-icon{
+  width:50px;
+  height:50px;
+  display:grid;
+  place-items:center;
+  border-radius:16px;
+  color:var(--dark);
+  background:var(--lime);
+}
+.step-icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2}
+.step h3{margin:22px 0 8px;font-size:1.05rem}
+.step p{margin:0;color:var(--muted);line-height:1.62;font-size:.88rem}
+
+/* Testimonials and CTA */
+.social-proof{padding:84px 0;background:#fff}
+.testimonial-grid{
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  gap:18px;
+}
+.quote-card{
+  padding:30px;
+  border-radius:28px;
+  background:linear-gradient(135deg,#f7fbff,#fff);
+  border:1px solid var(--line);
+  min-height:320px;
+}
+.stars{color:#ffb020;font-size:1.05rem;letter-spacing:.06em}
+.quote-card blockquote{
+  margin:20px 0 24px;
+  font-size:1.38rem;
+  line-height:1.55;
+  color:var(--dark);
+  font-weight:800;
+}
+.quote-person{display:flex;align-items:center;gap:14px}
+.avatar{
+  width:48px;
+  height:48px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:var(--brand);
+  color:#fff;
+  font-weight:900;
+}
+.person-name{font-weight:900;color:var(--dark)}
+.person-role{font-size:.85rem;color:var(--muted);margin-top:3px}
+.proof-panel{
+  display:grid;
+  gap:14px;
+}
+.proof-card{
+  padding:22px;
+  border-radius:24px;
+  background:#fff;
+  border:1px solid var(--line);
+  box-shadow:0 12px 28px rgba(16,24,47,.05);
+}
+.proof-card strong{
+  display:block;
+  font-family:"Barlow",Arial,sans-serif;
+  color:var(--brand);
+  font-size:2.2rem;
+  line-height:1;
+}
+.proof-card span{display:block;margin-top:8px;color:var(--muted);font-weight:700;line-height:1.55}
+
+.cta{
+  position:relative;
+  padding:88px 0;
+  background:
+    radial-gradient(circle at 12% 20%,rgba(0,194,255,.26),transparent 28%),
+    radial-gradient(circle at 92% 74%,rgba(216,255,95,.22),transparent 26%),
+    linear-gradient(135deg,#06152e,#0648a8 62%,#0a72ff);
+  color:#fff;
+  overflow:hidden;
+}
+.cta::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);
+}
+.cta-inner{
+  position:relative;
+  z-index:1;
+  display:grid;
+  grid-template-columns:1fr auto;
+  align-items:center;
+  gap:34px;
+}
+.cta h2{
+  font-family:"Barlow",Arial,sans-serif;
+  margin:0;
+  font-size:clamp(2.3rem,5vw,4.8rem);
+  line-height:.9;
+  text-transform:uppercase;
+  letter-spacing:0;
+}
+.cta p{
+  max-width:610px;
+  margin:18px 0 0;
+  color:rgba(255,255,255,.76);
+  line-height:1.75;
+}
+.cta-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.contact-grid{
+  margin-top:36px;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+.contact-chip{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  min-height:70px;
+  padding:16px;
+  border-radius:18px;
+  color:rgba(255,255,255,.82);
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.13);
+}
+.contact-chip svg{width:20px;height:20px;min-width:20px;stroke:var(--lime);fill:none;stroke-width:2.2}
+.contact-chip strong{display:block;color:#fff;margin-bottom:3px}
+.contact-chip span{display:block;font-size:.85rem;line-height:1.45}
+
+footer{
+  background:#06152e;
+  color:rgba(255,255,255,.68);
+  padding:50px 0 26px;
+}
+.footer-grid{
+  display:grid;
+  grid-template-columns:1.3fr repeat(3,1fr);
+  gap:34px;
+}
+.footer-logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.footer-logo .brand-mark{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);box-shadow:none}
+.footer-logo img{filter:brightness(0) invert(1)}
+.footer-brand p{line-height:1.7;margin:18px 0 0;font-size:.9rem}
+.footer-title{
+  color:#fff;
+  font-weight:900;
+  font-size:.86rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin-bottom:14px;
+}
+.footer-links{display:grid;gap:10px}
+.footer-links a{
+  text-decoration:none;
+  color:rgba(255,255,255,.65);
+  font-size:.9rem;
+}
+.footer-links a:hover{color:#fff}
+.footer-bottom{
+  border-top:1px solid rgba(255,255,255,.1);
+  margin-top:36px;
+  padding-top:22px;
+  display:flex;
+  justify-content:space-between;
+  gap:18px;
+  flex-wrap:wrap;
+  font-size:.82rem;
+}
+
+.float-actions{
+  position:fixed;
+  z-index:60;
+  right:22px;
+  bottom:22px;
+  display:grid;
+  gap:10px;
+}
+.float-actions a{
+  width:54px;
+  height:54px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:#fff;
+  text-decoration:none;
+  box-shadow:0 16px 34px rgba(16,24,47,.22);
+  transition:transform var(--ease);
+}
+.float-actions a:hover{transform:translateY(-3px) scale(1.04)}
+.float-actions svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.35}
+.float-phone{background:linear-gradient(135deg,#20b864,#42e7a9)}
+.float-zalo{background:linear-gradient(135deg,#0068ff,#00bcff)}
+
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+.delay-1{transition-delay:.08s}
+.delay-2{transition-delay:.16s}
+.delay-3{transition-delay:.24s}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+
+@media (max-width:1080px){
+  .nav-links{display:none}
+  .menu-btn{display:grid}
+  .hero-grid{grid-template-columns:1fr;gap:26px}
+  .print-board{min-height:520px;max-width:620px;margin:0 auto;width:100%}
+  .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .package-layout{grid-template-columns:1fr}
+  .process-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+
+@media (max-width:760px){
+  .shell{width:min(100% - 28px,1160px)}
+  .topbar{height:68px}
+  .mobile-panel{top:68px}
+  .brand-name{font-size:1.18rem}
+  .brand-mark{width:42px;height:42px}
+  .brand-mark img{width:30px}
+  .nav-actions .btn{display:none}
+  .hero{padding-top:98px}
+  .hero h1{font-size:clamp(2.72rem,15vw,4.3rem)}
+  .hero h1 .stroke{-webkit-text-stroke:1.2px var(--brand);text-stroke:1.2px var(--brand)}
+  .hero-proof{grid-template-columns:1fr;gap:10px}
+  .proof-item{min-height:auto}
+  .print-board{min-height:430px}
+  .board-panel{inset:42px 0 0 0;border-radius:26px}
+  .card-stack{left:10px;top:72px;width:218px;height:146px}
+  .print-card{padding:17px}
+  .mini-logo{width:84px}
+  .cup{right:8px;top:40px;width:128px;height:174px}
+  .box{right:12px;bottom:66px;width:180px;height:138px}
+  .sticker-sheet{left:14px;bottom:68px;width:180px;min-height:142px;padding:15px}
+  .board-badge{right:10px;bottom:12px}
+  .chip-one{left:6px}.chip-two{right:6px;top:248px}
+  .strip-row{align-items:flex-start;flex-direction:column;padding:22px 0}
+  .section-head{display:block}
+  .section-text{margin-top:14px}
+  .service-grid,.package-grid,.experience-grid,.process-row,.testimonial-grid,.contact-grid,.footer-grid{grid-template-columns:1fr}
+  .deal-card{min-height:auto}
+  .deal-price strong{font-size:3rem}
+  .cta-inner{grid-template-columns:1fr}
+  .cta-actions{justify-content:flex-start}
+  .quote-card blockquote{font-size:1.08rem}
+  .float-actions{right:14px;bottom:14px}
+  .float-actions a{width:50px;height:50px}
+}
+</style>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <div class="nav-wrap">
+    <a class="brand" href="#home" aria-label="Thanh Phát">
+      <span class="brand-mark"><img src="assets/thanh-phat-logo-blue.png" alt=""></span>
+      <span class="brand-name">Thanh<span>Phát</span></span>
+    </a>
+    <nav aria-label="Điều hướng chính">
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#services">Dịch vụ</a></li>
+        <li><a href="#packages">Bảng giá</a></li>
+        <li><a href="#experience">Cam kết</a></li>
+        <li><a href="#process">Quy trình</a></li>
+        <li><a href="#contact">Liên hệ</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-zalo" href="https://zalo.me/0905123456" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+        Báo giá Zalo
+      </a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="mobilePanel">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-panel" id="mobilePanel">
+  <a href="#services">Dịch vụ <span>+</span></a>
+  <a href="#packages">Bảng giá <span>+</span></a>
+  <a href="#experience">Cam kết <span>+</span></a>
+  <a href="#process">Quy trình <span>+</span></a>
+  <a href="#contact">Liên hệ <span>+</span></a>
+  <a href="tel:0905123456">Gọi 0905.123.456 <span>+</span></a>
+</div>
+
+<main>
+  <section class="hero" id="home">
+    <div class="shell hero-grid">
+      <div class="hero-copy">
+        <div class="hero-kicker reveal"><span class="live-dot"></span>In nhanh 24h cho quán cafe, shop và startup</div>
+        <h1 class="reveal delay-1">
+          In ấn<br>
+          <span class="stroke">đẹp màu</span><br>
+          <span class="accent">đúng gu</span>
+        </h1>
+        <p class="hero-lead reveal delay-2">Thanh Phát giúp thương hiệu trẻ có namecard, menu, tem nhãn, hộp giấy, ly take-away và bảng hiệu nhìn chuyên nghiệp ngay từ lần đầu chạm mắt khách hàng.</p>
+        <div class="hero-actions reveal delay-3">
+          <a class="btn btn-primary" href="#packages">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            Xem gói in nhanh
+          </a>
+          <a class="btn btn-zalo" href="https://zalo.me/0905123456" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+            Nhận báo giá Zalo
+          </a>
+        </div>
+        <div class="hero-proof reveal delay-3">
+          <div class="proof-item">
+            <div class="proof-num" data-count="24">24h</div>
+            <div class="proof-label">Hỗ trợ đơn gấp với quy trình duyệt file rõ ràng</div>
+          </div>
+          <div class="proof-item">
+            <div class="proof-num" data-count="500">500+</div>
+            <div class="proof-label">Khách hàng cá nhân, quán, shop và doanh nghiệp</div>
+          </div>
+          <div class="proof-item">
+            <div class="proof-num" data-count="98">98%</div>
+            <div class="proof-label">Khách hài lòng và quay lại đặt tiếp</div>
+          </div>
+        </div>
+        <div class="hero-note reveal delay-3">
+          <svg viewBox="0 0 24 24"><path d="M12 2v20M5 7h14M5 17h14"/></svg>
+          <span>Gửi file qua Zalo, đội ngũ kiểm tra kích thước, màu sắc, chất liệu và phản hồi phương án tối ưu trước khi in.</span>
+        </div>
+      </div>
+
+      <div class="print-board reveal delay-2" aria-label="Minh họa sản phẩm in ấn Thanh Phát">
+        <div class="board-panel"></div>
+        <div class="float-chip chip-one">Duyệt file nhanh</div>
+        <div class="mockup card-stack">
+          <div class="print-card"></div>
+          <div class="print-card"></div>
+          <div class="print-card">
+            <img class="mini-logo" src="assets/thanh-phat-logo-blue.png" alt="Thanh Phát">
+            <div class="card-lines"><span></span><span></span></div>
+          </div>
+        </div>
+        <div class="mockup cup">
+          <div class="cup-lid"></div>
+          <div class="cup-body"></div>
+          <div class="cup-label"><img src="assets/thanh-phat-logo-white.png" alt=""></div>
+        </div>
+        <div class="mockup sticker-sheet">
+          <div class="sticker-grid">
+            <div class="sticker">TP</div>
+            <div class="sticker">NEW</div>
+            <div class="sticker">SALE</div>
+            <div class="sticker">F&B</div>
+            <div class="sticker">UV</div>
+            <div class="sticker">CMYK</div>
+          </div>
+        </div>
+        <div class="mockup box">
+          <div class="box-top"></div>
+          <div class="box-front">
+            <div class="box-brand"></div>
+            <div class="box-line"></div>
+            <div class="box-line"></div>
+          </div>
+        </div>
+        <div class="float-chip chip-two">Chuẩn màu CMYK</div>
+        <div class="mockup board-badge"><span>85K</span>Namecard 500 tờ</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip" aria-label="Nhóm khách hàng phù hợp">
+    <div class="shell strip-row">
+      <div class="strip-label">Phù hợp cho</div>
+      <div class="strip-tags">
+        <span>Quán cafe & trà sữa</span>
+        <span>Shop online</span>
+        <span>Thương hiệu local</span>
+        <span>Sự kiện & workshop</span>
+        <span>Doanh nghiệp mới</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="services" id="services">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="section-copy">
+          <div class="eyebrow">Dịch vụ chủ lực</div>
+          <h2 class="section-title">In đúng thứ bạn cần để bán hàng tốt hơn</h2>
+        </div>
+        <p class="section-text">Không chỉ là in. Thanh Phát tư vấn chất liệu, kích thước, gia công và cách tối ưu chi phí để sản phẩm vừa đẹp vừa hợp ngân sách.</p>
+      </div>
+      <div class="service-grid">
+        <article class="service-card reveal">
+          <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></div>
+          <h3>Namecard, flyer, brochure</h3>
+          <p>Ấn phẩm nhận diện cho sale, shop, sự kiện và đội ngũ tư vấn cần tạo thiện cảm ngay khi gặp khách.</p>
+          <div class="service-tags"><span>Cán mờ</span><span>UV</span><span>In nhanh</span></div>
+        </article>
+        <article class="service-card reveal delay-1">
+          <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8l-9-5-9 5v8l9 5z"/><path d="M3.5 8.5 12 13l8.5-4.5"/></svg></div>
+          <h3>Bao bì, hộp giấy, túi giấy</h3>
+          <p>Giải pháp đóng gói cho mỹ phẩm, bánh, phụ kiện, local brand và sản phẩm bán online.</p>
+          <div class="service-tags"><span>Kraft</span><span>Couche</span><span>Ép kim</span></div>
+        </article>
+        <article class="service-card reveal delay-2">
+          <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M7 3h10l-1 18H8z"/><path d="M6 7h12"/><path d="M10 11h4"/></svg></div>
+          <h3>Ly giấy, tem nhãn, sticker</h3>
+          <p>Bộ nhận diện take-away cho cafe, trà sữa, bánh ngọt và đồ ăn nhanh nhìn đồng bộ hơn.</p>
+          <div class="service-tags"><span>F&B</span><span>Decal</span><span>Chống nước</span></div>
+        </article>
+        <article class="service-card reveal delay-3">
+          <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H4z"/><path d="M8 21h8M12 15v6"/></svg></div>
+          <h3>Bảng hiệu, standee, backdrop</h3>
+          <p>Thi công nhận diện không gian bán hàng, booth, event và điểm chụp ảnh thương hiệu.</p>
+          <div class="service-tags"><span>LED</span><span>Alu</span><span>Mica</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="packages" id="packages">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="section-copy">
+          <div class="eyebrow">Gói in dễ chọn</div>
+          <h2 class="section-title">Bảng giá nhanh cho đơn phổ biến</h2>
+        </div>
+        <p class="section-text">Giá dưới đây là mốc tham khảo để bạn dự trù ngân sách. File, chất liệu, kích thước và số lượng sẽ được báo lại chi tiết qua Zalo.</p>
+      </div>
+
+      <div class="package-layout">
+        <article class="deal-card reveal">
+          <div class="deal-content">
+            <span class="deal-label">Gói đang được hỏi nhiều</span>
+            <h3>Namecard cao cấp 2 mặt</h3>
+            <p class="deal-text">Dành cho sale, founder, chủ shop, stylist, môi giới và đội ngũ dịch vụ cần card đẹp, cứng, nhìn hiện đại.</p>
+            <div class="deal-price">
+              <strong>85K</strong>
+              <span>/ 500 tờ</span>
+            </div>
+            <ul class="deal-list">
+              <li><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Giấy couche 300gsm, in 2 mặt sắc nét</li>
+              <li><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Cán mờ hoặc cán bóng theo phong cách thương hiệu</li>
+              <li><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Kiểm tra file trước khi in để tránh lỗi chính tả, lệch biên</li>
+            </ul>
+            <a class="btn btn-light" href="tel:0905123456">
+              <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.9 19.9 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.9 19.9 0 0 1 2.12 4.18 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              Đặt in ngay
+            </a>
+          </div>
+        </article>
+
+        <div class="package-grid">
+          <article class="price-card reveal delay-1">
+            <div>
+              <div class="price-top">
+                <div class="price-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8"/></svg></div>
+                <span class="price-pill">A5/A4</span>
+              </div>
+              <h3>Tờ rơi quảng cáo</h3>
+              <p>Cho khai trương, ưu đãi, tuyển dụng, menu mini hoặc giới thiệu dịch vụ.</p>
+            </div>
+            <div class="price-row"><strong>120đ</strong><span>/ tờ</span></div>
+          </article>
+          <article class="price-card reveal delay-2">
+            <div>
+              <div class="price-top">
+                <div class="price-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8l-9-5-9 5v8l9 5z"/></svg></div>
+                <span class="price-pill">Tối thiểu 500</span>
+              </div>
+              <h3>Hộp giấy thương hiệu</h3>
+              <p>Hộp đóng gói cho bánh, mỹ phẩm, quà tặng, phụ kiện và hàng online.</p>
+            </div>
+            <div class="price-row"><strong>1.200đ</strong><span>/ hộp</span></div>
+          </article>
+          <article class="price-card reveal delay-1">
+            <div>
+              <div class="price-top">
+                <div class="price-icon"><svg viewBox="0 0 24 24"><path d="M7 3h10l-1 18H8z"/><path d="M6 7h12"/></svg></div>
+                <span class="price-pill">F&B</span>
+              </div>
+              <h3>Ly giấy, ly nhựa in logo</h3>
+              <p>Dành cho cafe, trà sữa, nước ép, kiosk take-away và sự kiện.</p>
+            </div>
+            <div class="price-row"><strong>350đ</strong><span>/ ly</span></div>
+          </article>
+          <article class="price-card reveal delay-2">
+            <div>
+              <div class="price-top">
+                <div class="price-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16v10H4z"/><path d="M8 20h8"/></svg></div>
+                <span class="price-pill">Theo kích thước</span>
+              </div>
+              <h3>Bảng hiệu & hộp đèn</h3>
+              <p>Tư vấn vật liệu, phối màu, mockup và thi công tại địa điểm.</p>
+            </div>
+            <div class="price-row"><strong>Liên hệ</strong><span>báo giá</span></div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="experience" id="experience">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="section-copy">
+          <div class="eyebrow">Cam kết vận hành</div>
+          <h2 class="section-title">Nhanh nhưng không làm ẩu</h2>
+        </div>
+        <p class="section-text">Điểm khác biệt nằm ở khâu kiểm file, tư vấn chất liệu và cập nhật tiến độ rõ ràng. Bạn không phải đoán đơn hàng đang ở đâu.</p>
+      </div>
+      <div class="experience-grid">
+        <article class="exp-card reveal">
+          <div class="exp-number">01</div>
+          <h3>Kiểm tra file trước in</h3>
+          <p>Soát kích thước, độ phân giải, bleed, màu CMYK và vùng an toàn trước khi sản xuất.</p>
+        </article>
+        <article class="exp-card highlight reveal delay-1">
+          <div class="exp-number">02</div>
+          <h3>Gợi ý phương án hợp ngân sách</h3>
+          <p>Chọn giấy, cán màng, gia công và số lượng phù hợp với mục tiêu: ra mắt, bán hàng, sự kiện hoặc dùng nội bộ.</p>
+        </article>
+        <article class="exp-card reveal delay-2">
+          <div class="exp-number">03</div>
+          <h3>Giao hàng đúng hẹn</h3>
+          <p>Đóng gói kỹ, cập nhật tiến độ và hỗ trợ giao trong khu vực hoặc gửi chành/đơn vị vận chuyển.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="process" id="process">
+    <div class="shell">
+      <div class="section-head reveal">
+        <div class="section-copy">
+          <div class="eyebrow">Quy trình 4 bước</div>
+          <h2 class="section-title">Từ ý tưởng đến sản phẩm cầm tay</h2>
+        </div>
+        <p class="section-text">Quy trình ngắn, dễ theo dõi, phù hợp cả khách đã có file thiết kế lẫn khách mới bắt đầu làm thương hiệu.</p>
+      </div>
+      <div class="process-row">
+        <article class="step reveal">
+          <div class="step-icon"><svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg></div>
+          <h3>Gửi yêu cầu</h3>
+          <p>Nhắn Zalo sản phẩm cần in, số lượng, kích thước, deadline và file nếu có.</p>
+        </article>
+        <article class="step reveal delay-1">
+          <div class="step-icon"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13 7 4 4"/></svg></div>
+          <h3>Tư vấn & báo giá</h3>
+          <p>Đề xuất chất liệu, gia công, thời gian và chi phí theo nhu cầu thực tế.</p>
+        </article>
+        <article class="step reveal delay-2">
+          <div class="step-icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-5"/><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg></div>
+          <h3>Duyệt file</h3>
+          <p>Chốt proof, nội dung, màu sắc và biên cắt trước khi chuyển sang sản xuất.</p>
+        </article>
+        <article class="step reveal delay-3">
+          <div class="step-icon"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/></svg></div>
+          <h3>In & giao hàng</h3>
+          <p>Sản xuất, kiểm tra, đóng gói và giao đến tay bạn theo thời gian đã hẹn.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="social-proof">
+    <div class="shell">
+      <div class="testimonial-grid">
+        <article class="quote-card reveal">
+          <div class="stars">★★★★★</div>
+          <blockquote>"Màu in lên rất đúng file, hộp giấy nhìn xịn hơn hẳn so với mẫu cũ. Nhắn Zalo là được tư vấn liền, rất hợp với shop cần chạy đơn nhanh."</blockquote>
+          <div class="quote-person">
+            <div class="avatar">HL</div>
+            <div>
+              <div class="person-name">Hà Linh</div>
+              <div class="person-role">Chủ shop phụ kiện, Long Xuyên</div>
+            </div>
+          </div>
+        </article>
+        <div class="proof-panel">
+          <div class="proof-card reveal delay-1">
+            <strong>24-48h</strong>
+            <span>Khung xử lý nhanh cho nhiều đơn namecard, flyer, tem nhãn phổ biến.</span>
+          </div>
+          <div class="proof-card reveal delay-2">
+            <strong>CMYK</strong>
+            <span>Tư vấn file và màu in để sản phẩm lên ổn định hơn khi sản xuất số lượng lớn.</span>
+          </div>
+          <div class="proof-card reveal delay-3">
+            <strong>Zalo-first</strong>
+            <span>Trao đổi, gửi file, duyệt mẫu và nhận báo giá nhanh trên kênh khách hàng quen dùng.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" id="contact">
+    <div class="shell">
+      <div class="cta-inner reveal">
+        <div>
+          <div class="eyebrow" style="color:var(--lime)">Liên hệ Thanh Phát</div>
+          <h2>Gửi file hôm nay, có báo giá ngay</h2>
+          <p>Cho Thanh Phát biết bạn cần in gì, số lượng bao nhiêu và deadline khi nào. Đội ngũ sẽ phản hồi phương án phù hợp để bạn chốt đơn nhanh.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-light" href="tel:0905123456">
+            <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.9 19.9 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.9 19.9 0 0 1 2.12 4.18 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            0905.123.456
+          </a>
+          <a class="btn btn-outline" href="https://zalo.me/0905123456" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+            Chat Zalo
+          </a>
+        </div>
+      </div>
+      <div class="contact-grid reveal delay-1">
+        <div class="contact-chip">
+          <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span><strong>Xưởng & văn phòng</strong>123 Trần Hưng Đạo, Long Xuyên, An Giang</span>
+        </div>
+        <div class="contact-chip">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="m22 6-10 7L2 6"/></svg>
+          <span><strong>Email</strong>thanhphat.in@gmail.com</span>
+        </div>
+        <div class="contact-chip">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span><strong>Giờ làm việc</strong>8:00 - 17:30, Thứ 2 - Thứ 7</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="shell">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="footer-logo" href="#home">
+          <span class="brand-mark"><img src="assets/thanh-phat-logo-blue.png" alt=""></span>
+          <span class="brand-name" style="color:#fff">Thanh<span>Phát</span></span>
+        </a>
+        <p>Giải pháp in ấn, quảng cáo, bao bì và vật tư take-away cho thương hiệu trẻ tại An Giang và khu vực lân cận.</p>
+      </div>
+      <div>
+        <div class="footer-title">Dịch vụ</div>
+        <div class="footer-links">
+          <a href="#services">Namecard & tờ rơi</a>
+          <a href="#services">Bao bì & hộp giấy</a>
+          <a href="#services">Ly giấy & sticker</a>
+          <a href="#services">Bảng hiệu</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-title">Thông tin</div>
+        <div class="footer-links">
+          <a href="#packages">Bảng giá nhanh</a>
+          <a href="#experience">Cam kết</a>
+          <a href="#process">Quy trình</a>
+          <a href="#contact">Liên hệ</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-title">Liên hệ</div>
+        <div class="footer-links">
+          <a href="tel:0905123456">0905.123.456</a>
+          <a href="mailto:thanhphat.in@gmail.com">thanhphat.in@gmail.com</a>
+          <a href="https://zalo.me/0905123456" target="_blank" rel="noopener noreferrer">Zalo báo giá</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Thanh Phát. Nội dung báo giá mang tính tham khảo, vui lòng liên hệ để nhận báo giá chính xác.</span>
+      <span>Mã số thuế: 1800XXXXXX</span>
+    </div>
+  </div>
+</footer>
+
+<div class="float-actions" aria-label="Liên hệ nhanh">
+  <a class="float-phone" href="tel:0905123456" aria-label="Gọi Thanh Phát">
+    <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.9 19.9 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.9 19.9 0 0 1 2.12 4.18 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+  </a>
+  <a class="float-zalo" href="https://zalo.me/0905123456" target="_blank" rel="noopener noreferrer" aria-label="Chat Zalo Thanh Phát">
+    <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+  </a>
+</div>
+
+<script>
+const topbar = document.getElementById("topbar");
+const menuBtn = document.getElementById("menuBtn");
+const mobilePanel = document.getElementById("mobilePanel");
+const navLinks = Array.from(document.querySelectorAll(".nav-links a, .mobile-panel a"));
+const sections = Array.from(document.querySelectorAll("main section[id]"));
+
+function setMenu(open){
+  mobilePanel.classList.toggle("open", open);
+  menuBtn.setAttribute("aria-expanded", String(open));
+}
+
+menuBtn.addEventListener("click", () => {
+  setMenu(!mobilePanel.classList.contains("open"));
+});
+
+document.addEventListener("click", (event) => {
+  if(!mobilePanel.classList.contains("open")) return;
+  if(mobilePanel.contains(event.target) || menuBtn.contains(event.target)) return;
+  setMenu(false);
+});
+
+navLinks.forEach(link => {
+  link.addEventListener("click", () => setMenu(false));
+});
+
+window.addEventListener("scroll", () => {
+  topbar.classList.toggle("scrolled", window.scrollY > 24);
+}, {passive:true});
+
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener("click", event => {
+    const href = link.getAttribute("href");
+    if(!href || href === "#") return;
+    const target = document.querySelector(href);
+    if(!target) return;
+    event.preventDefault();
+    const top = target.getBoundingClientRect().top + window.scrollY - 76;
+    window.scrollTo({top, behavior:"smooth"});
+  });
+});
+
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      entry.target.classList.add("visible");
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, {threshold:.16, rootMargin:"0px 0px -44px 0px"});
+
+document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
+
+const activeObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(!entry.isIntersecting) return;
+    document.querySelectorAll(".nav-links a").forEach(link => {
+      link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`);
+    });
+  });
+}, {threshold:.36});
+
+sections.forEach(section => activeObserver.observe(section));
+
+function animateNumber(el){
+  const raw = el.textContent.trim();
+  const target = Number(el.dataset.count || raw.replace(/\D/g,""));
+  if(!target) return;
+  const suffix = raw.replace(/[0-9]/g,"");
+  const start = performance.now();
+  const duration = 1200;
+  const tick = now => {
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = `${Math.floor(target * eased)}${suffix}`;
+    if(progress < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+const countObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting && !entry.target.dataset.done){
+      entry.target.dataset.done = "true";
+      animateNumber(entry.target);
+      countObserver.unobserve(entry.target);
+    }
+  });
+}, {threshold:.75});
+
+document.querySelectorAll(".proof-num").forEach(el => countObserver.observe(el));
+</script>
+</body>
+</html>
