@@ -347,7 +347,9 @@ function persistSavedQuotesLocalOnly() {
 let _quoteSyncTimer = null;
 function persistSavedQuotes() {
     persistSavedQuotesLocalOnly();
-    // Debounced full-sync lên API (1.5 giây sau lần cuối persist)
+    // Debounced bulk upsert lên API (1.5 giây sau lần cuối persist).
+    // KHÔNG dùng fullSync=1 (TRUNCATE) vì sẽ xóa confirm của máy khác.
+    // bulk=1 chỉ upsert từng quote, không xóa quote nào trên DB.
     if (_hasApiBackend()) {
         clearTimeout(_quoteSyncTimer);
         _quoteSyncTimer = setTimeout(function () {

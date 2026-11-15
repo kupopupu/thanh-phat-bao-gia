@@ -67,7 +67,7 @@ async function _captureElementToA4Jpg(pageEl, filename) {
         return;
     }
 
-    const targetW = 2480, targetH = 3508; // A4 portrait @ ~300dpi
+    const targetW = 2480, targetH = 3508; // Exact A4 portrait @ ~300dpi
     const scaleX = targetW / elW;
     const scaleY = targetH / elH;
     const renderScale = Math.min(scaleX, scaleY);
@@ -88,7 +88,6 @@ async function _captureElementToA4Jpg(pageEl, filename) {
         return;
     }
 
-    // Fit to exact A4 pixels
     const out = document.createElement('canvas');
     out.width = targetW;
     out.height = targetH;
@@ -127,25 +126,30 @@ async function exportQuoteAsJPG() {
 async function _renderDirectHtmlToJpg(htmlContent, cssW, cssH, targetW, targetH, filename) {
     showNotification('Đang xuất ảnh JPG…');
     const container = document.createElement('div');
-    container.style.cssText = `position:absolute;top:-9999px;left:-9999px;width:${cssW}px;height:${cssH}px;background:#fff;padding:0;box-sizing:border-box;`;
+    container.style.cssText = `position:absolute;top:-9999px;left:-9999px;width:${cssW}px;height:${cssH}px;background:#fff;padding:0;box-sizing:border-box;overflow:hidden;`;
     container.innerHTML = htmlContent;
     document.body.appendChild(container);
     await _waitImages(container, 3000);
 
     try {
         const canvas = await html2canvas(container, { backgroundColor: '#ffffff', scale: 3, useCORS: true, logging: false });
-        // Map to target
+        
         const out = document.createElement('canvas');
-        out.width = targetW; out.height = targetH;
+        out.width = targetW;
+        out.height = targetH;
         const ctx = out.getContext('2d');
-        ctx.fillStyle = '#fff'; ctx.fillRect(0,0,targetW,targetH);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, targetW, targetH);
+        ctx.imageSmoothingQuality = 'high';
+
         const scale = Math.min(targetW / canvas.width, targetH / canvas.height);
         const drawW = Math.round(canvas.width * scale);
         const drawH = Math.round(canvas.height * scale);
-        const offX = Math.floor((targetW - drawW)/2);
-        const offY = Math.floor((targetH - drawH)/2);
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(canvas, 0,0,canvas.width,canvas.height, offX, offY, drawW, drawH);
+        const offX = Math.floor((targetW - drawW) / 2);
+        const offY = Math.floor((targetH - drawH) / 2);
+
+        ctx.drawImage(canvas, 0, 0, canvas.width, canvas.height, offX, offY, drawW, drawH);
+
         _downloadCanvasAsJpeg(out, filename);
         showNotification('Đã xuất ảnh JPG thành công!');
     } catch (err) {
