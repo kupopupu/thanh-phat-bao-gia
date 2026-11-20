@@ -18,7 +18,11 @@
 function _waitImages(el, timeout = 3000) {
     const imgs = Array.from(el.querySelectorAll('img'));
     return Promise.all(imgs.map(img => new Promise(res => {
-        try { img.crossOrigin = 'anonymous'; } catch (_) {}
+        if (!img.src || img.src.startsWith('data:')) {
+            if (img.complete && img.naturalWidth) return res(true);
+        } else {
+            try { img.crossOrigin = 'anonymous'; } catch (_) {}
+        }
         if (img.complete && img.naturalWidth) return res(true);
         const done = () => res(true);
         img.addEventListener('load', done, { once: true });
