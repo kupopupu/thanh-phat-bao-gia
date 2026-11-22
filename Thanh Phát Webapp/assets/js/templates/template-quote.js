@@ -275,8 +275,8 @@ function generateQuoteHTMLFullWidth() {
     : 'Thanh toán ' + quoteNumber;
 
   let qrSrc = '';
-  if (typeof getVietQRCompact2Sync === 'function') {
-    qrSrc = getVietQRCompact2Sync({
+  if (typeof getVietQRImageUrl === 'function') {
+    qrSrc = getVietQRImageUrl({
       amount: _qrAmount,
       memo: qrCustomerInfo
     });

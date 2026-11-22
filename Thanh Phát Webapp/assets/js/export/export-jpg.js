@@ -171,6 +171,19 @@ async function _renderDirectHtmlToJpg(htmlContent, cssW, cssH, targetW, targetH,
     container.style.cssText = `position:absolute;top:-9999px;left:-9999px;width:${cssW}px;height:${cssH}px;background:#fff;padding:0;box-sizing:border-box;overflow:hidden;`;
     container.innerHTML = htmlContent;
     document.body.appendChild(container);
+
+    // Đảm bảo ảnh QR trong container là Base64 chất lượng cao
+    const qrImgs = container.querySelectorAll('img[src*="vietqr.io"], img[alt*="QR"]');
+    const b64Keys = Object.keys(window._vietqrBase64Cache || {});
+    if (b64Keys.length > 0) {
+        const latestB64 = window._vietqrBase64Cache[b64Keys[b64Keys.length - 1]];
+        qrImgs.forEach(img => {
+            if (!img.src || !img.src.startsWith('data:')) {
+                img.src = latestB64;
+            }
+        });
+    }
+
     await _waitImages(container, 3000);
 
     try {
