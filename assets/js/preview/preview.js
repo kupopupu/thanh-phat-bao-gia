@@ -314,6 +314,17 @@ function previewQuote() {
         document.body.style.overflow = 'hidden';
         setTimeout(() => scalePreviewContent('previewContent'), 60);
         setTimeout(() => scalePreviewContent('previewContent'), 350);
+
+        // Đảm bảo ảnh QR có đúng khung gốc và số tiền được cập nhật ngay vào preview
+        if (typeof ensureQuoteVietQRReady === 'function') {
+            ensureQuoteVietQRReady().then(() => {
+                const qrImg = contentEl.querySelector('img[alt*="QR"], img[src*="Mã QR"]');
+                const framedKeys = Object.keys(window._vietqrFramedCache || {});
+                if (qrImg && framedKeys.length > 0) {
+                    qrImg.src = window._vietqrFramedCache[framedKeys[framedKeys.length - 1]];
+                }
+            }).catch(() => {});
+        }
     } catch (e) {
         console.error('previewQuote error', e);
         alert('Không thể xem trước báo giá. Vui lòng kiểm tra dữ liệu hoặc thử lại.');

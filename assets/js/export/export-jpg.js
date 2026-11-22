@@ -18,7 +18,11 @@
 function _waitImages(el, timeout = 3000) {
     const imgs = Array.from(el.querySelectorAll('img'));
     return Promise.all(imgs.map(img => new Promise(res => {
-        try { img.crossOrigin = 'anonymous'; } catch (_) {}
+        if (!img.src || img.src.startsWith('data:')) {
+            if (img.complete && img.naturalWidth) return res(true);
+        } else {
+            try { img.crossOrigin = 'anonymous'; } catch (_) {}
+        }
         if (img.complete && img.naturalWidth) return res(true);
         const done = () => res(true);
         img.addEventListener('load', done, { once: true });
@@ -145,6 +149,9 @@ async function _captureElementToA4Jpg(pageEl, filename) {
 /** Export main quote as portrait A4 JPG (no preview flash) */
 async function exportQuoteAsJPG() {
     try {
+        if (typeof ensureQuoteVietQRReady === 'function') {
+            await ensureQuoteVietQRReady();
+        }
         const html = generateQuoteHTMLFullWidth();
         const filename = `BaoGia_${(document.getElementById('customerName') || {}).value || 'BaoGia'}_${quoteNumber}.jpg`;
         await _renderDirectHtmlToJpg(html, 794, 1123, 2480, 3508, filename);
@@ -164,6 +171,19 @@ async function _renderDirectHtmlToJpg(htmlContent, cssW, cssH, targetW, targetH,
     container.style.cssText = `position:absolute;top:-9999px;left:-9999px;width:${cssW}px;height:${cssH}px;background:#fff;padding:0;box-sizing:border-box;overflow:hidden;`;
     container.innerHTML = htmlContent;
     document.body.appendChild(container);
+
+    // Đảm bảo ảnh QR trong container là Base64 chất lượng cao
+    const qrImgs = container.querySelectorAll('img[src*="Mã QR"], img[src*="vietqr"], img[alt*="QR"]');
+    const framedKeys = Object.keys(window._vietqrFramedCache || {});
+    if (framedKeys.length > 0) {
+        const latestFramed = window._vietqrFramedCache[framedKeys[framedKeys.length - 1]];
+        qrImgs.forEach(img => {
+            if (!img.src || !img.src.startsWith('data:')) {
+                img.src = latestFramed;
+            }
+        });
+    }
+
     await _waitImages(container, 3000);
 
     try {

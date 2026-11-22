@@ -111,6 +111,9 @@ async function _renderAndSavePDF(htmlContent, orientation, filename) {
 
 /** Export main quote as portrait A4 PDF */
 async function exportToPDF() {
+    if (typeof ensureQuoteVietQRReady === 'function') {
+        await ensureQuoteVietQRReady();
+    }
     const html = generateQuoteHTMLFullWidth();
     const name = document.getElementById('customerName').value || 'BaoGia';
     await _renderAndSavePDF(html, 'p', `BaoGia_${name}_${quoteNumber}.pdf`);

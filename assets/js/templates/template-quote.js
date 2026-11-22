@@ -77,7 +77,7 @@ function generateQuoteHTMLFullWidth() {
   let totalsTitleFontSize = '14px';
   let notesFontSize = '11px';
   let notesLineHeight = '1.4';
-  let sigHeight = '45px';
+  let sigHeight = '65px';
   let footerMargin = '10px';
   let footerFontSize = '12.5px';
   let footerSubFontSize = '14px';
@@ -273,7 +273,17 @@ function generateQuoteHTMLFullWidth() {
   const qrCustomerInfo = (customerName && customerName !== 'Chưa nhập')
     ? customerName + ' thanh toán ' + quoteNumber
     : 'Thanh toán ' + quoteNumber;
-  const qrSrc = `https://img.vietqr.io/image/TCB-19038289004015-compact2.png?amount=${_qrAmount}&addInfo=${encodeURIComponent(qrCustomerInfo)}`;
+
+  let qrSrc = '';
+  if (typeof getVietQRImageUrl === 'function') {
+    qrSrc = getVietQRImageUrl({
+      amount: _qrAmount,
+      memo: qrCustomerInfo
+    });
+  }
+  if (!qrSrc) {
+    qrSrc = 'assets/image/Mã QR Techcombank-02.png';
+  }
 
   let totalPoints = 0;
   try {
@@ -316,16 +326,29 @@ function generateQuoteHTMLFullWidth() {
         </div>
 
         <!-- Customer info -->
-        <div style="margin-bottom:${sectionMargin};padding:${custPadding};background:#f8f9fa;border-radius:8px;border-left:4px solid #1D75AE;">
-          <div style="font-size:${custFontSize};">
-            <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
-              <div style="flex:1;min-width:120px;"><strong>Tên KH:</strong> ${escapeHtml(customerName)}</div>
-              <div style="flex:1;min-width:120px;text-align:center;"><strong>ĐT:</strong> ${escapeHtml(customerPhone)}</div>
-              <div style="flex:1;min-width:160px;text-align:right;"><strong>Tổng điểm:</strong> ${totalPoints} điểm</div>
+        <div style="margin-bottom:${sectionMargin};padding:${custPadding};background:#ffffff;border:1.5px solid #1D75AE;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <!-- Left: Customer info -->
+          <div style="flex:1;font-size:${custFontSize};color:#2c3e50;display:flex;flex-direction:column;gap:3px;">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <div><strong style="color:#2c3e50;">Khách hàng:</strong> <strong style="color:#1D75AE;font-size:1.05em;">${escapeHtml(customerName)}</strong></div>
+              <span style="color:#94a3b8;font-weight:600;">—</span>
+              <div><strong style="color:#2c3e50;">Điện thoại:</strong> <strong style="color:#334155;">${escapeHtml(customerPhone)}</strong></div>
             </div>
-            <div style="margin-top:2px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <div style="flex:1;min-width:160px;"><strong>Địa chỉ:</strong> ${escapeHtml(customerAddress)}</div>
-              <div style="min-width:160px;text-align:right;font-size:10px;color:#555;font-style:italic;">* bạn sẽ được tích 1 điểm với mỗi 200.000đ sau khi thanh toán</div>
+            <div style="margin-top:1px;">
+              <strong style="color:#2c3e50;">Địa chỉ:</strong> <span style="color:#334155;font-weight:500;">${escapeHtml(customerAddress)}</span>
+            </div>
+          </div>
+
+          <!-- Right: Loyalty points badge -->
+          <div style="display:flex;flex-direction:column;align-items:flex-end;justify-content:center;flex-shrink:0;">
+            <div style="display:inline-flex;align-items:center;gap:5px;background:#f0f7fc;border:1px solid #bae0f7;padding:3px 10px;border-radius:20px;line-height:1.2;">
+              <span style="font-size:11px;color:#d97706;">★</span>
+              <span style="font-size:${custFontSize};font-weight:600;color:#1D75AE;">Điểm tích lũy:</span>
+              <strong style="font-size:calc(${custFontSize} + 1.5px);color:#d97706;font-weight:800;">${totalPoints}</strong>
+              <span style="font-size:calc(${custFontSize} - 1.5px);color:#64748b;">điểm</span>
+            </div>
+            <div style="font-size:calc(${custFontSize} - 2px);color:#64748b;font-style:italic;margin-top:6px;text-align:right;">
+              * bạn sẽ được tích 1 điểm với mỗi 200.000đ sau khi thanh toán
             </div>
           </div>
         </div>
@@ -354,13 +377,14 @@ function generateQuoteHTMLFullWidth() {
           <!-- QR + bank info -->
           <div style="flex:1.5;background:#FFFFFF;padding:10px;border-radius:8px;display:flex;gap:6px;align-items:center;border:1px solid #e0e8f0;">
             <div style="display:flex;align-items:center;justify-content:center;">
-              <img src="${qrSrc}" alt="QR" style="max-width:210px;max-height:${qrMaxH};width:auto;height:auto;display:block;" crossorigin="anonymous" onerror="this.src='assets/image/Mã QR Techcombank-02.png'"/>
+              <img src="${qrSrc}" alt="QR Techcombank" style="max-width:210px;max-height:${qrMaxH};width:auto;height:auto;display:block;" onerror="this.onerror=null;this.src='assets/image/Mã QR Techcombank-02.png'"/>
             </div>
             <div style="flex:1;font-size:${custFontSize};color:#333;line-height:1.4;padding-left:4px;">
               <div style="font-weight:700;color:#1D75AE;margin-bottom:4px;">THÔNG TIN CHUYỂN KHOẢN</div>
               <div><strong>Ngân hàng:</strong> TechcomBank</div>
               <div><strong>Số tài khoản:</strong> 19038289004015</div>
               <div><strong>Chủ tài khoản:</strong> Nguyễn Thanh Hiền</div>
+              ${_qrAmount > 0 ? `<div><strong>Số tiền:</strong> <span style="color:#d9534f;font-weight:700;">${formatCurrency(_qrAmount)}</span></div>` : ''}
               <div><strong>Nội dung:</strong> ${escapeHtml(qrCustomerInfo)}</div>
             </div>
           </div>
@@ -389,7 +413,7 @@ function generateQuoteHTMLFullWidth() {
           </div>
           <div style="flex:1;text-align:center;font-size:${totalsFontSize};color:#333;">
             <div style="font-weight:700;color:#1D75AE;margin-bottom:4px;">Người Lập Báo Giá</div>
-            <div style="height:${sigHeight};border-bottom:1px dashed rgba(0,0,0,0.15);margin-bottom:6px;"></div>
+            <div style="height:${sigHeight};border-bottom:1px dashed rgba(0,0,0,0.18);margin-bottom:24px;"></div>
             <div style="font-weight:700;">Nguyễn Thanh Hiền</div>
           </div>
         </div>
@@ -406,3 +430,75 @@ function generateQuoteHTMLFullWidth() {
       </div>
     </div>`;
 }
+
+/**
+ * Tải sẵn ảnh khung VietQR Compact2 (Base64) chứa đúng số tiền trước khi xuất file
+ */
+async function ensureQuoteVietQRReady() {
+  if (typeof fetchVietQRCompact2Base64 !== 'function') return;
+  try {
+    const customerName = document.getElementById('customerName')?.value || 'Chưa nhập';
+    const qrCustomerInfo = (customerName && customerName !== 'Chưa nhập')
+      ? customerName + ' thanh toán ' + quoteNumber
+      : 'Thanh toán ' + quoteNumber;
+
+    let subtotal = 0;
+    let discountAmt = 0;
+    const vat = parseFloat(document.getElementById('vat')?.value) || 0;
+    const rows = document.querySelectorAll('#itemsBody tr');
+    rows.forEach((row) => {
+      if (row.getAttribute('data-points-row') === 'true') {
+        const totalCell = row.querySelector('.row-total');
+        const qty = parseInt(String(row.cells[3]?.textContent || '0').replace(/[^0-9]/g, ''), 10) || 0;
+        let lineTotal = 0;
+        if (totalCell) {
+          const rawVal = totalCell.dataset ? totalCell.dataset.raw : null;
+          lineTotal = rawVal != null ? (parseInt(String(rawVal), 10) || 0) : (parseInt(String(totalCell.textContent || '').replace(/[^0-9\-]/g, ''), 10) || 0);
+        }
+        if (lineTotal === 0 && qty > 0) lineTotal = -(qty * 1000);
+        if (lineTotal !== 0) subtotal += lineTotal;
+        return;
+      }
+      const nameInp = row.querySelector('.product-name-cell input') || row.cells[1]?.querySelector('input');
+      const qtyInp = row.cells[3]?.querySelector('input');
+      const itemName = nameInp?.value || '';
+      const quantity = parseFloat(qtyInp?.value || 0) || 0;
+      const price = (typeof getPriceThousandsFromRow === 'function' ? getPriceThousandsFromRow(row) : 0) || 0;
+      let discountPerUnit = 0;
+      const discInp = row.querySelector('.discount-input');
+      if (discInp && discInp.dataset && discInp.dataset.raw != null) {
+        discountPerUnit = parseFloat(discInp.dataset.raw) || 0;
+      } else if (row.querySelector('.row-total')?.dataset?.discRow) {
+        discountPerUnit = quantity > 0 ? (parseFloat(row.querySelector('.row-total').dataset.discRow) / quantity) : 0;
+      }
+      subtotal += quantity * price;
+      discountAmt += quantity * discountPerUnit;
+    });
+
+    const afterDisc = subtotal - discountAmt;
+    const vatAmt = afterDisc * (vat / 100);
+    const totalVal = Math.round(afterDisc + vatAmt);
+    const deposit = typeof computeDepositFromTotal === 'function' ? computeDepositFromTotal(totalVal) : Math.round(totalVal * 0.4);
+    const remaining = Math.max(0, Math.round(totalVal - deposit));
+
+    const _expCtx = window._quoteExportCtx;
+    let _qrAmount = remaining;
+    if (_expCtx && (_expCtx.orderStatus === 'completed' || _expCtx.paid === true)) {
+      _qrAmount = 0;
+    } else if (_expCtx && _expCtx.orderStatus === 'deposited' && _expCtx.depositAmount > 0) {
+      _qrAmount = Math.max(0, Math.round(totalVal - _expCtx.depositAmount));
+    } else {
+      _qrAmount = window.depositDisabled ? remaining : deposit;
+    }
+
+    if (typeof ensureVietQRReady === 'function') {
+      await ensureVietQRReady({
+        amount: _qrAmount,
+        memo: qrCustomerInfo
+      });
+    }
+  } catch (e) {
+    console.warn('ensureQuoteVietQRReady warning:', e);
+  }
+}
+window.ensureQuoteVietQRReady = ensureQuoteVietQRReady;
