@@ -326,16 +326,26 @@ function generateQuoteHTMLFullWidth() {
         </div>
 
         <!-- Customer info -->
-        <div style="margin-bottom:${sectionMargin};padding:${custPadding};background:#f8f9fa;border-radius:8px;border-left:4px solid #1D75AE;">
-          <div style="font-size:${custFontSize};">
-            <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
-              <div style="flex:1;min-width:120px;"><strong>Tên KH:</strong> ${escapeHtml(customerName)}</div>
-              <div style="flex:1;min-width:120px;text-align:center;"><strong>ĐT:</strong> ${escapeHtml(customerPhone)}</div>
-              <div style="flex:1;min-width:160px;text-align:right;"><strong>Tổng điểm:</strong> ${totalPoints} điểm</div>
+        <div style="margin-bottom:${sectionMargin};padding:${custPadding};background:#f8fbfe;border:1.5px solid #1D75AE;border-radius:8px;box-sizing:border-box;">
+          <div style="font-size:${custFontSize};color:#2c3e50;line-height:1.45;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap;">
+              <div style="flex:1.2;min-width:140px;">
+                <span style="font-weight:700;color:#1D75AE;">Tên KH:</span> <span style="font-weight:600;color:#1a252f;">${escapeHtml(customerName)}</span>
+              </div>
+              <div style="flex:1;min-width:120px;text-align:center;">
+                <span style="font-weight:700;color:#1D75AE;">ĐT:</span> <span style="font-weight:600;color:#1a252f;">${escapeHtml(customerPhone)}</span>
+              </div>
+              <div style="flex:1;min-width:150px;text-align:right;">
+                <span style="font-weight:700;color:#1D75AE;">Tổng điểm:</span> <span style="font-weight:700;color:#d9534f;background:#fff1f0;padding:2px 8px;border-radius:4px;border:1px solid #ffccc7;">${totalPoints} điểm</span>
+              </div>
             </div>
-            <div style="margin-top:2px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <div style="flex:1;min-width:160px;"><strong>Địa chỉ:</strong> ${escapeHtml(customerAddress)}</div>
-              <div style="min-width:160px;text-align:right;font-size:10px;color:#555;font-style:italic;">* bạn sẽ được tích 1 điểm với mỗi 200.000đ sau khi thanh toán</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px dashed rgba(29,117,174,0.2);padding-top:4px;">
+              <div style="flex:1.5;min-width:160px;">
+                <span style="font-weight:700;color:#1D75AE;">Địa chỉ:</span> <span style="color:#495057;">${escapeHtml(customerAddress)}</span>
+              </div>
+              <div style="min-width:160px;text-align:right;font-size:10px;color:#6c757d;font-style:italic;">
+                * bạn sẽ được tích 1 điểm với mỗi 200.000đ sau khi thanh toán
+              </div>
             </div>
           </div>
         </div>
