@@ -173,13 +173,13 @@ async function _renderDirectHtmlToJpg(htmlContent, cssW, cssH, targetW, targetH,
     document.body.appendChild(container);
 
     // Đảm bảo ảnh QR trong container là Base64 chất lượng cao
-    const qrImgs = container.querySelectorAll('img[src*="vietqr.io"], img[alt*="QR"]');
-    const b64Keys = Object.keys(window._vietqrBase64Cache || {});
-    if (b64Keys.length > 0) {
-        const latestB64 = window._vietqrBase64Cache[b64Keys[b64Keys.length - 1]];
+    const qrImgs = container.querySelectorAll('img[src*="Mã QR"], img[src*="vietqr"], img[alt*="QR"]');
+    const framedKeys = Object.keys(window._vietqrFramedCache || {});
+    if (framedKeys.length > 0) {
+        const latestFramed = window._vietqrFramedCache[framedKeys[framedKeys.length - 1]];
         qrImgs.forEach(img => {
             if (!img.src || !img.src.startsWith('data:')) {
-                img.src = latestB64;
+                img.src = latestFramed;
             }
         });
     }

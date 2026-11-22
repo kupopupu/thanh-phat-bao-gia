@@ -282,7 +282,7 @@ function generateQuoteHTMLFullWidth() {
     });
   }
   if (!qrSrc) {
-    qrSrc = `https://img.vietqr.io/image/TCB-19038289004015-compact2.svg?amount=${_qrAmount}&addInfo=${encodeURIComponent(qrCustomerInfo)}`;
+    qrSrc = 'assets/image/Mã QR Techcombank-02.png';
   }
 
   let totalPoints = 0;
@@ -478,10 +478,12 @@ async function ensureQuoteVietQRReady() {
       _qrAmount = window.depositDisabled ? remaining : deposit;
     }
 
-    await fetchVietQRCompact2Base64({
-      amount: _qrAmount,
-      memo: qrCustomerInfo
-    });
+    if (typeof ensureVietQRReady === 'function') {
+      await ensureVietQRReady({
+        amount: _qrAmount,
+        memo: qrCustomerInfo
+      });
+    }
   } catch (e) {
     console.warn('ensureQuoteVietQRReady warning:', e);
   }

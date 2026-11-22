@@ -1,10 +1,11 @@
 /**
  * utils/vietqr.js
  * --------------------------------------------------
- * Xử lý tạo và tải mã QR VietQR chuẩn mẫu Compact2 của Techcombank:
- *   - Giữ nguyên 100% hình ảnh khung chuẩn (Logo Techcombank, viền xanh bo góc, logo VietQR + Napas 247)
- *   - Luôn có sẵn số tiền cần chuyển (tiền cọc hoặc tổng tiền) và nội dung chuyển khoản
- *   - Chuyển thành Data URL (Base64) khi xuất JPG/PDF để không bị lỗi CORS từ html2canvas
+ * Tạo mã VietQR động trực tiếp trên đúng khung ảnh mẫu gốc:
+ *   - Khung viền: Giữ nguyên 100% từ 'assets/image/Mã QR Techcombank-02.png'
+ *     (viền xanh bo tròn, logo TECHCOMBANK đỏ-đen phía trên, logo VIETQR và napas 247 phía dưới)
+ *   - Mã QR ở giữa: Sinh tự động theo chuẩn EMVCo chứa chính xác SỐ TIỀN và NỘI DUNG chuyển khoản
+ *   - Xuất ra Data URL (Base64) giúp khi xuất JPG/PDF không bao giờ bị lỗi CORS và không bao giờ mất khung
  * --------------------------------------------------
  */
 
@@ -14,7 +15,13 @@ const VIETQR_CONFIG = {
     accountName: 'NGUYEN THANH HIEN'
 };
 
-window._vietqrBase64Cache = window._vietqrBase64Cache || {};
+// Bộ nhớ đệm lưu các ảnh QR đã tạo
+window._vietqrFramedCache = window._vietqrFramedCache || {};
+
+// Tiền nạp trước ảnh khung mẫu gốc
+const _vietqrFrameImg = new Image();
+_vietqrFrameImg.crossOrigin = 'anonymous';
+_vietqrFrameImg.src = 'assets/image/Mã QR Techcombank-02.png';
 
 /**
  * Tính mã kiểm tra CRC16-CCITT theo chuẩn EMVCo
@@ -52,7 +59,7 @@ function removeVietnameseAccents(str) {
 }
 
 /**
- * Sinh chuỗi EMVCo VietQR
+ * Sinh chuỗi EMVCo VietQR chuẩn NAPAS 247
  */
 function generateVietQREMVCoString({ bankBin, accountNumber, amount, memo } = {}) {
     const bin = bankBin || VIETQR_CONFIG.bankBin;
@@ -92,140 +99,139 @@ function generateVietQREMVCoString({ bankBin, accountNumber, amount, memo } = {}
 }
 
 /**
- * Tải trực tiếp ảnh VietQR gốc (định dạng Compact2) và trích xuất Base64 Data URL
+ * Tạo canvas chứa mã QR động ở giữa trên đúng khung hình mẫu gốc Techcombank
  */
-async function fetchVietQRCompact2Base64({ amount, memo }) {
-    const numAmount = Math.round(Number(amount) || 0);
-    const safeMemo = (memo || '').trim();
-    const cacheKey = `c2_${numAmount}_${safeMemo}`;
-
-    if (window._vietqrBase64Cache[cacheKey]) {
-        return window._vietqrBase64Cache[cacheKey];
+function renderFramedQRCanvas(rawQrCanvasOrDataUrl) {
+    if (!_vietqrFrameImg.complete || !_vietqrFrameImg.naturalWidth) {
+        return null;
     }
 
-    const qrCustomerInfo = safeMemo || 'Thanh toan';
-    const svgUrl = `https://img.vietqr.io/image/TCB-19038289004015-compact2.svg?amount=${numAmount}&addInfo=${encodeURIComponent(qrCustomerInfo)}`;
+    // Vẽ ở độ phân giải cao x4 để siêu sắc nét khi in ấn
+    const baseW = _vietqrFrameImg.naturalWidth || 152;
+    const baseH = _vietqrFrameImg.naturalHeight || 188;
+    const scale = 4;
+    const targetW = baseW * scale; // 608px
+    const targetH = baseH * scale; // 752px
 
-    // 1. Tải ảnh gốc từ máy chủ VietQR (có đầy đủ logo Techcombank đỏ-đen, viền bo tròn và logo Napas 247)
-    try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 4000);
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
-        const resp = await fetch(svgUrl, { signal: controller.signal });
-        clearTimeout(timer);
+    // 1. Vẽ nguyên vẹn khung hình mẫu gốc (viền xanh, logo Techcombank, logo VietQR Napas)
+    ctx.drawImage(_vietqrFrameImg, 0, 0, targetW, targetH);
 
-        if (resp.ok) {
-            const svgText = await resp.text();
-            const prefix = 'data:image/png;base64,';
-            const idx = svgText.indexOf(prefix);
-            if (idx !== -1) {
-                const end = svgText.indexOf('"', idx);
-                const base64Png = svgText.substring(idx, end);
-                if (base64Png && base64Png.length > 500) {
-                    window._vietqrBase64Cache[cacheKey] = base64Png;
-                    return base64Png;
-                }
-            }
+    // 2. Tọa độ chính xác của vùng mã QR ở giữa trong khung gốc
+    const qrX = Math.round(targetW * (15.5 / 152));
+    const qrY = Math.round(targetH * (31.5 / 188));
+    const qrW = Math.round(targetW * (121 / 152));
+    const qrH = Math.round(targetH * (121 / 188));
+
+    // 3. Xóa trắng vùng QR cũ
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(qrX, qrY, qrW, qrH);
+
+    // 4. Vẽ mã QR động mới (có chứa số tiền và nội dung)
+    if (rawQrCanvasOrDataUrl) {
+        if (typeof rawQrCanvasOrDataUrl === 'string') {
+            const tempImg = new Image();
+            tempImg.src = rawQrCanvasOrDataUrl;
+            ctx.drawImage(tempImg, qrX, qrY, qrW, qrH);
+        } else {
+            ctx.drawImage(rawQrCanvasOrDataUrl, qrX, qrY, qrW, qrH);
         }
-    } catch (err) {
-        console.warn('VietQR SVG fetch failed:', err);
     }
 
-    // 2. Fallback offline: Ghép mã QR có số tiền vào đúng khung ảnh gốc assets/image/Mã QR Techcombank-02.png
-    try {
-        const fallbackUrl = await generateOfflineFramedQR(numAmount, qrCustomerInfo);
-        if (fallbackUrl) {
-            window._vietqrBase64Cache[cacheKey] = fallbackUrl;
-            return fallbackUrl;
-        }
-    } catch (e) {
-        console.error('Offline framed QR error:', e);
-    }
-
-    return 'assets/image/Mã QR Techcombank-02.png';
+    return canvas.toDataURL('image/png');
 }
 
 /**
- * Vẽ đè mã QR có số tiền lên đúng khung hình mẫu gốc
+ * Sinh nhanh mã QR đen trắng từ QRCode.js
  */
-function generateOfflineFramedQR(amount, memo) {
-    return new Promise((resolve) => {
-        if (typeof QRCode === 'undefined') {
-            return resolve('assets/image/Mã QR Techcombank-02.png');
-        }
+function generateRawQRCode(text, size = 480) {
+    if (typeof QRCode === 'undefined') return null;
+    const tempDiv = document.createElement('div');
+    tempDiv.style.cssText = 'position:fixed;top:-9999px;left:-9999px;visibility:hidden;width:auto;height:auto;';
+    document.body.appendChild(tempDiv);
 
-        const emvcoText = generateVietQREMVCoString({ amount, memo });
-        const tempDiv = document.createElement('div');
-        tempDiv.style.cssText = 'position:fixed;top:-9999px;left:-9999px;visibility:hidden;width:auto;height:auto;';
-        document.body.appendChild(tempDiv);
-
-        new QRCode(tempDiv, {
-            text: emvcoText,
-            width: 256,
-            height: 256,
-            colorDark: '#000000',
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.M
-        });
-
-        const bgImg = new Image();
-        bgImg.crossOrigin = 'anonymous';
-        bgImg.onload = () => {
-            try {
-                const canvas = document.createElement('canvas');
-                canvas.width = bgImg.naturalWidth || bgImg.width || 152;
-                canvas.height = bgImg.naturalHeight || bgImg.height || 188;
-                const ctx = canvas.getContext('2d');
-
-                // Vẽ khung mẫu gốc
-                ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
-
-                // Lấy ảnh QR mới vừa tạo
-                const qrCanvas = tempDiv.querySelector('canvas');
-                if (qrCanvas) {
-                    // Tọa độ vùng mã QR ở giữa của khung Techcombank mẫu (tỷ lệ chuẩn)
-                    const qrX = Math.round(canvas.width * 0.125);
-                    const qrY = Math.round(canvas.height * 0.178);
-                    const qrSize = Math.round(canvas.width * 0.75);
-                    ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
-                }
-
-                if (tempDiv.parentNode) tempDiv.parentNode.removeChild(tempDiv);
-                resolve(canvas.toDataURL('image/png'));
-            } catch (err) {
-                if (tempDiv.parentNode) tempDiv.parentNode.removeChild(tempDiv);
-                resolve('assets/image/Mã QR Techcombank-02.png');
-            }
-        };
-        bgImg.onerror = () => {
-            if (tempDiv.parentNode) tempDiv.parentNode.removeChild(tempDiv);
-            resolve('assets/image/Mã QR Techcombank-02.png');
-        };
-        bgImg.src = 'assets/image/Mã QR Techcombank-02.png';
+    new QRCode(tempDiv, {
+        text: text,
+        width: size,
+        height: size,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
     });
+
+    const canvas = tempDiv.querySelector('canvas');
+    let res = null;
+    if (canvas) {
+        res = canvas;
+    } else {
+        const img = tempDiv.querySelector('img');
+        if (img && img.src) res = img.src;
+    }
+    setTimeout(() => { if (tempDiv.parentNode) tempDiv.parentNode.removeChild(tempDiv); }, 200);
+    return res;
 }
 
 /**
- * Trả về đường dẫn ảnh QR phù hợp nhất để hiển thị trong báo giá
+ * Lấy ảnh Data URL của khung VietQR (đồng bộ)
  */
 function getVietQRImageUrl({ amount, memo }) {
     const numAmount = Math.round(Number(amount) || 0);
     const safeMemo = (memo || '').trim();
-    const cacheKey = `c2_${numAmount}_${safeMemo}`;
+    const cacheKey = `framed_${numAmount}_${safeMemo}`;
 
-    // Nếu đã có Base64 trong cache, dùng ngay lập tức
-    if (window._vietqrBase64Cache[cacheKey]) {
-        return window._vietqrBase64Cache[cacheKey];
+    if (window._vietqrFramedCache[cacheKey]) {
+        return window._vietqrFramedCache[cacheKey];
     }
 
-    // Kích hoạt tải ngầm để sẵn sàng khi xuất JPG
-    fetchVietQRCompact2Base64({ amount: numAmount, memo: safeMemo }).catch(() => {});
+    try {
+        const emvcoText = generateVietQREMVCoString({ amount: numAmount, memo: safeMemo });
+        const rawQr = generateRawQRCode(emvcoText, 480);
+        if (rawQr) {
+            const framedDataUrl = renderFramedQRCanvas(rawQr);
+            if (framedDataUrl) {
+                window._vietqrFramedCache[cacheKey] = framedDataUrl;
+                return framedDataUrl;
+            }
+        }
+    } catch (e) {
+        console.warn('getVietQRImageUrl render error:', e);
+    }
 
-    // Dùng URL trực tiếp có khung chuẩn Compact2
-    return `https://img.vietqr.io/image/TCB-19038289004015-compact2.svg?amount=${numAmount}&addInfo=${encodeURIComponent(safeMemo || 'Thanh toan')}`;
+    // Nếu ảnh khung chưa kịp nạp xong, trả về file gốc tạm thời
+    return 'assets/image/Mã QR Techcombank-02.png';
+}
+
+/**
+ * Đảm bảo ảnh khung QR đã render xong sẵn sàng trước khi xuất file JPG / PDF
+ */
+async function ensureVietQRReady({ amount, memo }) {
+    const numAmount = Math.round(Number(amount) || 0);
+    const safeMemo = (memo || '').trim();
+    const cacheKey = `framed_${numAmount}_${safeMemo}`;
+
+    if (window._vietqrFramedCache[cacheKey]) {
+        return window._vietqrFramedCache[cacheKey];
+    }
+
+    // Đợi ảnh khung nạp xong nếu chưa nạp
+    if (!_vietqrFrameImg.complete || !_vietqrFrameImg.naturalWidth) {
+        await new Promise((resolve) => {
+            _vietqrFrameImg.onload = resolve;
+            _vietqrFrameImg.onerror = resolve;
+            setTimeout(resolve, 800);
+        });
+    }
+
+    return getVietQRImageUrl({ amount: numAmount, memo: safeMemo });
 }
 
 window.VIETQR_CONFIG = VIETQR_CONFIG;
 window.generateVietQREMVCoString = generateVietQREMVCoString;
-window.fetchVietQRCompact2Base64 = fetchVietQRCompact2Base64;
 window.getVietQRImageUrl = getVietQRImageUrl;
+window.ensureVietQRReady = ensureVietQRReady;
