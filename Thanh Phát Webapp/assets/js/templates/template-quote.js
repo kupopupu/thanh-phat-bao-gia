@@ -330,16 +330,16 @@ function generateQuoteHTMLFullWidth() {
           <!-- Left: Customer info -->
           <div style="flex:1;font-size:${custFontSize};color:#2c3e50;display:flex;flex-direction:column;gap:3px;">
             <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
-              <div><span style="color:#64748b;font-weight:600;">Khách hàng:</span> <strong style="color:#1D75AE;font-size:1.05em;">${escapeHtml(customerName)}</strong></div>
-              <div><span style="color:#64748b;font-weight:600;">Điện thoại:</span> <strong style="color:#334155;">${escapeHtml(customerPhone)}</strong></div>
+              <div><strong style="color:#2c3e50;">Khách hàng:</strong> <strong style="color:#1D75AE;font-size:1.05em;">${escapeHtml(customerName)}</strong></div>
+              <div><strong style="color:#2c3e50;">Điện thoại:</strong> <strong style="color:#334155;">${escapeHtml(customerPhone)}</strong></div>
             </div>
             <div style="margin-top:1px;">
-              <span style="color:#64748b;font-weight:600;">Địa chỉ:</span> <span style="color:#334155;font-weight:500;">${escapeHtml(customerAddress)}</span>
+              <strong style="color:#2c3e50;">Địa chỉ:</strong> <span style="color:#334155;font-weight:500;">${escapeHtml(customerAddress)}</span>
             </div>
           </div>
 
           <!-- Right: Loyalty points badge -->
-          <div style="display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding-left:12px;border-left:1px dashed #cbd5e1;flex-shrink:0;">
+          <div style="display:flex;flex-direction:column;align-items:flex-end;justify-content:center;flex-shrink:0;">
             <div style="display:inline-flex;align-items:center;gap:5px;background:#f0f7fc;border:1px solid #bae0f7;padding:3px 10px;border-radius:20px;line-height:1.2;">
               <span style="font-size:11px;color:#d97706;">★</span>
               <span style="font-size:${custFontSize};font-weight:600;color:#1D75AE;">Điểm tích lũy:</span>
