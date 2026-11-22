@@ -77,7 +77,7 @@ function generateQuoteHTMLFullWidth() {
   let totalsTitleFontSize = '14px';
   let notesFontSize = '11px';
   let notesLineHeight = '1.4';
-  let sigHeight = '45px';
+  let sigHeight = '65px';
   let footerMargin = '10px';
   let footerFontSize = '12.5px';
   let footerSubFontSize = '14px';
@@ -400,7 +400,7 @@ function generateQuoteHTMLFullWidth() {
           </div>
           <div style="flex:1;text-align:center;font-size:${totalsFontSize};color:#333;">
             <div style="font-weight:700;color:#1D75AE;margin-bottom:4px;">Người Lập Báo Giá</div>
-            <div style="height:${sigHeight};border-bottom:1px dashed rgba(0,0,0,0.15);margin-bottom:16px;"></div>
+            <div style="height:${sigHeight};border-bottom:1px dashed rgba(0,0,0,0.18);margin-bottom:24px;"></div>
             <div style="font-weight:700;">Nguyễn Thanh Hiền</div>
           </div>
         </div>
