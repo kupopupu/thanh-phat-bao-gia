@@ -326,7 +326,7 @@ function generateQuoteHTMLFullWidth() {
         </div>
 
         <!-- Customer info -->
-        <div style="margin-bottom:${sectionMargin};padding:${custPadding};background:#ffffff;border:1.5px solid #1D75AE;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div style="margin-bottom:${sectionMargin};padding:${custPadding};background:#ffffff;border:1.5px solid #1D75AE;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:24px;">
           <!-- Left: Customer info -->
           <div style="flex:1;font-size:${custFontSize};color:#2c3e50;display:flex;flex-direction:column;gap:3px;">
             <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
@@ -340,14 +340,14 @@ function generateQuoteHTMLFullWidth() {
           </div>
 
           <!-- Right: Loyalty points badge -->
-          <div style="display:flex;flex-direction:column;align-items:flex-end;justify-content:center;flex-shrink:0;">
+          <div style="display:flex;flex-direction:column;align-items:flex-end;justify-content:center;flex-shrink:0;padding-left:16px;">
             <div style="display:inline-flex;align-items:center;gap:5px;background:#f0f7fc;border:1px solid #bae0f7;padding:3px 10px;border-radius:20px;line-height:1.2;">
               <span style="font-size:11px;color:#d97706;">★</span>
               <span style="font-size:${custFontSize};font-weight:600;color:#1D75AE;">Điểm tích lũy:</span>
               <strong style="font-size:calc(${custFontSize} + 1.5px);color:#d97706;font-weight:800;">${totalPoints}</strong>
               <span style="font-size:calc(${custFontSize} - 1.5px);color:#64748b;">điểm</span>
             </div>
-            <div style="font-size:calc(${custFontSize} - 2px);color:#64748b;font-style:italic;margin-top:2px;text-align:right;">
+            <div style="font-size:calc(${custFontSize} - 2px);color:#64748b;font-style:italic;margin-top:4px;text-align:right;">
               * bạn sẽ được tích 1 điểm với mỗi 200.000đ sau khi thanh toán
             </div>
           </div>
