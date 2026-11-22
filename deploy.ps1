@@ -1,4 +1,4 @@
-﻿<#
+<#
     Deploy Script: Thanh Phát Báo Giá
     Tự động đồng bộ file, commit và đẩy code lên GitHub để Vercel tự động triển khai (deploy).
 #>

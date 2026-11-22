@@ -275,15 +275,14 @@ function generateQuoteHTMLFullWidth() {
     : 'Thanh toán ' + quoteNumber;
 
   let qrSrc = '';
-  if (typeof generateVietQRDataURL === 'function') {
-    qrSrc = generateVietQRDataURL({
+  if (typeof getVietQRCompact2Sync === 'function') {
+    qrSrc = getVietQRCompact2Sync({
       amount: _qrAmount,
-      memo: qrCustomerInfo,
-      size: 400
+      memo: qrCustomerInfo
     });
   }
-  if (!qrSrc || !qrSrc.startsWith('data:')) {
-    qrSrc = `https://img.vietqr.io/image/TCB-19038289004015-compact2.png?amount=${_qrAmount}&addInfo=${encodeURIComponent(qrCustomerInfo)}`;
+  if (!qrSrc) {
+    qrSrc = `https://img.vietqr.io/image/TCB-19038289004015-compact2.svg?amount=${_qrAmount}&addInfo=${encodeURIComponent(qrCustomerInfo)}`;
   }
 
   let totalPoints = 0;
@@ -365,7 +364,7 @@ function generateQuoteHTMLFullWidth() {
           <!-- QR + bank info -->
           <div style="flex:1.5;background:#FFFFFF;padding:10px;border-radius:8px;display:flex;gap:6px;align-items:center;border:1px solid #e0e8f0;">
             <div style="display:flex;align-items:center;justify-content:center;">
-              <img src="${qrSrc}" alt="QR" style="max-width:210px;max-height:${qrMaxH};width:auto;height:auto;display:block;border-radius:4px;" ${qrSrc.startsWith('data:') ? '' : 'crossorigin="anonymous"'} onerror="this.onerror=null;this.src='assets/image/Mã QR Techcombank-02.png'"/>
+              <img src="${qrSrc}" alt="QR Techcombank" style="max-width:210px;max-height:${qrMaxH};width:auto;height:auto;display:block;" onerror="this.onerror=null;this.src='assets/image/Mã QR Techcombank-02.png'"/>
             </div>
             <div style="flex:1;font-size:${custFontSize};color:#333;line-height:1.4;padding-left:4px;">
               <div style="font-weight:700;color:#1D75AE;margin-bottom:4px;">THÔNG TIN CHUYỂN KHOẢN</div>
@@ -418,3 +417,73 @@ function generateQuoteHTMLFullWidth() {
       </div>
     </div>`;
 }
+
+/**
+ * Tải sẵn ảnh khung VietQR Compact2 (Base64) chứa đúng số tiền trước khi xuất file
+ */
+async function ensureQuoteVietQRReady() {
+  if (typeof fetchVietQRCompact2Base64 !== 'function') return;
+  try {
+    const customerName = document.getElementById('customerName')?.value || 'Chưa nhập';
+    const qrCustomerInfo = (customerName && customerName !== 'Chưa nhập')
+      ? customerName + ' thanh toán ' + quoteNumber
+      : 'Thanh toán ' + quoteNumber;
+
+    let subtotal = 0;
+    let discountAmt = 0;
+    const vat = parseFloat(document.getElementById('vat')?.value) || 0;
+    const rows = document.querySelectorAll('#itemsBody tr');
+    rows.forEach((row) => {
+      if (row.getAttribute('data-points-row') === 'true') {
+        const totalCell = row.querySelector('.row-total');
+        const qty = parseInt(String(row.cells[3]?.textContent || '0').replace(/[^0-9]/g, ''), 10) || 0;
+        let lineTotal = 0;
+        if (totalCell) {
+          const rawVal = totalCell.dataset ? totalCell.dataset.raw : null;
+          lineTotal = rawVal != null ? (parseInt(String(rawVal), 10) || 0) : (parseInt(String(totalCell.textContent || '').replace(/[^0-9\-]/g, ''), 10) || 0);
+        }
+        if (lineTotal === 0 && qty > 0) lineTotal = -(qty * 1000);
+        if (lineTotal !== 0) subtotal += lineTotal;
+        return;
+      }
+      const nameInp = row.querySelector('.product-name-cell input') || row.cells[1]?.querySelector('input');
+      const qtyInp = row.cells[3]?.querySelector('input');
+      const itemName = nameInp?.value || '';
+      const quantity = parseFloat(qtyInp?.value || 0) || 0;
+      const price = (typeof getPriceThousandsFromRow === 'function' ? getPriceThousandsFromRow(row) : 0) || 0;
+      let discountPerUnit = 0;
+      const discInp = row.querySelector('.discount-input');
+      if (discInp && discInp.dataset && discInp.dataset.raw != null) {
+        discountPerUnit = parseFloat(discInp.dataset.raw) || 0;
+      } else if (row.querySelector('.row-total')?.dataset?.discRow) {
+        discountPerUnit = quantity > 0 ? (parseFloat(row.querySelector('.row-total').dataset.discRow) / quantity) : 0;
+      }
+      subtotal += quantity * price;
+      discountAmt += quantity * discountPerUnit;
+    });
+
+    const afterDisc = subtotal - discountAmt;
+    const vatAmt = afterDisc * (vat / 100);
+    const totalVal = Math.round(afterDisc + vatAmt);
+    const deposit = typeof computeDepositFromTotal === 'function' ? computeDepositFromTotal(totalVal) : Math.round(totalVal * 0.4);
+    const remaining = Math.max(0, Math.round(totalVal - deposit));
+
+    const _expCtx = window._quoteExportCtx;
+    let _qrAmount = remaining;
+    if (_expCtx && (_expCtx.orderStatus === 'completed' || _expCtx.paid === true)) {
+      _qrAmount = 0;
+    } else if (_expCtx && _expCtx.orderStatus === 'deposited' && _expCtx.depositAmount > 0) {
+      _qrAmount = Math.max(0, Math.round(totalVal - _expCtx.depositAmount));
+    } else {
+      _qrAmount = window.depositDisabled ? remaining : deposit;
+    }
+
+    await fetchVietQRCompact2Base64({
+      amount: _qrAmount,
+      memo: qrCustomerInfo
+    });
+  } catch (e) {
+    console.warn('ensureQuoteVietQRReady warning:', e);
+  }
+}
+window.ensureQuoteVietQRReady = ensureQuoteVietQRReady;

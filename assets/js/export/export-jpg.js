@@ -149,6 +149,9 @@ async function _captureElementToA4Jpg(pageEl, filename) {
 /** Export main quote as portrait A4 JPG (no preview flash) */
 async function exportQuoteAsJPG() {
     try {
+        if (typeof ensureQuoteVietQRReady === 'function') {
+            await ensureQuoteVietQRReady();
+        }
         const html = generateQuoteHTMLFullWidth();
         const filename = `BaoGia_${(document.getElementById('customerName') || {}).value || 'BaoGia'}_${quoteNumber}.jpg`;
         await _renderDirectHtmlToJpg(html, 794, 1123, 2480, 3508, filename);
