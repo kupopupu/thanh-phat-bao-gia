@@ -326,20 +326,28 @@ function generateQuoteHTMLFullWidth() {
         </div>
 
         <!-- Customer info -->
-        <div style="margin-bottom:${sectionMargin};padding:${custPadding};background:#f8fafc;border:1.5px solid #1D75AE;border-radius:8px;">
-          <div style="font-size:${custFontSize};line-height:1.45;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
-              <div style="flex:1.2;min-width:140px;"><strong>Tên KH:</strong> <span style="font-weight:700;color:#1D75AE;">${escapeHtml(customerName)}</span></div>
-              <div style="flex:1;min-width:120px;text-align:center;"><strong>ĐT:</strong> <span style="font-weight:600;">${escapeHtml(customerPhone)}</span></div>
-              <div style="flex:1.2;min-width:160px;text-align:right;">
-                <span style="display:inline-flex;align-items:center;gap:4px;background:#eef6fc;color:#1D75AE;padding:2px 10px;border-radius:12px;border:1px solid #b8daff;font-weight:700;">
-                  <span>★ Điểm tích lũy:</span> <span style="color:#e65100;font-size:1.1em;">${totalPoints}</span> điểm
-                </span>
-              </div>
+        <div style="margin-bottom:${sectionMargin};padding:${custPadding};background:#ffffff;border:1.5px solid #1D75AE;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <!-- Left: Customer info -->
+          <div style="flex:1;font-size:${custFontSize};color:#2c3e50;display:flex;flex-direction:column;gap:3px;">
+            <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+              <div><span style="color:#64748b;font-weight:600;">Khách hàng:</span> <strong style="color:#1D75AE;font-size:1.05em;">${escapeHtml(customerName)}</strong></div>
+              <div><span style="color:#64748b;font-weight:600;">Điện thoại:</span> <strong style="color:#334155;">${escapeHtml(customerPhone)}</strong></div>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <div style="flex:1.5;min-width:160px;"><strong>Địa chỉ:</strong> ${escapeHtml(customerAddress)}</div>
-              <div style="flex:1.2;min-width:160px;text-align:right;font-size:10px;color:#64748b;font-style:italic;">* bạn sẽ được tích 1 điểm với mỗi 200.000đ sau khi thanh toán</div>
+            <div style="margin-top:1px;">
+              <span style="color:#64748b;font-weight:600;">Địa chỉ:</span> <span style="color:#334155;font-weight:500;">${escapeHtml(customerAddress)}</span>
+            </div>
+          </div>
+
+          <!-- Right: Loyalty points badge -->
+          <div style="display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding-left:12px;border-left:1px dashed #cbd5e1;flex-shrink:0;">
+            <div style="display:inline-flex;align-items:center;gap:5px;background:#f0f7fc;border:1px solid #bae0f7;padding:3px 10px;border-radius:20px;line-height:1.2;">
+              <span style="font-size:11px;color:#d97706;">★</span>
+              <span style="font-size:${custFontSize};font-weight:600;color:#1D75AE;">Điểm tích lũy:</span>
+              <strong style="font-size:calc(${custFontSize} + 1.5px);color:#d97706;font-weight:800;">${totalPoints}</strong>
+              <span style="font-size:calc(${custFontSize} - 1.5px);color:#64748b;">điểm</span>
+            </div>
+            <div style="font-size:calc(${custFontSize} - 2.5px);color:#64748b;font-style:italic;margin-top:2px;text-align:right;">
+              * Tích 1 điểm mỗi 200.000đ thanh toán
             </div>
           </div>
         </div>
