@@ -25,6 +25,7 @@ app.all(['/api/quotes/:id', '/api/quotes/:id/'], (req, res) => {
 app.all(['/api/quotes', '/api/quotes/'], (req, res) => require('./api/quotes')(req, res));
 app.all(['/api/customers', '/api/customers/'], (req, res) => require('./api/customers')(req, res));
 app.all(['/api/products', '/api/products/'], (req, res) => require('./api/products')(req, res));
+app.all(['/api/zalo/send', '/api/zalo/send/'], (req, res) => require('./api/zalo/send')(req, res));
 app.all(['/api/health', '/api/health/'], (req, res) => require('./api/health')(req, res));
 
 // Serve static files AFTER API routes
