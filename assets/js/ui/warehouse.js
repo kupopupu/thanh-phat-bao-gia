@@ -12,21 +12,21 @@
 (function () {
     'use strict';
 
-    let _whView         = 'stock'; // 'stock' | 'movements'
+    let _whView = 'stock'; // 'stock' | 'movements'
     let _whStatusFilter = 'all';   // 'all' | 'DEFICIT' | 'LOW' | 'SAFE'
-    let _whSearch       = '';
-    let _whPage         = 1;
-    const _whPageSize   = 15;
+    let _whSearch = '';
+    let _whPage = 1;
+    const _whPageSize = 15;
 
-    let _whStockData    = {
+    let _whStockData = {
         kpi: { totalItems: 0, needRestockCount: 0, lowStockCount: 0, safeCount: 0, totalStockValue: 0, estRestockCost: 0, totalImportCost: 0, importCount: 0 },
         items: [],
     };
-    let _whMovPage      = 1;
-    let _whMovSearch    = '';
-    let _whMovTimer     = null;
-    let _whStockMode    = 'IN';
-    let _whShellBuilt   = false;
+    let _whMovPage = 1;
+    let _whMovSearch = '';
+    let _whMovTimer = null;
+    let _whStockMode = 'IN';
+    let _whShellBuilt = false;
     let _modalCurrentOnHand = 0;
 
     const fmtNum = n => {
@@ -49,8 +49,8 @@
             _whStockData = data;
             const count = (data.kpi && data.kpi.needRestockCount) || 0;
             badge.textContent = String(count);
-            badge.style.background  = count > 0 ? '#ef4444' : '';
-            badge.style.color       = count > 0 ? '#ffffff' : '';
+            badge.style.background = count > 0 ? '#ef4444' : '';
+            badge.style.color = count > 0 ? '#ffffff' : '';
             badge.style.borderColor = count > 0 ? '#ef4444' : '';
             badge.title = count > 0 ? `Có ${count} mặt hàng thiếu cho đơn đã chốt!` : 'Tồn kho ổn định';
         } catch (e) {
@@ -191,8 +191,8 @@
                 if (badge) {
                     const cnt = (data.kpi && data.kpi.needRestockCount) || 0;
                     badge.textContent = String(cnt);
-                    badge.style.background  = cnt > 0 ? '#ef4444' : '';
-                    badge.style.color       = cnt > 0 ? '#ffffff' : '';
+                    badge.style.background = cnt > 0 ? '#ef4444' : '';
+                    badge.style.color = cnt > 0 ? '#ffffff' : '';
                     badge.style.borderColor = cnt > 0 ? '#ef4444' : '';
                 }
             } else {
@@ -206,22 +206,22 @@
     function _syncWarehouseKpisAndAlert() {
         const k = _whStockData.kpi || {};
         const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-        setTxt('whTotalBadge',    `${k.totalItems || 0} mặt hàng`);
-        setTxt('whKpiTotal',      fmtNum(k.totalItems || 0));
-        setTxt('whKpiSubAll',     `Đủ: ${fmtNum(k.safeCount || 0)} • Sắp hết: ${fmtNum(k.lowStockCount || 0)}`);
-        setTxt('whKpiDeficit',    fmtNum(k.needRestockCount || 0));
+        setTxt('whTotalBadge', `${k.totalItems || 0} mặt hàng`);
+        setTxt('whKpiTotal', fmtNum(k.totalItems || 0));
+        setTxt('whKpiSubAll', `Đủ: ${fmtNum(k.safeCount || 0)} • Sắp hết: ${fmtNum(k.lowStockCount || 0)}`);
+        setTxt('whKpiDeficit', fmtNum(k.needRestockCount || 0));
         setTxt('whKpiEstRestock', `Dự kiến nhập: ${fmtMoney(k.estRestockCost || 0)}`);
-        setTxt('whKpiStockVal',   fmtMoney(k.totalStockValue || 0));
-        setTxt('whKpiImportVal',  fmtMoney(k.totalImportCost || 0));
-        setTxt('whKpiImportSub',  `${fmtNum(k.importCount || 0)} phiếu nhập kho`);
+        setTxt('whKpiStockVal', fmtMoney(k.totalStockValue || 0));
+        setTxt('whKpiImportVal', fmtMoney(k.totalImportCost || 0));
+        setTxt('whKpiImportSub', `${fmtNum(k.importCount || 0)} phiếu nhập kho`);
 
         ['whCardAll', 'whCardDeficit', 'whCardStockVal', 'whCardImportCost'].forEach(id => {
             document.getElementById(id)?.classList.remove('active-filter');
         });
         if (_whView === 'stock') {
-            if (_whStatusFilter === 'all')     document.getElementById('whCardAll')?.classList.add('active-filter');
+            if (_whStatusFilter === 'all') document.getElementById('whCardAll')?.classList.add('active-filter');
             if (_whStatusFilter === 'DEFICIT') document.getElementById('whCardDeficit')?.classList.add('active-filter');
-            if (_whStatusFilter === 'SAFE')    document.getElementById('whCardStockVal')?.classList.add('active-filter');
+            if (_whStatusFilter === 'SAFE') document.getElementById('whCardStockVal')?.classList.add('active-filter');
         }
 
         document.querySelectorAll('#whFilterPills .filter-pill').forEach(btn => {
@@ -265,7 +265,7 @@
         if (_whPage > totalPages) _whPage = totalPages;
         if (_whPage < 1) _whPage = 1;
 
-        const startIdx  = (_whPage - 1) * _whPageSize;
+        const startIdx = (_whPage - 1) * _whPageSize;
         const pageItems = list.slice(startIdx, startIdx + _whPageSize);
 
         let tbodyHtml = '';
@@ -354,7 +354,7 @@
     /* ── 2B. Ô NHẬP NHANH ĐƠN GIÁ NHẬP (ENTER ĐỂ KHÓA, BẤM ĐỂ SỬA) ─────── */
 
     function _renderCostCellHtml(it) {
-        const pid  = it.productId != null ? it.productId : 'null';
+        const pid = it.productId != null ? it.productId : 'null';
         const name = escAttr(it.name);
         const unit = escAttr(it.unit);
         if (it.costPrice > 0) {
@@ -433,11 +433,11 @@
             const item = (_whStockData.items || []).find(x => (productId && x.productId === productId) || x.name === productName);
             if (item) {
                 if (!item.productId && res.productId) item.productId = res.productId;
-                item.costPrice  = newCost;
+                item.costPrice = newCost;
                 item.stockValue = Math.max(0, Math.round(item.onHand * newCost));
                 item.restockEst = Math.round(item.needRestock * newCost);
                 _whStockData.kpi.totalStockValue = (_whStockData.items || []).reduce((s, x) => s + (x.stockValue || 0), 0);
-                _whStockData.kpi.estRestockCost  = (_whStockData.items || []).reduce((s, x) => s + (x.restockEst || 0), 0);
+                _whStockData.kpi.estRestockCost = (_whStockData.items || []).reduce((s, x) => s + (x.restockEst || 0), 0);
                 _syncWarehouseKpisAndAlert();
                 // Cập nhật cột Tiền nhập hàng ngay tại dòng đó + khóa ô giá lại
                 const tr = inp.closest('tr');
@@ -468,21 +468,21 @@
         const area = document.getElementById('whTableArea');
         if (!area) return;
         const qs = new URLSearchParams({
-            view:  'movements',
-            page:  String(_whMovPage),
+            view: 'movements',
+            page: String(_whMovPage),
             limit: '20',
-            q:     _whMovSearch.trim(),
+            q: _whMovSearch.trim(),
         });
         const data = await apiFetch('/api/inventory?' + qs.toString());
         const list = data.movements || [];
-        const pg   = data.pagination || { page: 1, limit: 20, total: 0, totalPages: 1 };
+        const pg = data.pagination || { page: 1, limit: 20, total: 0, totalPages: 1 };
 
         const typeMeta = {
-            IN:           { label: 'Nhập kho',       cls: 'success' },
-            OUT:          { label: 'Xuất thủ công',  cls: 'warning' },
-            ADJUST:       { label: 'Kiểm kê',        cls: 'info'    },
-            ORDER_OUT:    { label: 'Xuất theo đơn',  cls: 'danger'  },
-            ORDER_RETURN: { label: 'Hoàn kho đơn',   cls: 'info'    },
+            IN: { label: 'Nhập kho', cls: 'success' },
+            OUT: { label: 'Xuất thủ công', cls: 'warning' },
+            ADJUST: { label: 'Kiểm kê', cls: 'info' },
+            ORDER_OUT: { label: 'Xuất theo đơn', cls: 'danger' },
+            ORDER_RETURN: { label: 'Hoàn kho đơn', cls: 'info' },
         };
 
         const rowsHtml = !list.length
@@ -565,17 +565,17 @@
     window.handleWarehouseSearch = function (val) {
         if (_whView === 'stock') {
             _whSearch = val || '';
-            _whPage   = 1;
+            _whPage = 1;
             _renderStockTableOnly();
         } else {
             _whMovSearch = val || '';
-            _whMovPage   = 1;
+            _whMovPage = 1;
             clearTimeout(_whMovTimer);
             _whMovTimer = setTimeout(() => _loadAndRenderMovements(), 250);
         }
     };
 
-    window.whGoPage    = p => { _whPage = Math.max(1, p); _renderStockTableOnly(); };
+    window.whGoPage = p => { _whPage = Math.max(1, p); _renderStockTableOnly(); };
     window.whMovGoPage = p => { _whMovPage = Math.max(1, p); _loadAndRenderMovements(); };
 
     /* ── 5. MODAL XEM ĐƠN HÀNG ĐANG GIỮ HÀNG ───────────────────────────── */
@@ -583,7 +583,7 @@
     window.openReservedOrdersModal = async function (productId, itemName) {
         const modal = document.getElementById('whDetailModal');
         const title = document.getElementById('whDetailModalTitle');
-        const body  = document.getElementById('whDetailModalBody');
+        const body = document.getElementById('whDetailModalBody');
         if (!modal || !body) return;
 
         title.textContent = `Đơn hàng đang giữ: ${itemName}`;
@@ -635,7 +635,7 @@
 
     window.openQuickStockIn = function (productId, productName, unit, onHand, costPrice, productCode) {
         const modal = document.getElementById('whQuickInModal');
-        const info  = document.getElementById('whQuickProdInfo');
+        const info = document.getElementById('whQuickProdInfo');
         const qtyEl = document.getElementById('whQuickQty');
         const lblEl = document.getElementById('whQuickQtyLabel');
         if (!modal || !qtyEl) return;
@@ -675,13 +675,13 @@
             const res = await apiFetch('/api/inventory', {
                 method: 'POST',
                 body: JSON.stringify({
-                    mode:        'IN',
-                    productId:   t.productId,
+                    mode: 'IN',
+                    productId: t.productId,
                     productName: t.productName,
                     qty,
-                    unit:        t.unit,
-                    unitCost:    t.costPrice > 0 ? t.costPrice : undefined,
-                    note:        'Nhập hàng về kho',
+                    unit: t.unit,
+                    unitCost: t.costPrice > 0 ? t.costPrice : undefined,
+                    note: 'Nhập hàng về kho',
                 }),
             });
             window.closeQuickStockIn();
@@ -707,24 +707,24 @@
             if (!p || !p.name) return;
             map.set(p.name.toLowerCase(), {
                 productId: p.id || null,
-                code:      p.code || '',
-                name:      p.name,
-                unit:      p.unit || 'Cái',
-                onHand:    Number(p.onHand) || 0,
+                code: p.code || '',
+                name: p.name,
+                unit: p.unit || 'Cái',
+                onHand: Number(p.onHand) || 0,
                 costPrice: 0,
-                minStock:  Number(p.minStock) || 0,
+                minStock: Number(p.minStock) || 0,
             });
         });
         (_whStockData.items || []).forEach(it => {
             if (!it || !it.name) return;
             map.set(it.name.toLowerCase(), {
                 productId: it.productId || null,
-                code:      it.code || '',
-                name:      it.name,
-                unit:      it.unit || 'Cái',
-                onHand:    Number(it.onHand) || 0,
+                code: it.code || '',
+                name: it.name,
+                unit: it.unit || 'Cái',
+                onHand: Number(it.onHand) || 0,
                 costPrice: Number(it.costPrice) || 0,
-                minStock:  Number(it.minStock) || 0,
+                minStock: Number(it.minStock) || 0,
             });
         });
         return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'vi'));
@@ -767,12 +767,12 @@
         const dd = document.getElementById('whProdDropdown');
         if (!dd || !dd._matches || !dd._matches[idx]) return;
         const p = dd._matches[idx];
-        document.getElementById('whModalProdId').value     = p.productId ? String(p.productId) : '';
-        document.getElementById('whModalProdCode').value   = p.code || '';
+        document.getElementById('whModalProdId').value = p.productId ? String(p.productId) : '';
+        document.getElementById('whModalProdCode').value = p.code || '';
         document.getElementById('whModalCustomName').value = p.name || '';
-        document.getElementById('whModalUnit').value       = p.unit || 'Cái';
-        document.getElementById('whModalUnitCost').value   = p.costPrice > 0 ? String(p.costPrice) : '';
-        document.getElementById('whModalMinStock').value   = p.minStock > 0 ? String(p.minStock) : '';
+        document.getElementById('whModalUnit').value = p.unit || 'Cái';
+        document.getElementById('whModalUnitCost').value = p.costPrice > 0 ? String(p.costPrice) : '';
+        document.getElementById('whModalMinStock').value = p.minStock > 0 ? String(p.minStock) : '';
         _modalCurrentOnHand = Number(p.onHand) || 0;
         document.getElementById('whModalCurrentStock').textContent = fmtNum(_modalCurrentOnHand);
         updateStockPreview();
@@ -806,14 +806,14 @@
             if (found && found.code) code = found.code;
         }
 
-        document.getElementById('whModalProdId').value     = productId ? String(productId) : '';
-        document.getElementById('whModalProdCode').value   = code;
+        document.getElementById('whModalProdId').value = productId ? String(productId) : '';
+        document.getElementById('whModalProdCode').value = code;
         document.getElementById('whModalCustomName').value = productName || '';
-        document.getElementById('whModalUnit').value       = unit || 'Cái';
-        document.getElementById('whModalQty').value        = '';
-        document.getElementById('whModalUnitCost').value   = (costPrice != null && costPrice > 0) ? String(costPrice) : '';
-        document.getElementById('whModalMinStock').value   = (minStock != null && minStock > 0) ? String(minStock) : '';
-        document.getElementById('whModalNote').value       = '';
+        document.getElementById('whModalUnit').value = unit || 'Cái';
+        document.getElementById('whModalQty').value = '';
+        document.getElementById('whModalUnitCost').value = (costPrice != null && costPrice > 0) ? String(costPrice) : '';
+        document.getElementById('whModalMinStock').value = (minStock != null && minStock > 0) ? String(minStock) : '';
+        document.getElementById('whModalNote').value = '';
 
         _modalCurrentOnHand = Number(onHand) || 0;
         document.getElementById('whModalCurrentStock').textContent = fmtNum(_modalCurrentOnHand);
@@ -838,8 +838,8 @@
         document.getElementById('whStockModeAdjust')?.classList.toggle('active', _whStockMode === 'ADJUST');
         const lbl = document.getElementById('whModalQtyLabel');
         if (lbl) {
-            if (_whStockMode === 'IN')     lbl.innerHTML = 'SL nhập <span style="color:var(--danger)">*</span>';
-            if (_whStockMode === 'OUT')    lbl.innerHTML = 'SL xuất <span style="color:var(--danger)">*</span>';
+            if (_whStockMode === 'IN') lbl.innerHTML = 'SL nhập <span style="color:var(--danger)">*</span>';
+            if (_whStockMode === 'OUT') lbl.innerHTML = 'SL xuất <span style="color:var(--danger)">*</span>';
             if (_whStockMode === 'ADJUST') lbl.innerHTML = 'Tồn mới <span style="color:var(--danger)">*</span>';
         }
         updateStockPreview();
@@ -853,7 +853,7 @@
     window.onStockInProductSelect = function (val) {
         const clean = (val || '').trim();
         if (!clean) {
-            document.getElementById('whModalProdId').value   = '';
+            document.getElementById('whModalProdId').value = '';
             document.getElementById('whModalProdCode').value = '';
             _modalCurrentOnHand = 0;
             document.getElementById('whModalCurrentStock').textContent = '0';
@@ -865,14 +865,14 @@
             (x.code && x.code.toLowerCase() === clean.toLowerCase())
         );
         if (found) {
-            document.getElementById('whModalProdId').value   = found.productId ? String(found.productId) : '';
+            document.getElementById('whModalProdId').value = found.productId ? String(found.productId) : '';
             document.getElementById('whModalProdCode').value = found.code || '';
-            document.getElementById('whModalUnit').value     = found.unit || 'Cái';
+            document.getElementById('whModalUnit').value = found.unit || 'Cái';
             document.getElementById('whModalUnitCost').value = found.costPrice > 0 ? String(found.costPrice) : '';
             document.getElementById('whModalMinStock').value = found.minStock > 0 ? String(found.minStock) : '';
             _modalCurrentOnHand = Number(found.onHand) || 0;
         } else {
-            document.getElementById('whModalProdId').value   = '';
+            document.getElementById('whModalProdId').value = '';
             document.getElementById('whModalProdCode').value = '';
             _modalCurrentOnHand = 0;
         }
@@ -881,10 +881,10 @@
     };
 
     function updateStockPreview() {
-        const qty      = parseFloat(document.getElementById('whModalQty')?.value || '');
+        const qty = parseFloat(document.getElementById('whModalQty')?.value || '');
         const unitCost = parseFloat(document.getElementById('whModalUnitCost')?.value || '0') || 0;
-        const afterEl  = document.getElementById('whModalAfterStock');
-        const costEl   = document.getElementById('whModalTotalCost');
+        const afterEl = document.getElementById('whModalAfterStock');
+        const costEl = document.getElementById('whModalTotalCost');
         if (!afterEl) return;
 
         if (isNaN(qty)) {
@@ -893,8 +893,8 @@
             return;
         }
         let next = _modalCurrentOnHand;
-        if (_whStockMode === 'IN')     next = _modalCurrentOnHand + qty;
-        if (_whStockMode === 'OUT')    next = _modalCurrentOnHand - qty;
+        if (_whStockMode === 'IN') next = _modalCurrentOnHand + qty;
+        if (_whStockMode === 'OUT') next = _modalCurrentOnHand - qty;
         if (_whStockMode === 'ADJUST') next = qty;
         afterEl.textContent = fmtNum(next);
         afterEl.style.color = next < 0 ? 'var(--danger)' : 'var(--accent)';
@@ -907,15 +907,15 @@
     window.updateStockPreview = updateStockPreview;
 
     window.saveStockIn = async function () {
-        const productId  = document.getElementById('whModalProdId')?.value ? Number(document.getElementById('whModalProdId').value) : null;
-        const name       = (document.getElementById('whModalCustomName')?.value || '').trim();
-        const qtyVal     = parseFloat(document.getElementById('whModalQty')?.value || '');
-        const costRaw    = (document.getElementById('whModalUnitCost')?.value || '').trim();
-        const unitCost   = costRaw !== '' ? Math.max(0, Math.round(parseFloat(costRaw) || 0)) : null;
-        const unit       = (document.getElementById('whModalUnit')?.value || 'Cái').trim() || 'Cái';
-        const minRaw     = (document.getElementById('whModalMinStock')?.value || '').trim();
-        const minStock   = minRaw !== '' ? Math.max(0, parseFloat(minRaw) || 0) : null;
-        const note       = (document.getElementById('whModalNote')?.value || '').trim();
+        const productId = document.getElementById('whModalProdId')?.value ? Number(document.getElementById('whModalProdId').value) : null;
+        const name = (document.getElementById('whModalCustomName')?.value || '').trim();
+        const qtyVal = parseFloat(document.getElementById('whModalQty')?.value || '');
+        const costRaw = (document.getElementById('whModalUnitCost')?.value || '').trim();
+        const unitCost = costRaw !== '' ? Math.max(0, Math.round(parseFloat(costRaw) || 0)) : null;
+        const unit = (document.getElementById('whModalUnit')?.value || 'Cái').trim() || 'Cái';
+        const minRaw = (document.getElementById('whModalMinStock')?.value || '').trim();
+        const minStock = minRaw !== '' ? Math.max(0, parseFloat(minRaw) || 0) : null;
+        const note = (document.getElementById('whModalNote')?.value || '').trim();
 
         if (!name && !productId) {
             showNotification('Vui lòng chọn hoặc nhập tên sản phẩm!', 'error');
@@ -959,9 +959,9 @@
 
     function _downloadCsv(content, fileName) {
         const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
-        const url  = URL.createObjectURL(blob);
-        const a    = document.createElement('a');
-        a.href     = url;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
         a.download = fileName;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 5000);
