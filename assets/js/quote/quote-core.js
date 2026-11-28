@@ -1,35 +1,13 @@
 /**
  * quote/quote-core.js
  * --------------------------------------------------
- * Core quote lifecycle:
- *   – finalizeQuoteNumber()  : commit & persist a quote, then reset form
- *   – saveCurrentQuote()     : build the quote object and write to localStorage
- *   – loadQuoteIntoForm()    : restore a saved quote into the form for editing
- *
- * Depends on:
- *   state.js               (all state vars)
- *   utils/helpers.js       (generateQuoteNumber, incrementQuoteSeqAndGet)
- *   utils/format.js        (formatCurrency)
- *   utils/dom.js           (getPriceThousandsFromRow)
- *   storage/storage.js     (loadSavedQuotes, persistSavedQuotes, upsertCustomer)
- *   quote/quote-table.js   (addRow, updateRemoveButtons, attachPriceBehavior,
- *                           updateRowTotal, handleUnitChange)
- *   quote/quote-summary.js (updateSummary, computeDepositFromTotal)
- *   ui/notification.js     (showNotification)
+ * Core quote lifecycle (100% Neon PostgreSQL 3NF via API).
  * --------------------------------------------------
  */
 
-// ---- Finalize (commit) a quote number --------------------------------
-
-/**
- * Assign the next sequential quote number, save the current form data,
- * clear the form and prepare for the next quote.
- * If currently editing a saved quote (editingQuoteId set), updates it instead.
- * @returns {string|undefined}  The assigned quote ID
- */
-function finalizeQuoteNumber() {
+async function finalizeQuoteNumber() {
+    const btn = document.getElementById('finalizeQuoteBtn');
     try {
-        // ── Validation ────────────────────────────────────────
         const name    = (document.getElementById('customerName')?.value    || '').trim();
         const phone   = (document.getElementById('customerPhone')?.value   || '').trim();
         const address = (document.getElementById('customerAddress')?.value || '').trim();
@@ -39,6 +17,7 @@ function finalizeQuoteNumber() {
         }
         const rows = document.querySelectorAll('#itemsBody tr');
         const hasProduct = Array.from(rows).some(row => {
+            if (row.getAttribute('data-points-row') === 'true') return false;
             const nameInp = row.querySelector('.product-name-cell input, .product-name-cell select');
             return nameInp && (nameInp.value || '').trim() !== '';
         });
@@ -46,406 +25,239 @@ function finalizeQuoteNumber() {
             showNotification('Vui lòng nhập ít nhất 1 sản phẩm.', 'error');
             return;
         }
-        // ───────────────────────────────────────────────
-        if (window.editingQuoteId) {
-            const assigned = window.editingQuoteId;
-            saveCurrentQuote({ id: assigned });
-            quoteNumber = generateQuoteNumber();
-            const disp = document.getElementById('currentQuoteDisplay');
-            if (disp) disp.textContent = quoteNumber;
-            showNotification('Đã lưu thay đổi cho báo giá: ' + assigned);
-            if (typeof closeQuoteFormModal === 'function') closeQuoteFormModal();
-            if (typeof renderQuoteList     === 'function') renderQuoteList();
-            if (typeof renderDashboardStats === 'function') renderDashboardStats();
-            return assigned;
+
+        if (btn) {
+            btn.disabled = true;
+            btn.style.opacity = '0.7';
         }
 
-        const assigned = incrementQuoteSeqAndGet();
-        saveCurrentQuote({ id: assigned });
+        const isEdit = !!window.editingQuoteId;
+        const targetId = isEdit ? window.editingQuoteId : (window._nextQuoteId || '');
+        const res = await saveCurrentQuote({ id: targetId });
+        const assigned = (res && res.id) || targetId;
 
-        quoteNumber = generateQuoteNumber();
+        await Promise.all([
+            fetchNextQuoteId(),
+            fetchCustomersFromAPI(),
+            fetchProductsFromAPI(),
+        ]);
+
         const disp = document.getElementById('currentQuoteDisplay');
-        if (disp) disp.textContent = quoteNumber;
+        if (disp) disp.textContent = quoteNumber ? `Số BG: ${quoteNumber}` : '';
 
-        const btn = document.getElementById('finalizeQuoteBtn');
+        showNotification(isEdit ? ('Đã lưu thay đổi báo giá: ' + assigned) : ('Đã lưu và cấp mã báo giá: ' + assigned), 'success');
+        if (typeof closeQuoteFormModal === 'function') closeQuoteFormModal();
+        if (typeof renderQuoteList === 'function') await renderQuoteList();
+        if (typeof updateWarehouseBadge === 'function') updateWarehouseBadge();
+        return assigned;
+    } catch (e) {
+        console.error('finalizeQuoteNumber failed', e);
+        showNotification('Lỗi lưu báo giá: ' + e.message, 'error');
+    } finally {
         if (btn) {
             btn.disabled = false;
             btn.style.opacity = '1';
             btn.textContent = 'Xác nhận hoàn tất';
         }
-
-        showNotification('Đã lưu và cấp mã báo giá: ' + assigned);
-        if (typeof closeQuoteFormModal  === 'function') closeQuoteFormModal();
-        if (typeof renderQuoteList      === 'function') renderQuoteList();
-        if (typeof renderDashboardStats === 'function') renderDashboardStats();
-        return assigned;
-    } catch (e) {
-        console.error('finalizeQuoteNumber failed', e);
-        alert('Không thể cấp mã báo giá, xem console để biết chi tiết.');
     }
 }
 
-// ---- Save current form data ------------------------------------------
-
-/**
- * Collect all form data into a quote object and persist to localStorage.
- * Resets the form for a fresh quote after saving.
- * @param {{ id?: string, balance?: number }} [optionalData]
- * @returns {object}  The saved quote summary
- */
-function saveCurrentQuote(optionalData) {
-    const id = (optionalData && optionalData.id) || quoteNumber || ('BG' + Date.now());
-    loadSavedQuotes();
-    const existingQuote = savedQuotes.find(q => q.id === id) || null;
-
+async function saveCurrentQuote(optionalData) {
+    const id = (optionalData && optionalData.id) || '';
     const customerCode    = (document.getElementById('customerCode')?.value    || '').trim();
     const customerName    = (document.getElementById('customerName')?.value    || '').trim();
     const customerPhone   = (document.getElementById('customerPhone')?.value   || '').trim();
     const customerAddress = (document.getElementById('customerAddress')?.value || '').trim();
 
-    // Grand total from the UI display
     let total = 0;
     try {
         const el = document.getElementById('total');
         if (el) {
-            // Prefer the exact integer stored by updateSummary()
             total = el.dataset.raw ? parseInt(el.dataset.raw, 10) || 0
                                    : parseInt((el.textContent || '0').replace(/[^\d]/g, ''), 10) || 0;
         }
     } catch (e) { }
 
-    let balance = (optionalData && optionalData.balance != null) ? optionalData.balance : total;
-    const createdAt = new Date().toISOString();
-
-    // Collect row items (skip the special points-redemption row)
     const items = [];
     let pointsUsed = 0;
-    try {
-        document.querySelectorAll('#itemsBody tr').forEach(row => {
-            try {
-                // Points-redemption row: capture qty, don't add to regular items
-                if (row.getAttribute('data-points-row') === 'true') {
-                    pointsUsed = parseInt(String(row.cells[3]?.textContent || row.cells[3]?.innerText || '0').replace(/[^0-9]/g, ''), 10) || 0;
-                    return;
-                }
-                const nameCell  = row.querySelector('.product-name-cell');
-                const nameInp   = nameCell ? nameCell.querySelector('input, select') : null;
-                const nameVal   = nameInp ? (nameInp.value || '') : '';
+    document.querySelectorAll('#itemsBody tr').forEach(row => {
+        if (row.getAttribute('data-points-row') === 'true') {
+            pointsUsed = parseInt(String(row.cells[3]?.textContent || row.cells[3]?.innerText || '0').replace(/[^0-9]/g, ''), 10) || 0;
+            return;
+        }
+        const nameInp  = row.querySelector('.product-name-cell input, .product-name-cell select');
+        const nameVal  = nameInp ? (nameInp.value || '').trim() : '';
+        if (!nameVal) return;
 
-                const unitCell  = row.querySelector('.unit-cell');
-                const unitInp   = unitCell ? unitCell.querySelector('input') : null;
-                const unitVal   = unitInp ? (unitInp.value || '') : '';
+        const unitInp  = row.querySelector('.unit-cell input');
+        const unitVal  = unitInp ? (unitInp.value || '').trim() : '';
+        const qtyInp   = row.querySelector('input[type="number"]');
+        const qty      = qtyInp ? parseFloat(qtyInp.value || '0') : 0;
+        const priceInp = row.querySelector('.price-cell input');
+        const priceVnd = priceInp
+            ? ((priceInp.dataset && priceInp.dataset.raw != null)
+                ? parseFloat(priceInp.dataset.raw) || 0
+                : parseFloat(String(priceInp.value || '').replace(/[^0-9.-]/g, '')) || 0)
+            : 0;
+        const discInp  = row.querySelector('.discount-cell input');
+        const discVnd  = discInp
+            ? ((discInp.dataset && discInp.dataset.raw != null)
+                ? parseFloat(discInp.dataset.raw) || 0
+                : parseFloat(String(discInp.value || '').replace(/[^0-9.-]/g, '')) || 0)
+            : 0;
 
-                const qtyInp    = row.querySelector('input[type="number"]');
-                const qty       = qtyInp ? parseFloat(qtyInp.value || '0') : 0;
-
-                const priceInp  = row.querySelector('.price-cell input');
-                let priceVnd = 0;
-                if (priceInp) {
-                    priceVnd = (priceInp.dataset && priceInp.dataset.raw != null)
-                        ? parseFloat(priceInp.dataset.raw) || 0
-                        : parseFloat(String(priceInp.value || '').replace(/[^0-9.-]/g, '')) || 0;
-                }
-
-                const discInp  = row.querySelector('.discount-cell input');
-                let discVnd = 0;
-                if (discInp) {
-                    discVnd = (discInp.dataset && discInp.dataset.raw != null)
-                        ? parseFloat(discInp.dataset.raw) || 0
-                        : parseFloat(String(discInp.value || '').replace(/[^0-9.-]/g, '')) || 0;
-                }
-
-                items.push({
-                    name:           String(nameVal || ''),
-                    unit:           unitVal,
-                    qty,
-                    price:          priceVnd,
-                    priceThousands: Math.round(priceVnd / 1000),
-                    discount:       discVnd,
-                    lineTotal:      Math.max(0, Math.round(qty * (priceVnd - discVnd))),
-                });
-            } catch (e) { }
+        items.push({
+            name:      nameVal,
+            unit:      unitVal,
+            qty,
+            price:     Math.round(priceVnd),
+            discount:  Math.round(discVnd),
+            lineTotal: Math.max(0, Math.round(qty * (priceVnd - discVnd))),
         });
-    } catch (e) { }
+    });
 
-    // Capture pricing controls for exact restore
-    const vatPercent     = parseFloat(document.getElementById('vat')?.value || '0') || 0;
-    const quoteType      = currentQuoteType || 'cup';
-    let depositDisabledFlag = !!(document.getElementById('depositToggle')?.checked);
-    let depositAmount = 0;
-    try {
-        const depEl = document.getElementById('deposit');
-        if (depEl) depositAmount = depEl.dataset.raw ? parseInt(depEl.dataset.raw, 10) || 0
-                                                     : parseInt((depEl.textContent || '0').replace(/[^\d]/g, ''), 10) || 0;
-    } catch (e) { }
-    const depositPercent = parseFloat(document.getElementById('depositPercent')?.value || '40') || 40;
-
-    // Preserve order/payment state when editing an existing saved quote
-    const existingOrderStatus = existingQuote?.orderStatus || 'pending';
-    const existingDepositConfirmed = !!existingQuote?.depositConfirmed;
-    const existingPaid = !!existingQuote?.paid;
-    const existingReceivedAmount = Number(existingQuote?.receivedAmount) || 0;
-    const existingDepositAmount = Number(existingQuote?.depositAmount) || 0;
-
-    if (existingOrderStatus === 'deposited' && existingDepositAmount > 0) {
-        depositDisabledFlag = false;
-        depositAmount = existingDepositAmount;
-    } else if (existingOrderStatus === 'no_deposit') {
-        depositDisabledFlag = true;
-        depositAmount = 0;
-    } else if (existingOrderStatus === 'completed') {
-        depositDisabledFlag = existingQuote?.depositDisabled === true;
-        depositAmount = existingDepositAmount;
+    const vatPercent      = parseFloat(document.getElementById('vat')?.value || '0') || 0;
+    const quoteType       = currentQuoteType || 'cup';
+    const depositDisabled = !!(document.getElementById('depositToggle')?.checked);
+    const depositPercent  = parseFloat(document.getElementById('depositPercent')?.value || '40') || 40;
+    let depositAmount     = 0;
+    const depEl           = document.getElementById('deposit');
+    if (depEl) {
+        depositAmount = depEl.dataset.raw ? parseInt(depEl.dataset.raw, 10) || 0
+                                          : parseInt((depEl.textContent || '0').replace(/[^\d]/g, ''), 10) || 0;
     }
 
-    let nextReceivedAmount = existingReceivedAmount;
-    if (existingOrderStatus === 'deposited') {
-        nextReceivedAmount = depositAmount;
-    } else if (existingOrderStatus === 'no_deposit') {
-        nextReceivedAmount = 0;
-    } else if (existingOrderStatus === 'completed') {
-        nextReceivedAmount = total;
-    }
-
-    const summary = {
-        id, customerCode, customerName, customerPhone, customerAddress,
-        total, items, pointsUsed,
-        vatPercent, quoteType,
-        depositDisabled: depositDisabledFlag, depositAmount, depositPercent,
-        depositConfirmed: existingDepositConfirmed,
-        paid: existingPaid,
-        orderStatus: existingOrderStatus,
-        receivedAmount: nextReceivedAmount,
-        balance,
-        createdAt,
-        savedAt: createdAt,  // savedAt = thời điểm lưu, dùng để so sánh khi merge DB
+    const payload = {
+        id: id || undefined,
+        customerCode,
+        customerName,
+        customerPhone,
+        customerAddress,
+        total,
+        items,
+        pointsUsed,
+        vatPercent,
+        quoteType,
+        depositDisabled,
+        depositPercent,
+        depositAmount,
     };
 
-    // Compute loyalty points for this quote (1 point per 200.000 VND)
-    // pointsEarned     = điểm dự kiến của báo giá này
-    // pointsTotalAtSave = tổng điểm đã ghi nhận từ đơn COMPLETED (không tính đơn này trừ khi completed)
+    const res = await saveQuoteToAPI(payload);
+
+    // Reset form state sau khi lưu thành công
     try {
-        loadSavedQuotes();
-        const completedPoints = savedQuotes.reduce(function(s, q) {
-            try {
-                if ((q.customerPhone || '').trim() === (customerPhone || '').trim() &&
-                    q.id !== id) {
-                    let earned = 0;
-                    if ((q.orderStatus || '') === 'completed') {
-                        earned = Math.floor((Number(q.total) || 0) / 200000);
-                    }
-                    const used = Number(q.pointsUsed) || 0;
-                    return s + (earned - used);
-                }
-            } catch (e) { }
-            return s;
-        }, 0);
-        const pointsEarned = Math.floor((Number(total) || 0) / 200000);
-        summary.pointsEarned = pointsEarned;
-        // Chỉ cộng điểm của đơn này vào tổng khi trạng thái là completed
-        summary.pointsTotalAtSave = existingOrderStatus === 'completed'
-            ? completedPoints + pointsEarned
-            : completedPoints;
-    } catch (e) { }
-
-    // Persist (update in place if id already exists, otherwise prepend)
-    const existingIdx = savedQuotes.findIndex(q => q.id === id);
-    if (existingIdx !== -1) {
-        summary.createdAt = savedQuotes[existingIdx].createdAt || summary.createdAt;
-        savedQuotes[existingIdx] = summary;
-    } else if (window.editingQuoteId && window.editingQuoteId === id) {
-        const idx2 = savedQuotes.findIndex(q => q.id === window.editingQuoteId);
-        if (idx2 !== -1) savedQuotes[idx2] = summary;
-        else savedQuotes.unshift(summary);
-    } else {
-        savedQuotes.unshift(summary);
-    }
-    if (savedQuotes.length > 200) savedQuotes.length = 200;
-    persistSavedQuotes();
-
-    // Đồng bộ sản phẩm vào danh mục: các sản phẩm đã có trong danh mục được cập nhật đơn giá/đvt mới nhất
-    try {
-        items.forEach(function(item) {
-            if (item.name && item.name.trim() && item.price > 0) {
-                if (typeof isProductInCatalog === 'function' && isProductInCatalog(item.name)) {
-                    upsertProduct(item.name.trim(), item.unit || '', item.price);
-                }
-            }
-        });
-    } catch (e) { console.error('upsertProduct loop error', e); }
-
-    if (customerCode) upsertCustomer(customerCode, customerName, customerPhone, customerAddress, createdAt);
-
-    // ---- Reset form for next quote ----
-    try {
-        // Clear customer inputs & reset points UI
-        if (typeof clearCustomerFields === 'function') {
-            clearCustomerFields();
-        } else {
-            ['customerName', 'customerPhone', 'customerAddress', 'customerCode'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.value = '';
-            });
-        }
-        
-        if (typeof _updatePointsDisplay === 'function') {
-            _updatePointsDisplay('');
-        }
-
+        if (typeof clearCustomerFields === 'function') clearCustomerFields();
         const vatEl = document.getElementById('vat');
-        if (vatEl) vatEl.value = '';
-        const cc = document.getElementById('customerCode');
-        if (cc) { cc.readOnly = true; cc.style.background = '#f8f9fa'; }
-
-        // Items table
+        if (vatEl) vatEl.value = '0';
         const tbody = document.getElementById('itemsBody');
         if (tbody) {
             tbody.innerHTML = '';
             rowCount = 0;
             addRow();
         }
-
-        // Summary display
-        ['subtotal', 'total', 'deposit', 'remaining'].forEach(id => {
-            const el = document.getElementById(id);
+        ['subtotal', 'total', 'deposit', 'remaining'].forEach(elId => {
+            const el = document.getElementById(elId);
             if (el) el.textContent = '0 VNĐ';
         });
-
-        // State
-        quoteNumber = generateQuoteNumber();
-        window._quoteExportCtx       = null;
-        window.editingQuoteId       = null;
-        window.editingLockedDeposit = false;
-        window.editingDepositAmount = 0;
-        window.depositToggleLocked  = false;
-
-        // Deposit toggle
+        window._quoteExportCtx        = null;
+        window.editingQuoteId         = null;
+        window._editingQuotePointsUsed = 0;
+        window.editingLockedDeposit   = false;
+        window.editingDepositAmount   = 0;
+        window.depositToggleLocked    = false;
+        window.depositDisabled        = false;
         const depT = document.getElementById('depositToggle');
-        if (depT) {
-            depT.checked = false;
-            depT.disabled = false;
-        }
-        window.depositDisabled = false;
-
-        // Quote type UI back to 'cup'
-        const cupBtn  = document.getElementById('quoteTypeCup');
-        const otherBtn = document.getElementById('quoteTypeOther');
-        if (cupBtn && otherBtn) { cupBtn.classList.add('active'); otherBtn.classList.remove('active'); }
-        const addImageBtn = document.getElementById('addImageBtn');
-        const finalBtn    = document.getElementById('finalizeDropdownBtn');
-        const finalDiv    = document.getElementById('finalizeDropdownDivider');
-        if (addImageBtn) addImageBtn.style.display = 'inline-block';
-        if (finalBtn)    finalBtn.style.display    = 'block';
-        if (finalDiv)    finalDiv.style.display    = 'block';
+        if (depT) { depT.checked = false; depT.disabled = false; }
         currentQuoteType = 'cup';
     } catch (e) {
-        console.error('Error clearing form after save', e);
+        console.error('Error resetting form after save', e);
     }
 
-    return summary;
+    return res;
 }
 
-// ---- Load a saved quote back into the form ---------------------------
-
 /**
- * Restore a saved quote object into the form for editing.
- * Sets window.editingQuoteId so that the next "Xác nhận" updates, not inserts.
- * @param {string} id
+ * Tải chi tiết 1 báo giá (bao gồm quote_items) trực tiếp từ Neon DB vào form.
  */
-function loadQuoteIntoForm(id, silent = false) {
+async function loadQuoteIntoForm(id, silent = false) {
     try {
-        loadSavedQuotes();
-        const q = (savedQuotes || []).find(x => x.id === id);
-        if (!q) { alert('Không tìm thấy báo giá: ' + id); return; }
+        const q = await fetchQuoteDetail(id);
+        if (!q || !q.id) {
+            showNotification('Không tìm thấy báo giá: ' + id, 'error');
+            return null;
+        }
 
-        window.editingQuoteId = q.id;
-        quoteNumber           = q.id;
+        window.editingQuoteId          = q.id;
+        window._editingQuotePointsUsed = Number(q.pointsUsed) || 0;
+        quoteNumber                    = q.id;
         const disp = document.getElementById('currentQuoteDisplay');
-        if (disp) disp.textContent = q.id;
+        if (disp) disp.textContent = `Số BG: ${q.id}`;
 
-        // Customer info
         document.getElementById('customerCode').value    = q.customerCode    || '';
         document.getElementById('customerName').value    = q.customerName    || '';
         document.getElementById('customerPhone').value   = q.customerPhone   || '';
         document.getElementById('customerAddress').value = q.customerAddress || '';
 
-        // Hiển thị thanh điểm tương ứng với số điện thoại vừa load
         if (typeof _updatePointsDisplay === 'function') {
             _updatePointsDisplay(q.customerPhone || '');
         }
 
-        // Quote type
         const qt = q.quoteType || 'cup';
         currentQuoteType = qt;
-        const cupBtn  = document.getElementById('quoteTypeCup');
+        const cupBtn   = document.getElementById('quoteTypeCup');
         const otherBtn = document.getElementById('quoteTypeOther');
         if (cupBtn && otherBtn) {
             qt === 'cup' ? (cupBtn.classList.add('active'), otherBtn.classList.remove('active'))
                          : (otherBtn.classList.add('active'), cupBtn.classList.remove('active'));
         }
-        const addImageBtn = document.getElementById('addImageBtn');
-        const finalBtn    = document.getElementById('finalizeDropdownBtn');
-        const finalDiv    = document.getElementById('finalizeDropdownDivider');
-        if (qt === 'cup') {
-            if (addImageBtn) addImageBtn.style.display = 'inline-block';
-            if (finalBtn)    finalBtn.style.display    = 'block';
-            if (finalDiv)    finalDiv.style.display    = 'block';
-        } else {
-            if (addImageBtn) addImageBtn.style.display = 'none';
-            if (finalBtn)    finalBtn.style.display    = 'none';
-            if (finalDiv)    finalDiv.style.display    = 'none';
-        }
 
-        // VAT
         document.getElementById('vat').value = (typeof q.vatPercent === 'number' ? q.vatPercent : 0);
 
-        // Deposit toggle and lock
-        const depToggle   = document.getElementById('depositToggle');
-        const isDisabled  = !!q.depositDisabled;
+        const depToggle         = document.getElementById('depositToggle');
+        const isDisabled        = !!q.depositDisabled;
         const isDepositedLocked = (q.orderStatus === 'deposited' && (Number(q.depositAmount) || 0) > 0);
         if (depToggle) {
-            depToggle.checked = isDisabled;
+            depToggle.checked  = isDisabled;
             depToggle.disabled = isDepositedLocked;
         }
-        window.depositDisabled = isDisabled;
+        window.depositDisabled     = isDisabled;
         window.depositToggleLocked = isDepositedLocked;
         if (isDepositedLocked) {
-            // A previously deposited order has a fixed deposit amount
-            window.editingLockedDeposit  = true;
-            window.editingDepositAmount  = (typeof q.depositAmount === 'number' ? q.depositAmount : Number(q.depositAmount) || 0);
+            window.editingLockedDeposit = true;
+            window.editingDepositAmount = Number(q.depositAmount) || 0;
         } else {
-            // Not a locked deposit: keep deposit dynamically computed from total
-            window.editingLockedDeposit  = false;
-            window.editingDepositAmount  = 0;
+            window.editingLockedDeposit = false;
+            window.editingDepositAmount = 0;
         }
 
-        // Restore Deposit Inputs
         const depInp = document.getElementById('depositAmountInput');
         const pctInp = document.getElementById('depositPercent');
         const depAmt = Number(q.depositAmount) || 0;
         const totAmt = Number(q.total) || 0;
         const depPct = q.depositPercent != null ? q.depositPercent : (totAmt > 0 && depAmt > 0 ? Math.round((depAmt / totAmt) * 100) : 40);
 
-        if (pctInp) pctInp.value = depPct;
+        if (pctInp) { pctInp.value = depPct; pctInp.disabled = isDisabled; }
         if (depInp) {
-            depInp.value = formatCurrency(depAmt);
+            depInp.value       = formatCurrency(depAmt);
             depInp.dataset.raw = depAmt;
-            depInp.disabled = isDisabled;
+            depInp.disabled    = isDisabled;
         }
-        if (pctInp) pctInp.disabled = isDisabled;
         window._customDepositManual = true;
 
         window._quoteExportCtx = {
-            orderStatus: q.orderStatus || 'pending',
-            depositAmount: Number(q.depositAmount) || 0,
-            createdAt: q.createdAt || q.savedAt || null
+            orderStatus:    q.orderStatus || 'pending',
+            depositAmount:  Number(q.depositAmount) || 0,
+            createdAt:      q.createdAt || q.savedAt || null,
+            paid:           !!q.paid,
+            receivedAmount: Number(q.receivedAmount) || 0,
         };
 
         // Items
         const tbody = document.getElementById('itemsBody');
         tbody.innerHTML = '';
         rowCount = 0;
-        (Array.isArray(q.items) ? q.items : []).forEach((it, index) => {
+        (Array.isArray(q.items) ? q.items : []).forEach(it => {
             const row = document.createElement('tr');
             rowCount++;
             row.innerHTML = `
@@ -465,30 +277,26 @@ function loadQuoteIntoForm(id, silent = false) {
             `;
             tbody.appendChild(row);
 
-            // Name cell with catalog dropdown (preset to saved value)
             row.querySelector('.product-name-cell').appendChild(buildProductSelect(it.name || ''));
 
             const unitInp = document.createElement('input');
             unitInp.type = 'text';
-            unitInp.value = (it.unit || '');
+            unitInp.value = it.unit || '';
             unitInp.onchange = e => { updateRowTotal(e.target); handleUnitChange(unitInp); };
             row.querySelector('.unit-cell').appendChild(unitInp);
 
             const qtyInp = row.querySelector('td:nth-child(4) input');
-            if (qtyInp) qtyInp.value = (typeof it.qty === 'number' ? it.qty : parseFloat(it.quantity || '0') || 0);
+            if (qtyInp) qtyInp.value = typeof it.qty === 'number' ? it.qty : (parseFloat(it.qty || '0') || 0);
 
             const priceInp = document.createElement('input');
             priceInp.type = 'text';
-            priceInp.dataset.raw = String(
-                typeof it.price === 'number' ? it.price
-                    : (typeof it.priceThousands === 'number' ? it.priceThousands * 1000 : 0)
-            );
+            priceInp.dataset.raw = String(Number(it.price) || 0);
             row.querySelector('.price-cell').appendChild(priceInp);
             attachPriceBehavior(priceInp);
 
             const discInp = document.createElement('input');
             discInp.type = 'text';
-            discInp.dataset.raw = String(typeof it.discount === 'number' ? it.discount : 0);
+            discInp.dataset.raw = String(Number(it.discount) || 0);
             discInp.classList.add('discount-input');
             row.querySelector('.discount-cell').appendChild(discInp);
             attachPriceBehavior(discInp);
@@ -497,27 +305,28 @@ function loadQuoteIntoForm(id, silent = false) {
             if (typeof updateRowSaveBtnStatus === 'function') updateRowSaveBtnStatus(row);
             updateRowTotal(priceInp);
         });
-        // Re-apply points-redemption row if this saved quote had points used
+
         try {
             if (q.pointsUsed && Number(q.pointsUsed) > 0 && typeof applyPointsRow === 'function') {
                 applyPointsRow(Number(q.pointsUsed));
-                const badge = document.getElementById('pointsAppliedBadge');
+                const badge   = document.getElementById('pointsAppliedBadge');
                 const amtSpan = document.getElementById('pointsAppliedAmt');
-                if (badge) badge.style.display = 'inline';
+                if (badge)   badge.style.display = 'inline';
                 if (amtSpan) amtSpan.textContent = String(q.pointsUsed);
             }
         } catch (e) { }
+
         updateRemoveButtons();
         updateSummary();
 
         const finalizeBtn = document.getElementById('finalizeQuoteBtn');
         if (finalizeBtn) finalizeBtn.textContent = 'Lưu thay đổi báo giá';
 
-        if (!silent) {
-            showNotification('Đang chỉnh sửa báo giá: ' + q.id);
-        }
+        if (!silent) showNotification('Đang chỉnh sửa báo giá: ' + q.id);
+        return q;
     } catch (e) {
         console.error('loadQuoteIntoForm error', e);
-        alert('Có lỗi khi tải báo giá.');
+        showNotification('Lỗi tải chi tiết báo giá: ' + e.message, 'error');
+        return null;
     }
 }

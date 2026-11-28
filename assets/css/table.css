@@ -32,11 +32,21 @@
     transition: background 0.12s ease;
 }
 
+/* Tự động giãn đều chiều cao dòng theo tỷ lệ màn hình trên PC khi đủ trang (không hổng chân bảng) */
+@media (min-width: 769px) {
+    .table-scroll-wrap > table.table-fill-rows {
+        height: 100%;
+    }
+    .table-scroll-wrap > table.table-fill-rows tbody tr {
+        height: auto;
+    }
+}
+
+/* Không đặt overflow:hidden lên table vì sẽ làm mất position:sticky của thead th khi cuộn */
 .cp-table,
 .pl-table {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    overflow: hidden;
+    border: none;
+    overflow: visible;
 }
 
 .quote-list-table thead th,
@@ -44,7 +54,7 @@
 .pl-table thead th {
     position: sticky;
     top: 0;
-    z-index: 2;
+    z-index: 5;
     background: var(--pastel-50);
     color: var(--navy-900);
     font-weight: 700;
@@ -55,6 +65,7 @@
     border-bottom: 1px solid var(--border);
     white-space: nowrap;
     text-align: left;
+    box-shadow: 0 1px 0 var(--border);
 }
 
 .quote-list-table td,

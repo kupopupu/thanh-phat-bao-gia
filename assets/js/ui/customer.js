@@ -1,47 +1,23 @@
 /**
  * ui/customer.js
  * --------------------------------------------------
- * Customer-related UI helpers.
- *
- * Depends on:
- *   state.js           (savedQuotes, savedCustomers)
- *   storage/storage.js (upsertCustomer)
+ * Customer autocomplete & loyalty points UI (100% từ Neon DB cache).
  * --------------------------------------------------
  */
 
-const CUSTOMER_PHONE_MAP_KEY = 'tp_customer_phone_map_v1';
-
-// ── Autocomplete ────────────────────────────────────────────────────────────
 let _custDropHideTimer = null;
 
-/** Build list of known customers from savedCustomers + savedQuotes. */
 function buildCustomerSuggestions() {
-    const map = {};
-    // Từ savedCustomers (theo code)
-    Object.values(savedCustomers || {}).forEach(c => {
-        const key = (c.phone || '').trim();
-        if (!key) return;
-        map[key] = { name: c.name || '', phone: key, address: c.address || '' };
-    });
-    // Từ savedQuotes (thêm khách chưa có trong savedCustomers)
-    (savedQuotes || []).forEach(q => {
-        const key = (q.customerPhone || '').trim();
-        if (!key) return;
-        if (!map[key]) {
-            map[key] = { name: q.customerName || '', phone: key, address: q.customerAddress || '' };
-        } else {
-            if (!map[key].name && q.customerName) map[key].name = q.customerName;
-            if (!map[key].address && q.customerAddress) map[key].address = q.customerAddress;
-        }
-    });
-    return Object.values(map);
+    const list = Array.isArray(window.savedCustomersList) ? window.savedCustomersList : [];
+    return list.map(c => ({
+        code:         c.code || '',
+        name:         c.name || '',
+        phone:        c.phone || '',
+        address:      c.address || '',
+        availablePts: Number(c.availablePts) || 0,
+    }));
 }
 
-/**
- * Show autocomplete dropdown for customerName or customerPhone.
- * @param {'name'|'phone'} field
- * @param {string} term
- */
 function showCustDropdown(field, term) {
     clearTimeout(_custDropHideTimer);
     const dd  = document.getElementById('custDropdown');
@@ -69,7 +45,6 @@ function showCustDropdown(field, term) {
     ).join('');
     dd._matches = matches;
 
-    // Vị trí ngay dưới input
     const rect = inp.getBoundingClientRect();
     dd.style.left   = rect.left + 'px';
     dd.style.top    = (rect.bottom + 2) + 'px';
@@ -77,13 +52,13 @@ function showCustDropdown(field, term) {
     dd.style.display = 'block';
 }
 
-/** Fill all customer fields from selected suggestion index. */
 function selectCustSuggestion(idx) {
     const dd = document.getElementById('custDropdown');
     if (!dd || !dd._matches) return;
     const c = dd._matches[idx];
     if (!c) return;
     const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+    setVal('customerCode',    c.code);
     setVal('customerName',    c.name);
     setVal('customerPhone',   c.phone);
     setVal('customerAddress', c.address);
@@ -91,7 +66,6 @@ function selectCustSuggestion(idx) {
     _updatePointsDisplay(c.phone);
 }
 
-/** Delay hiding so mousedown on item can fire first. */
 function hideCustDropdownDelayed() {
     _custDropHideTimer = setTimeout(() => {
         const dd = document.getElementById('custDropdown');
@@ -99,56 +73,34 @@ function hideCustDropdownDelayed() {
     }, 200);
 }
 
-// ── Legacy / compat ────────────────────────────────────────────────────────────
-/**
- * Look up a customer by phone number and populate the form fields.
- * (kept for backward compatibility)
- */
 function searchCustomerByPhone() {
     const searchEl = document.getElementById('customerPhoneSearch') || document.getElementById('customerPhone');
     const phone    = (searchEl ? searchEl.value : '').trim();
     if (!phone) return;
-    const all = buildCustomerSuggestions();
-    const c   = all.find(x => x.phone === phone);
+    const c = buildCustomerSuggestions().find(x => x.phone === phone);
     if (c) {
         const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+        setVal('customerCode',    c.code);
         setVal('customerName',    c.name);
         setVal('customerPhone',   c.phone);
         setVal('customerAddress', c.address);
     }
 }
 
-/**
- * Clear all customer input fields.
- */
 function clearCustomerFields() {
     ['customerName', 'customerPhone', 'customerAddress', 'customerCode'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
     });
     _updatePointsDisplay('');
-    // Remove any applied points row
     _removePointsRow();
 }
 
-/**
- * Generate a new unique customer code (e.g. KH001, KH002…).
- * @returns {string}
- */
 function generateNewCustomerCode() {
-    const existingCodes = Object.keys(savedCustomers);
-    const nums = existingCodes
-        .filter(c => /^KH\d+$/.test(c))
-        .map(c => parseInt(c.replace('KH', ''), 10))
-        .filter(n => !isNaN(n));
-    const max = nums.length > 0 ? Math.max(...nums) : 0;
-    return 'KH' + String(max + 1).padStart(3, '0');
+    // Mã KH được tự động sinh bởi PostgreSQL sequence (KH00001...)
+    return '';
 }
 
-/**
- * Convert unit shorthand on blur (e.g. "m2" → "m²").
- * @param {HTMLInputElement} input
- */
 function handleUnitChange(input) {
     if (!input) return;
     const unitMap = {
@@ -160,16 +112,9 @@ function handleUnitChange(input) {
     if (unitMap[key]) input.value = unitMap[key];
 }
 
-// ── Points display & use-points ──────────────────────────────────────────────
-
-/** Cached total points for the current customer being quoted. */
+// ── Điểm tích lũy (đọc trực tiếp từ SQL aggregated availablePts) ────────────
 let _currentCustomerPoints = 0;
 
-/**
- * Look up completed-order points for a phone number and update the
- * #customerPointsBar display. Called from the phone input's oninput.
- * @param {string} phone
- */
 function _updatePointsDisplay(phone) {
     const bar   = document.getElementById('customerPointsBar');
     const valEl = document.getElementById('pointsDisplayVal');
@@ -183,41 +128,25 @@ function _updatePointsDisplay(phone) {
         return;
     }
 
-    // Sum points from COMPLETED orders only
-    try {
-        loadSavedQuotes();
-    } catch (e) {}
-    const pts = (savedQuotes || []).reduce(function(s, q) {
-        try {
-            if ((q.customerPhone || '').trim() === ph) {
-                let earned = 0;
-                if ((q.orderStatus || '') === 'completed') {
-                    earned = Math.floor((Number(q.total) || 0) / 200000);
-                }
-                let used = Number(q.pointsUsed) || 0;
-                // Không trừ điểm của chính đơn hàng đang sửa để trả lại vào tổng điểm hiện có
-                if (window.editingQuoteId && q.id === window.editingQuoteId) {
-                    used = 0;
-                }
-                return s + (earned - used);
-            }
-        } catch (e) {}
-        return s;
-    }, 0);
+    const found = (window.savedCustomersList || []).find(c => (c.phone || '').trim() === ph);
+    let pts = found ? (Number(found.availablePts) || 0) : 0;
 
-    _currentCustomerPoints = pts;
-    if (valEl) valEl.textContent = pts.toLocaleString('vi-VN');
+    // Nếu đang sửa đơn có sử dụng điểm, cộng trả tạm điểm của chính đơn đó vào khả dụng
+    if (window.editingQuoteId && window._editingQuotePointsUsed > 0) {
+        pts += Number(window._editingQuotePointsUsed) || 0;
+    }
+
+    _currentCustomerPoints = Math.max(0, pts);
+    if (valEl) valEl.textContent = _currentCustomerPoints.toLocaleString('vi-VN');
     if (badge) badge.style.display = 'none';
-    // Luôn hiển thị thanh điểm (kể cả khi = 0) để người dùng biết tính năng vẫn tồn tại
     bar.style.display = 'flex';
 }
 
-/** Open the use-points modal pre-filled with available points. */
 function openUsePointsModal() {
-    const modal  = document.getElementById('usePointsModal');
-    const avail  = document.getElementById('usePointsAvail');
-    const inp    = document.getElementById('usePointsInput');
-    const errEl  = document.getElementById('usePointsError');
+    const modal = document.getElementById('usePointsModal');
+    const avail = document.getElementById('usePointsAvail');
+    const inp   = document.getElementById('usePointsInput');
+    const errEl = document.getElementById('usePointsError');
     if (!modal) return;
     if (avail) avail.textContent = _currentCustomerPoints.toLocaleString('vi-VN');
     if (inp)   { inp.value = ''; inp.max = Math.min(100, _currentCustomerPoints); }
@@ -225,13 +154,11 @@ function openUsePointsModal() {
     modal.style.display = 'flex';
 }
 
-/** Close the use-points modal without applying. */
 function closeUsePointsModal() {
     const modal = document.getElementById('usePointsModal');
     if (modal) modal.style.display = 'none';
 }
 
-/** Validate input and apply the points row. */
 function confirmUsePoints() {
     const inp   = document.getElementById('usePointsInput');
     const errEl = document.getElementById('usePointsError');
@@ -250,19 +177,16 @@ function confirmUsePoints() {
     applyPointsRow(pts);
     closeUsePointsModal();
 
-    // Update badge
-    const badge    = document.getElementById('pointsAppliedBadge');
-    const amtSpan  = document.getElementById('pointsAppliedAmt');
+    const badge   = document.getElementById('pointsAppliedBadge');
+    const amtSpan = document.getElementById('pointsAppliedAmt');
     if (badge)   badge.style.display = 'inline';
     if (amtSpan) amtSpan.textContent = pts;
 }
 
-/** Remove any existing points-row from the items table. */
 function _removePointsRow() {
     const existing = document.querySelector('#itemsBody tr[data-points-row]');
     if (existing) {
         existing.remove();
-        // Renumber rows
         document.querySelectorAll('#itemsBody tr').forEach((r, i) => {
             if (r.cells[0]) r.cells[0].textContent = i + 1;
         });

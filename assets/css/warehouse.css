@@ -1,0 +1,834 @@
+/**
+ * warehouse.css
+ * --------------------------------------------------
+ * Giao diện Quản lý Kho Hàng & Nhật ký Nhập/Xuất – Thanh Phát ERP
+ * Đồng bộ 100% Design Tokens (Light & Dark Mode, Desktop 100vh & Mobile)
+ * --------------------------------------------------
+ */
+
+#warehousePage {
+    gap: 10px;
+    width: 100%;
+}
+
+/* ── Topbar & Sub-tabs ── */
+.wh-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+    flex-shrink: 0;
+}
+
+.wh-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.wh-subtabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--pastel-50);
+    border: 1px solid var(--border);
+    padding: 2.5px;
+    border-radius: var(--radius-md);
+}
+
+.wh-subtab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.wh-subtab-btn:hover {
+    color: var(--navy-900);
+    background: var(--pastel-100);
+}
+
+.wh-subtab-btn.active {
+    background: var(--bg-surface);
+    color: var(--brand-blue);
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(11, 37, 69, 0.1);
+}
+
+body.dark-mode .wh-subtab-btn.active {
+    background: #163050;
+    color: #38bdf8;
+}
+
+/* ── 4 Thẻ KPI Kho Tinh Gọn & Cân Đối Trái–Phải ── */
+.wh-stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.wh-metric-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+    box-shadow: var(--shadow-sm);
+}
+
+.wh-metric-card:hover {
+    border-color: var(--accent);
+    background: var(--pastel-50);
+    transform: translateY(-1px);
+}
+
+.wh-metric-card.active-filter {
+    border-color: var(--accent);
+    background: var(--pastel-50);
+    box-shadow: 0 0 0 1px var(--accent), var(--shadow-sm);
+}
+
+body.dark-mode .wh-metric-card {
+    background: rgba(16, 35, 59, 0.55);
+    border-color: var(--border);
+}
+
+body.dark-mode .wh-metric-card:hover,
+body.dark-mode .wh-metric-card.active-filter {
+    background: rgba(22, 48, 80, 0.85);
+    border-color: var(--accent);
+}
+
+.wh-mc-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.wh-mc-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--pastel-100);
+    color: var(--brand-blue);
+}
+
+.wh-mc-icon.danger  { background: rgba(239, 68, 68, 0.14); color: #ef4444; }
+.wh-mc-icon.warning { background: rgba(245, 158, 11, 0.14); color: #f59e0b; }
+.wh-mc-icon.success { background: rgba(16, 185, 129, 0.14); color: #10b981; }
+
+body.dark-mode .wh-mc-icon { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+body.dark-mode .wh-mc-icon.danger  { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+body.dark-mode .wh-mc-icon.warning { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+body.dark-mode .wh-mc-icon.success { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+
+.wh-mc-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.wh-mc-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy-900);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wh-mc-sub {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wh-mc-val {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--navy-900);
+    flex-shrink: 0;
+}
+
+.wh-mc-val.danger  { color: #ef4444; }
+.wh-mc-val.warning { color: #f59e0b; }
+.wh-mc-val.success { color: #10b981; }
+
+body.dark-mode .wh-mc-val         { color: #f0f7ff; }
+body.dark-mode .wh-mc-val.danger  { color: #f87171; }
+body.dark-mode .wh-mc-val.warning { color: #fbbf24; }
+body.dark-mode .wh-mc-val.success { color: #34d399; }
+
+/* ── Dải Cảnh Báo Mảnh (Compact Alert Strip) ── */
+.wh-alert-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #9f1239;
+    font-size: 12.5px;
+    flex-shrink: 0;
+}
+
+body.dark-mode .wh-alert-strip {
+    background: rgba(225, 29, 72, 0.14);
+    border-color: rgba(244, 63, 94, 0.35);
+    color: #fda4af;
+}
+
+.wh-alert-strip-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.wh-alert-strip-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.wh-btn-danger-sm {
+    background: #e11d48;
+    border: 1px solid #be123c;
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+}
+
+.wh-btn-danger-sm:hover {
+    background: #be123c;
+}
+
+/* ── Bảng Dữ Liệu Kho ── */
+.wh-table-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.wh-table th,
+.wh-table td {
+    padding-left: 14px;
+    padding-right: 14px;
+}
+
+/* Giữ nền dòng trung tính dịu mắt, chỉ dùng màu nhấn ở cột Trạng thái */
+.wh-table tbody tr.row-deficit,
+.wh-table tbody tr.row-low,
+body.dark-mode .wh-table tbody tr.row-deficit,
+body.dark-mode .wh-table tbody tr.row-low {
+    background: transparent;
+}
+
+.wh-reserved-link {
+    background: none;
+    border: none;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 2px;
+}
+
+.wh-reserved-link:hover {
+    background: var(--pastel-100);
+}
+
+/* ── Ô nhập nhanh Đơn giá nhập (Inline Edit + Enter để khóa) ── */
+.wh-cost-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.wh-cost-val {
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.wh-cost-input {
+    width: 94px !important;
+    height: 25px !important;
+    padding: 2px 8px !important;
+    font-size: 12px !important;
+    font-weight: 600;
+    text-align: center;
+    border-radius: var(--radius-full) !important;
+    border: 1px solid var(--accent) !important;
+    background: var(--bg-surface) !important;
+    color: var(--text-main) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.wh-cost-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 94px;
+    height: 25px;
+    padding: 0 8px;
+    border-radius: var(--radius-full);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+    border: 1px solid var(--border);
+    background: var(--pastel-50);
+    color: var(--text-main);
+    box-sizing: border-box;
+}
+
+.wh-cost-badge.is-empty {
+    background: transparent;
+    border-style: dashed;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.wh-cost-badge.has-val {
+    font-weight: 700;
+    color: var(--navy-900);
+}
+
+.wh-cost-badge .wh-cost-badge-ico {
+    opacity: 0.55;
+    flex-shrink: 0;
+    transition: opacity 0.14s ease;
+}
+
+.wh-cost-badge:hover {
+    border-color: var(--accent);
+    background: var(--pastel-100);
+    color: var(--navy-900);
+}
+
+.wh-cost-badge:hover .wh-cost-badge-ico {
+    opacity: 1;
+    color: var(--accent);
+}
+
+body.dark-mode .wh-cost-badge.has-val {
+    background: #10233b;
+    border-color: #1e3a5f;
+    color: #f0f7ff;
+}
+
+body.dark-mode .wh-cost-badge.is-empty {
+    background: rgba(16, 35, 59, 0.35);
+    border-color: #1e3a5f;
+    color: #829ab1;
+}
+
+body.dark-mode .wh-cost-badge:hover {
+    background: #163050;
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+/* ── Badges Kho & Nhật ký ── */
+.wh-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2.5px 9px;
+    border-radius: var(--radius-full);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.wh-badge.danger  { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+.wh-badge.warning { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+.wh-badge.success { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+.wh-badge.info    { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+.wh-badge.neutral { background: var(--pastel-50); color: var(--text-muted); border-color: var(--border); }
+
+body.dark-mode .wh-badge.danger  { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+body.dark-mode .wh-badge.warning { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+body.dark-mode .wh-badge.success { background: rgba(16, 185, 129, 0.18); color: #86efac; border-color: rgba(16, 185, 129, 0.35); }
+body.dark-mode .wh-badge.info    { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+
+.wh-btn-stock {
+    background: var(--pastel-50);
+    border: 1px solid var(--primary-border);
+    color: var(--brand-blue);
+    border-radius: var(--radius-sm);
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.wh-btn-stock:hover {
+    background: var(--brand-blue);
+    color: #ffffff;
+    border-color: var(--brand-blue);
+}
+
+body.dark-mode .wh-btn-stock {
+    background: #10233b;
+    border-color: #234975;
+    color: #7dd3fc;
+}
+body.dark-mode .wh-btn-stock:hover {
+    background: #1d75ae;
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+/* ── Modal Cập nhật Kho & Modal Chi tiết ── */
+#whStockInModal,
+.wh-detail-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(6, 19, 37, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 9000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+#whStockInModal .wh-modal-box {
+    position: relative;
+    z-index: 9001;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 860px;
+    margin: auto;
+    padding: 28px 34px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    color: var(--text-main);
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.wh-quick-box {
+    position: relative;
+    z-index: 9001;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 390px;
+    margin: auto;
+    padding: 20px 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    color: var(--text-main);
+}
+
+.wh-quick-info {
+    background: var(--pastel-50);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 9px 12px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.wh-quick-info strong {
+    color: var(--navy-900);
+}
+
+.wh-detail-box {
+    position: relative;
+    z-index: 9001;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 720px;
+    margin: auto;
+    padding: 24px 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    color: var(--text-main);
+    max-height: 90vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.wh-modal-grid-prod {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr) 115px;
+    gap: 16px;
+}
+
+.wh-modal-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+#whStockInModal .wh-form-group {
+    margin-bottom: 16px;
+}
+
+#whStockInModal .wh-form-control {
+    padding: 9px 13px !important;
+    font-size: 13.5px !important;
+}
+
+.wh-code-readonly {
+    font-weight: 700 !important;
+    color: var(--accent) !important;
+    text-align: center;
+    background: var(--pastel-50) !important;
+    cursor: default;
+}
+
+/* Custom dropdown chọn sản phẩm trong Modal Kho (đồng bộ chuẩn Báo giá) */
+.wh-prod-dropdown {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 2px);
+    max-height: 240px;
+    overflow-y: auto;
+    background: var(--bg-surface);
+    border: 1px solid var(--accent);
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 14px 32px rgba(6, 19, 37, 0.28);
+    z-index: 9500;
+}
+
+body.dark-mode .wh-prod-dropdown {
+    background: #0d2137;
+    border-color: #38bdf8;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+}
+
+.wh-prod-drop-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-light);
+    transition: background 0.12s ease;
+}
+
+.wh-prod-drop-item:last-child {
+    border-bottom: none;
+}
+
+.wh-prod-drop-item:hover {
+    background: var(--pastel-100);
+}
+
+body.dark-mode .wh-prod-drop-item:hover {
+    background: rgba(56, 189, 248, 0.14);
+}
+
+.wh-prod-drop-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.wh-prod-drop-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy-900);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.dark-mode .wh-prod-drop-name {
+    color: #f0f7ff;
+}
+
+.wh-prod-drop-code {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--pastel-50);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.wh-prod-drop-sub {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.wh-modal-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.wh-sp-item {
+    flex: 1;
+}
+
+.wh-sp-divider {
+    border-left: 1px solid var(--border);
+    padding-left: 14px;
+}
+
+@media (max-width: 640px) {
+    #whStockInModal .wh-modal-box {
+        padding: 18px 16px;
+    }
+    .wh-modal-grid-prod,
+    .wh-modal-grid-3 {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
+.wh-quick-box {
+    position: relative;
+    z-index: 9001;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 390px;
+    margin: auto;
+    padding: 20px 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    color: var(--text-main);
+}
+
+.wh-quick-info {
+    background: var(--pastel-50);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 9px 12px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.wh-quick-info strong {
+    color: var(--navy-900);
+}
+
+.wh-detail-box {
+    max-width: 640px;
+}
+
+.wh-detail-body {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+}
+
+.wh-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-light);
+    flex-shrink: 0;
+}
+
+.wh-modal-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--navy-900);
+    margin: 0;
+}
+
+.wh-modal-close {
+    border: none;
+    background: transparent;
+    font-size: 18px;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+}
+.wh-modal-close:hover {
+    background: var(--pastel-100);
+    color: var(--navy-900);
+}
+
+.wh-stock-preview-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background: var(--pastel-50);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    text-align: center;
+}
+
+.wh-sp-lbl {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.wh-sp-val {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy-900);
+    font-variant-numeric: tabular-nums;
+}
+
+.wh-sp-val.accent {
+    color: var(--accent);
+}
+
+.wh-sp-arrow {
+    font-size: 18px;
+    color: var(--text-sub);
+    font-weight: 700;
+}
+
+.wh-form-group {
+    margin-bottom: 12px;
+}
+
+.wh-form-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.wh-stock-modes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.wh-stock-mode-opt {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    background: var(--pastel-50);
+    color: var(--text-secondary);
+    transition: all 0.15s ease;
+}
+
+.wh-stock-mode-opt.active {
+    border-color: var(--brand-blue);
+    background: var(--brand-blue);
+    color: #ffffff;
+}
+
+body.dark-mode .wh-stock-mode-opt.active {
+    background: #1d75ae;
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+.wh-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-light);
+}
+
+/* ── Mobile Responsive ── */
+@media (max-width: 768px) {
+    #warehousePage {
+        height: auto !important;
+        overflow: visible !important;
+        padding: 10px 12px !important;
+    }
+
+    .wh-stats-bar {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+    }
+
+    .wh-table-wrap {
+        overflow: visible;
+    }
+}

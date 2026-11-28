@@ -272,11 +272,21 @@
 }
 
 #productPage,
-#customerPage {
+#customerPage,
+#warehousePage {
     padding: 12px 18px;
     height: 100%;
     min-height: 0;
     overflow: hidden;
+    flex-direction: column;
+}
+
+#reportPage {
+    padding: 12px 18px;
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
     flex-direction: column;
 }
 

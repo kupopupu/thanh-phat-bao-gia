@@ -3,27 +3,72 @@
  * --------------------------------------------------
  * Module kết nối Zalo Official Account & Zalo Notification Service (ZNS)
  * Hỗ trợ:
- *   1. Quản lý Access Token & Refresh Token tự động
- *   2. Gửi tin nhắn thanh toán / báo giá theo Số điện thoại qua ZNS
- *   3. Gửi tin nhắn tư vấn / CSKH qua Zalo OA OpenAPI
+ *   1. Quản lý Access Token & Refresh Token tự động (tự refresh khi token hết hạn)
+ *   2. Tạo link cấp quyền OAuth (OA Permission)
+ *   3. Đổi authorization code sang access_token & refresh_token
+ *   4. Gửi tin nhắn thông báo thanh toán / báo giá theo SĐT qua ZNS
+ *   5. Soạn tin nhắn văn bản chuẩn hóa để gửi nhanh qua Zalo Chat (zalo.me)
  * --------------------------------------------------
  */
 
 const https = require('https');
+const fs = require('fs');
+const path = require('path');
 
-const ZALO_CONFIG = {
-    oaId: process.env.ZALO_OA_ID || '213669149411447462',
-    appId: process.env.ZALO_APP_ID || '',
-    appSecret: process.env.ZALO_APP_SECRET || '',
-    templateId: process.env.ZALO_TEMPLATE_ID || '',
-    accessToken: process.env.ZALO_ACCESS_TOKEN || '',
-    refreshToken: process.env.ZALO_REFRESH_TOKEN || ''
-};
+const TOKEN_FILE_PATH = path.join(__dirname, 'zalo_token.json');
 
 /**
- * Helper gửi request HTTPS dạng JSON
+ * Đọc cấu hình Zalo từ file hoặc biến môi trường
  */
-function requestJson(url, options = {}, postData = null) {
+function getZaloConfig() {
+    let savedTokens = {};
+    if (fs.existsSync(TOKEN_FILE_PATH)) {
+        try {
+            savedTokens = JSON.parse(fs.readFileSync(TOKEN_FILE_PATH, 'utf8'));
+        } catch (e) {
+            console.error('Không đọc được file zalo_token.json:', e.message);
+        }
+    }
+
+    return {
+        oaId: process.env.ZALO_OA_ID || '213669149411447462',
+        appId: process.env.ZALO_APP_ID || '2338213304454151578',
+        appSecret: process.env.ZALO_APP_SECRET || 'Y3Ug8FSU1w2l0EJC7Fp8',
+        templateId: process.env.ZALO_TEMPLATE_ID || savedTokens.template_id || '',
+        accessToken: savedTokens.access_token || process.env.ZALO_ACCESS_TOKEN || '',
+        refreshToken: savedTokens.refresh_token || process.env.ZALO_REFRESH_TOKEN || '',
+        expiresAt: savedTokens.expires_at || 0
+    };
+}
+
+/**
+ * Lưu token mới vào file zalo_token.json
+ */
+function saveZaloTokens(tokenData) {
+    try {
+        const current = getZaloConfig();
+        const updated = {
+            oa_id: current.oaId,
+            app_id: current.appId,
+            access_token: tokenData.access_token || current.accessToken,
+            refresh_token: tokenData.refresh_token || current.refreshToken,
+            expires_in: tokenData.expires_in || 86400,
+            expires_at: Date.now() + ((Number(tokenData.expires_in) || 86400) - 300) * 1000, // trừ hao 5 phút
+            template_id: tokenData.template_id || current.templateId,
+            updated_at: new Date().toISOString()
+        };
+        fs.writeFileSync(TOKEN_FILE_PATH, JSON.stringify(updated, null, 2), 'utf8');
+        return updated;
+    } catch (e) {
+        console.error('Lỗi lưu zalo_token.json:', e);
+        throw e;
+    }
+}
+
+/**
+ * Helper gửi request HTTPS
+ */
+function requestHttps(url, options = {}, postData = null) {
     return new Promise((resolve, reject) => {
         const req = https.request(url, options, (res) => {
             let data = '';
@@ -60,8 +105,107 @@ function formatVietnamesePhone(phone) {
 }
 
 /**
+ * Tự động làm mới Access Token bằng Refresh Token (Dành cho Zalo OA)
+ */
+async function refreshAccessToken() {
+    const config = getZaloConfig();
+    if (!config.refreshToken) {
+        throw new Error('Chưa có Refresh Token để tự động làm mới. Cần cấp quyền OAuth trên developers.zalo.me.');
+    }
+
+    const postParams = new URLSearchParams({
+        app_id: config.appId,
+        grant_type: 'refresh_token',
+        refresh_token: config.refreshToken
+    }).toString();
+
+    // Endpoint chuẩn v4 dành cho Official Account (OA)
+    const result = await requestHttps('https://oauth.zaloapp.com/v4/oa/access_token', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'secret_key': config.appSecret
+        }
+    }, postParams);
+
+    const resData = result.data || {};
+    if (resData.error) {
+        throw new Error(`Lỗi Zalo OAuth (${resData.error}): ${resData.message || 'Không thể làm mới token'}`);
+    }
+
+    if (!resData.access_token) {
+        throw new Error('Không nhận được access_token mới từ Zalo');
+    }
+
+    // Lưu token mới
+    saveZaloTokens(resData);
+    return resData.access_token;
+}
+
+/**
+ * Lấy Access Token hợp lệ (tự động làm mới nếu sắp hoặc đã hết hạn)
+ */
+async function getValidAccessToken() {
+    const config = getZaloConfig();
+    const now = Date.now();
+
+    // Nếu còn hạn (> 5 phút) và có access token -> dùng luôn
+    if (config.accessToken && config.expiresAt && config.expiresAt > now) {
+        return config.accessToken;
+    }
+
+    // Nếu có refresh token -> tự động làm mới
+    if (config.refreshToken) {
+        try {
+            return await refreshAccessToken();
+        } catch (e) {
+            console.warn('Tự động refresh token thất bại:', e.message);
+            if (config.accessToken) return config.accessToken; // Cố gắng dùng token cũ nếu có
+            throw e;
+        }
+    }
+
+    if (config.accessToken) {
+        return config.accessToken;
+    }
+
+    throw new Error('Chưa có Zalo Access Token. Vui lòng cấp quyền từ trang quản trị developers.zalo.me.');
+}
+
+/**
+ * Đổi Authorization Code thành Access Token & Refresh Token
+ */
+async function exchangeAuthCode(code, codeVerifier = '') {
+    const config = getZaloConfig();
+    const bodyObj = {
+        app_id: config.appId,
+        grant_type: 'authorization_code',
+        code: code
+    };
+    if (codeVerifier) {
+        bodyObj.code_verifier = codeVerifier;
+    }
+
+    const postParams = new URLSearchParams(bodyObj).toString();
+
+    const result = await requestHttps('https://oauth.zaloapp.com/v4/oa/access_token', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'secret_key': config.appSecret
+        }
+    }, postParams);
+
+    const resData = result.data || {};
+    if (resData.error) {
+        throw new Error(`Lỗi đổi Authorization Code (${resData.error}): ${resData.message || 'Thất bại'}`);
+    }
+
+    return saveZaloTokens(resData);
+}
+
+/**
  * Gửi tin nhắn thông báo thanh toán / báo giá qua ZNS (Zalo Notification Service)
- * Gửi trực tiếp vào Zalo khách hàng bằng Số điện thoại (kể cả chưa quan tâm OA)
  */
 async function sendPaymentZNS({ phone, customerName, quoteNumber, amount, bankInfo, note, viewUrl }) {
     const formattedPhone = formatVietnamesePhone(phone);
@@ -69,14 +213,20 @@ async function sendPaymentZNS({ phone, customerName, quoteNumber, amount, bankIn
         throw new Error('Số điện thoại không hợp lệ');
     }
 
-    const token = ZALO_CONFIG.accessToken;
-    if (!token) {
-        throw new Error('Chưa cấu hình ZALO_ACCESS_TOKEN');
+    const config = getZaloConfig();
+    if (!config.templateId) {
+        return {
+            sent: false,
+            fallbackUrl: `https://zalo.me/${formattedPhone.replace(/^84/, '0')}`,
+            message: 'Chưa cấu hình ZALO_TEMPLATE_ID. Bạn có thể mở Zalo nhắn trực tiếp cho khách hàng.'
+        };
     }
+
+    const token = await getValidAccessToken();
 
     const payload = {
         phone: formattedPhone,
-        template_id: ZALO_CONFIG.templateId,
+        template_id: config.templateId,
         template_data: {
             customer_name: customerName || 'Quý khách',
             quote_code: quoteNumber || '',
@@ -88,7 +238,7 @@ async function sendPaymentZNS({ phone, customerName, quoteNumber, amount, bankIn
         tracking_id: quoteNumber || String(Date.now())
     };
 
-    const result = await requestJson('https://business.openapi.zalo.me/message/template', {
+    const result = await requestHttps('https://business.openapi.zalo.me/message/template', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -99,8 +249,34 @@ async function sendPaymentZNS({ phone, customerName, quoteNumber, amount, bankIn
     return result.data;
 }
 
+/**
+ * Soạn mẫu tin nhắn gửi qua Zalo Chat cá nhân / OA
+ */
+function composePaymentMessage({ customerName, quoteNumber, amount, bankInfo, viewUrl }) {
+    const formattedAmount = new Intl.NumberFormat('vi-VN').format(Math.round(amount || 0)) + ' VNĐ';
+    return `[THANH PHÁT - BÁO GIÁ & THANH TOÁN]
+Kính gửi Quý khách: ${customerName || 'Quý khách'}
+Mã báo giá: ${quoteNumber || ''}
+Tổng số tiền thanh toán: ${formattedAmount}
+
+THÔNG TIN CHUYỂN KHOẢN:
+• Ngân hàng: Techcombank
+• Số tài khoản: 19038289004015
+• Chủ tài khoản: Nguyễn Thanh Hiền
+• Nội dung chuyển khoản: ${customerName || ''} thanh toan ${quoteNumber || ''}
+
+${viewUrl ? `Link xem chi tiết báo giá online:\n${viewUrl}\n` : ''}
+Hotline / Zalo hỗ trợ: 0966 767 731
+Thanh Phát xin trân trọng cảm ơn Quý khách!`;
+}
+
 module.exports = {
-    ZALO_CONFIG,
-    formatVietnamesePhone,
-    sendPaymentZNS
+    getZaloConfig,
+    saveZaloTokens,
+    getValidAccessToken,
+    refreshAccessToken,
+    exchangeAuthCode,
+    sendPaymentZNS,
+    composePaymentMessage,
+    formatVietnamesePhone
 };

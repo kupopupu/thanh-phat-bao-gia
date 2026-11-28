@@ -1,7 +1,6 @@
 /**
  * api/lib/db.js
- * Pool kết nối PostgreSQL (Neon) dùng chung cho mọi API route.
- * Biến DATABASE_URL được đặt trong Vercel Environment Variables.
+ * Pool kết nối PostgreSQL (Neon) + các hàm helper dùng chung cho toàn bộ API 3NF.
  */
 const { Pool } = require('pg');
 
@@ -18,29 +17,219 @@ function getPool() {
     return _pool;
 }
 
-/** Ánh xạ hàng DB (snake_case) → object JS (camelCase) khớp với frontend */
-function rowToQuote(row) {
-    return {
+function cors(res, methods = 'GET, POST, PUT, PATCH, DELETE, OPTIONS') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', methods);
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+}
+
+/**
+ * Chuẩn hóa số tiền thực thu & công nợ từ một dòng quote.
+ * Quy ước duy nhất (Single Source of Truth):
+ *  - completed  : received = total, debt = 0
+ *  - deposited  : received = received_amount (>0) || deposit_amount, debt = max(0, total - received)
+ *  - no_deposit : received = 0, debt = total
+ *  - pending    : received = 0, debt = 0
+ */
+function normalizePayment(orderStatus, total, depositAmount, receivedAmount) {
+    const st  = orderStatus || 'pending';
+    const tot = Math.max(0, Math.round(Number(total) || 0));
+    let dep   = Math.max(0, Math.round(Number(depositAmount) || 0));
+    let rec   = Math.max(0, Math.round(Number(receivedAmount) || 0));
+    let debt  = 0;
+
+    if (st === 'completed') {
+        rec  = tot;
+        debt = 0;
+    } else if (st === 'deposited') {
+        if (dep <= 0 && rec > 0) dep = rec;
+        if (dep <= 0) dep = Math.round(tot * 0.4);
+        rec  = dep;
+        debt = Math.max(0, tot - rec);
+    } else if (st === 'no_deposit') {
+        dep  = 0;
+        rec  = 0;
+        debt = tot;
+    } else {
+        rec  = 0;
+        debt = 0;
+    }
+
+    return { orderStatus: st, total: tot, depositAmount: dep, receivedAmount: rec, debt };
+}
+
+/** Ánh xạ dòng SQL JOIN quotes+customers → object JS gọn nhẹ cho frontend */
+function rowToQuote(row, items) {
+    const pay = normalizePayment(row.order_status, row.total, row.deposit_amount, row.received_amount);
+    const out = {
         id:              row.id,
+        quoteNumber:     row.id,
+        customerId:      row.customer_id != null ? Number(row.customer_id) : null,
         customerCode:    row.customer_code    || '',
         customerName:    row.customer_name    || '',
         customerPhone:   row.customer_phone   || '',
         customerAddress: row.customer_address || '',
-        total:           Number(row.total)    || 0,
-        vatPercent:      Number(row.vat_percent) || 0,
+        customerPoints:  row.customer_points != null ? Math.max(0, Number(row.customer_points) || 0) : 0,
         quoteType:       row.quote_type       || 'cup',
+        orderStatus:     pay.orderStatus,
+        vatPercent:      Number(row.vat_percent) || 0,
         depositDisabled: !!row.deposit_disabled,
-        depositAmount:   Number(row.deposit_amount) || 0,
-        depositConfirmed:!!row.deposit_confirmed,
-        paid:            !!row.paid,
-        orderStatus:     row.order_status     || 'pending',
-        receivedAmount:  Number(row.received_amount) || 0,
-        balance:         Number(row.balance)  || 0,
+        depositPercent:  Number(row.deposit_percent) || 40,
+        depositAmount:   pay.depositAmount,
+        receivedAmount:  pay.receivedAmount,
+        debtAmount:      pay.debt,
+        paid:            pay.orderStatus === 'completed',
+        depositConfirmed:pay.orderStatus === 'deposited' || (pay.orderStatus === 'completed' && pay.depositAmount > 0),
         pointsUsed:      Number(row.points_used) || 0,
-        items:           Array.isArray(row.items) ? row.items : [],
+        subtotal:        Number(row.subtotal) || 0,
+        discountTotal:   Number(row.discount_total) || 0,
+        total:           pay.total,
+        balance:         pay.debt,
+        stockDeducted:   !!row.stock_deducted,
         createdAt:       row.created_at ? new Date(row.created_at).toISOString() : '',
-        savedAt:         row.saved_at   ? new Date(row.saved_at).toISOString()   : '',
+        savedAt:         row.updated_at ? new Date(row.updated_at).toISOString() : '',
+        updatedAt:       row.updated_at ? new Date(row.updated_at).toISOString() : '',
     };
+    if (Array.isArray(items)) {
+        out.items = items.map(it => ({
+            id:             it.id,
+            productId:      it.product_id != null ? Number(it.product_id) : null,
+            name:           it.item_name || '',
+            unit:           it.unit || '',
+            qty:            Number(it.qty) || 0,
+            price:          Number(it.unit_price) || 0,
+            priceThousands: Math.round((Number(it.unit_price) || 0) / 1000),
+            discount:       Number(it.discount) || 0,
+            lineTotal:      Number(it.line_total) || 0,
+        }));
+    }
+    return out;
 }
 
-module.exports = { getPool, rowToQuote };
+/**
+ * Tìm hoặc tạo khách hàng trong bảng customers (chuẩn 3NF, ưu tiên khớp theo SĐT).
+ */
+async function upsertCustomerInTx(client, { code, name, phone, address }) {
+    const cleanPhone = String(phone || '').trim();
+    const cleanName  = String(name  || '').trim() || 'Khách lẻ';
+    const cleanAddr  = String(address || '').trim();
+    const cleanCode  = String(code || '').trim();
+
+    let existing = null;
+    if (cleanPhone) {
+        const r = await client.query('SELECT id, code FROM customers WHERE phone = $1 LIMIT 1', [cleanPhone]);
+        if (r.rows.length) existing = r.rows[0];
+    }
+    if (!existing && cleanCode) {
+        const r = await client.query('SELECT id, code FROM customers WHERE code = $1 LIMIT 1', [cleanCode]);
+        if (r.rows.length) existing = r.rows[0];
+    }
+    if (!existing && !cleanPhone) {
+        const r = await client.query('SELECT id, code FROM customers WHERE LOWER(name) = LOWER($1) AND phone = \'\' LIMIT 1', [cleanName]);
+        if (r.rows.length) existing = r.rows[0];
+    }
+
+    if (existing) {
+        await client.query(
+            `UPDATE customers
+             SET name = CASE WHEN $1 <> '' THEN $1 ELSE name END,
+                 phone = CASE WHEN $2 <> '' THEN $2 ELSE phone END,
+                 address = CASE WHEN $3 <> '' THEN $3 ELSE address END,
+                 updated_at = NOW()
+             WHERE id = $4`,
+            [cleanName, cleanPhone, cleanAddr, existing.id]
+        );
+        return existing;
+    }
+
+    if (cleanCode) {
+        const ins = await client.query(
+            `INSERT INTO customers (code, name, phone, address, created_at, updated_at)
+             VALUES ($1, $2, $3, $4, NOW(), NOW())
+             ON CONFLICT (code) DO UPDATE SET
+                 name = EXCLUDED.name,
+                 phone = EXCLUDED.phone,
+                 address = EXCLUDED.address,
+                 updated_at = NOW()
+             RETURNING id, code`,
+            [cleanCode, cleanName, cleanPhone, cleanAddr]
+        );
+        return ins.rows[0];
+    }
+
+    const ins = await client.query(
+        `INSERT INTO customers (name, phone, address, created_at, updated_at)
+         VALUES ($1, $2, $3, NOW(), NOW())
+         RETURNING id, code`,
+        [cleanName, cleanPhone, cleanAddr]
+    );
+    return ins.rows[0];
+}
+
+/**
+ * Tự động trừ hoặc hoàn trả tồn kho cho 1 báo giá trong transaction.
+ * @param {object} client PG client đang ở trong transaction
+ * @param {string} quoteId
+ * @param {'deduct'|'return'} action
+ */
+async function applyQuoteStockInTx(client, quoteId, action) {
+    const itemsRes = await client.query(
+        `SELECT qi.product_id, qi.item_name, qi.qty, p.id AS matched_product_id
+         FROM quote_items qi
+         LEFT JOIN products p ON p.id = qi.product_id OR (qi.product_id IS NULL AND LOWER(TRIM(p.name)) = LOWER(TRIM(qi.item_name)))
+         WHERE qi.quote_id = $1`,
+        [quoteId]
+    );
+
+    const sign = action === 'deduct' ? -1 : 1;
+    const movType = action === 'deduct' ? 'ORDER_OUT' : 'ORDER_RETURN';
+    const noteText = action === 'deduct'
+        ? `Xuất kho tự động khi hoàn thành đơn ${quoteId}`
+        : `Hoàn trả tồn kho do hoàn tác đơn ${quoteId}`;
+
+    // Gom theo product_id nếu 1 đơn có 2 dòng cùng sản phẩm
+    const grouped = new Map();
+    for (const row of itemsRes.rows) {
+        const pid = row.product_id || row.matched_product_id;
+        const qty = Number(row.qty) || 0;
+        if (!pid || qty <= 0) continue;
+        grouped.set(pid, (grouped.get(pid) || 0) + qty);
+    }
+
+    for (const [productId, totalQty] of grouped.entries()) {
+        const delta = sign * totalQty;
+        await client.query(
+            `INSERT INTO inventory_stock (product_id, on_hand, note, updated_at)
+             VALUES ($1, 0, '', NOW())
+             ON CONFLICT (product_id) DO NOTHING`,
+            [productId]
+        );
+        const upd = await client.query(
+            `UPDATE inventory_stock
+             SET on_hand = on_hand + $1, updated_at = NOW()
+             WHERE product_id = $2
+             RETURNING on_hand`,
+            [delta, productId]
+        );
+        const newBal = Number(upd.rows[0].on_hand) || 0;
+        await client.query(
+            `INSERT INTO inventory_movements (product_id, quote_id, movement_type, qty_change, balance_after, note, created_at)
+             VALUES ($1, $2, $3, $4, $5, $6, NOW())`,
+            [productId, quoteId, movType, delta, newBal, noteText]
+        );
+    }
+
+    await client.query(
+        `UPDATE quotes SET stock_deducted = $1 WHERE id = $2`,
+        [action === 'deduct', quoteId]
+    );
+}
+
+module.exports = {
+    getPool,
+    cors,
+    normalizePayment,
+    rowToQuote,
+    upsertCustomerInTx,
+    applyQuoteStockInTx,
+};

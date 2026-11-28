@@ -6,10 +6,9 @@
  * --------------------------------------------------
  */
 
-const { sendPaymentZNS } = require('../lib/zalo');
+const { sendPaymentZNS, composePaymentMessage, formatVietnamesePhone } = require('../lib/zalo');
 
 module.exports = async function handler(req, res) {
-    // Enable CORS
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
@@ -29,25 +28,39 @@ module.exports = async function handler(req, res) {
             return res.status(400).json({ success: false, error: 'Thiếu số điện thoại khách hàng' });
         }
 
-        const result = await sendPaymentZNS({
-            phone,
-            customerName,
-            quoteNumber,
-            amount,
-            bankInfo,
-            note,
-            viewUrl
-        });
+        const formattedPhone = formatVietnamesePhone(phone);
+        const directChatUrl = `https://zalo.me/${formattedPhone.replace(/^84/, '0')}`;
+        const messageText = composePaymentMessage({ customerName, quoteNumber, amount, bankInfo, viewUrl });
+
+        // Thử gửi qua ZNS nếu có template
+        let znsResult = null;
+        let znsError = null;
+        try {
+            znsResult = await sendPaymentZNS({
+                phone,
+                customerName,
+                quoteNumber,
+                amount,
+                bankInfo,
+                note,
+                viewUrl
+            });
+        } catch (err) {
+            znsError = err.message;
+        }
 
         return res.status(200).json({
             success: true,
-            data: result
+            zns: znsResult,
+            znsError: znsError,
+            directChatUrl,
+            messageText
         });
     } catch (err) {
         console.error('Zalo send error:', err);
         return res.status(500).json({
             success: false,
-            error: err.message || 'Lỗi khi gửi tin nhắn Zalo'
+            error: err.message || 'Lỗi xử lý yêu cầu Zalo'
         });
     }
 };

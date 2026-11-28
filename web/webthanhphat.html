@@ -1,0 +1,2659 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thanh Phát - Xưởng In Ly & Bao Bì F&B | Soft UI Design System 3</title>
+  <meta name="description"
+    content="Thanh Phát - Hệ sinh thái in ấn ly nhựa, ly giấy, màng dập nắp và bao bì F&B theo chuẩn thiết kế Soft UI Design System 3.">
+  <link rel="icon" type="image/x-icon" href="../assets/image/Thanh-Phát-16.ico">
+
+  <!-- Fonts: Plus Jakarta Sans & Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       Soft UI Design System 3 - Signature CSS Tokens
+       Replicating Creative Tim Soft UI 3 Header & System
+       ========================================================================== */
+    :root {
+      --font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+
+      /* Colors */
+      --body-bg: #f8f9fa;
+      --card-bg: #ffffff;
+      --text-dark: #141727;
+      --text-body: #344767;
+      --text-muted: #67748e;
+      --text-light: #8392ab;
+      --border-color: #e9ecef;
+
+      /* Creative Tim Palette */
+      --btn-dark: #141727;
+      --primary: #0b2f56;
+      --info-gradient: linear-gradient(310deg, #2152ff 0%, #21d4fd 100%);
+      --dark-gradient: linear-gradient(310deg, #141727 0%, #3a416f 100%);
+      --primary-gradient: linear-gradient(310deg, #0b2f56 0%, #1a5695 100%);
+
+      /* Soft UI Shadows */
+      --shadow-soft-card: 0 20px 27px 0 rgba(0, 0, 0, 0.05);
+      --shadow-nav: 0 2px 12px 0 rgba(0, 0, 0, 0.08);
+      --shadow-btn-dark: 0 4px 7px -1px rgba(0, 0, 0, 0.11), 0 2px 4px -1px rgba(0, 0, 0, 0.07);
+      --shadow-btn-white: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+
+      /* Radii */
+      --radius-pill: 9999px;
+      --radius-card: 24px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--body-bg);
+      color: var(--text-body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: min(1560px, calc(100% - 64px));
+      margin: 0 auto;
+    }
+
+    /* ==========================================================================
+       1. Floating Pill Navbar (Exactly like Soft UI Design 3)
+       ========================================================================== */
+    .navbar-container {
+      position: absolute;
+      top: 18px;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      width: min(1560px, calc(100% - 64px));
+      margin: 0 auto;
+    }
+
+    .navbar-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 24px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border-radius: var(--radius-pill);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      transition: all 0.25s ease;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-logo-img {
+      height: 32px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .nav-links-center {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      list-style: none;
+    }
+
+    .nav-item-dropdown {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-body);
+      text-decoration: none;
+      transition: color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .nav-item-dropdown:hover {
+      color: #2152ff;
+    }
+
+    .nav-item-dropdown svg {
+      width: 12px;
+      height: 12px;
+      stroke-width: 2.5;
+      stroke: currentColor;
+      fill: none;
+      transition: transform 0.15s ease;
+    }
+
+    .nav-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-hotline-link {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-body);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .nav-hotline-link:hover {
+      color: #2152ff;
+    }
+
+    .btn-pill-light {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      background: #ffffff;
+      color: var(--text-dark);
+      border: 1px solid #e9ecef;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: var(--shadow-btn-white);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn-pill-light:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-pill-dark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      padding: 0 20px;
+      border-radius: var(--radius-pill);
+      background: var(--btn-dark);
+      color: #ffffff;
+      border: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: var(--shadow-btn-dark);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn-pill-dark:hover {
+      background: #252b42;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(20, 23, 39, 0.25);
+    }
+
+    /* ==========================================================================
+       2. Hero Header with F&B Disposable Cup Line Cover & Waves
+       ========================================================================== */
+    .page-header-mountains {
+      position: relative;
+      min-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: #ffffff;
+      /* Dây chuyền sản xuất ly nhựa trong suốt & sản phẩm F&B dùng 1 lần */
+      background-image: linear-gradient(180deg, rgba(11, 47, 86, 0.62) 0%, rgba(9, 25, 48, 0.82) 100%),
+        url('../assets/image/studio-factory-cups-line.png');
+      background-size: cover;
+      background-position: center 35%;
+      padding: 130px 20px 150px;
+      overflow: hidden;
+    }
+
+    .hero-center-content {
+      position: relative;
+      z-index: 2;
+      max-width: 860px;
+      margin: 0 auto;
+      margin-top: -20px;
+    }
+
+    .hero-brand-logo-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 26px;
+    }
+
+    .hero-brand-logo {
+      height: clamp(75px, 8.5vw, 105px);
+      max-width: 92%;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.6));
+    }
+
+    .hero-main-title {
+      font-size: clamp(2.3rem, 4.2vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -1px;
+      margin-bottom: 14px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-subtitle-line1 {
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: #f1f5f9;
+      margin-bottom: 4px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero-subtitle-line2 {
+      font-size: 1.12rem;
+      font-weight: 500;
+      color: #e2e8f0;
+      margin-bottom: 0;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Signature Soft UI Gentle Moving Waves */
+    .waves-container {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 90px;
+      overflow: hidden;
+      line-height: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .waves-svg {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Wave parallax animation */
+    .parallax>use {
+      animation: move-forever 25s cubic-bezier(.55, .5, .45, .5) infinite;
+    }
+
+    .parallax>use:nth-child(1) {
+      animation-delay: -2s;
+      animation-duration: 7s;
+    }
+
+    .parallax>use:nth-child(2) {
+      animation-delay: -3s;
+      animation-duration: 10s;
+    }
+
+    .parallax>use:nth-child(3) {
+      animation-delay: -4s;
+      animation-duration: 13s;
+    }
+
+    .parallax>use:nth-child(4) {
+      animation-delay: -5s;
+      animation-duration: 20s;
+    }
+
+    @keyframes move-forever {
+      0% {
+        transform: translate3d(-90px, 0, 0);
+      }
+
+      100% {
+        transform: translate3d(85px, 0, 0);
+      }
+    }
+
+    /* ==========================================================================
+       3. Signature Floating Overlapping Card (Coded Elements, Blocks, Pages)
+       ========================================================================== */
+    .floating-stats-wrap {
+      position: relative;
+      z-index: 10;
+      margin-top: -95px;
+      margin-bottom: 60px;
+    }
+
+    .floating-stats-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      box-shadow: 0 20px 35px -4px rgba(0, 0, 0, 0.08), 0 10px 15px -3px rgba(0, 0, 0, 0.04);
+      padding: 42px 48px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+      text-align: center;
+    }
+
+    .stat-col {
+      padding: 0 16px;
+    }
+
+    .stat-number {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      line-height: 1.1;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .stat-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+      letter-spacing: -0.2px;
+    }
+
+    .stat-description {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* ==========================================================================
+       Creative Tim Feature Grid + 3D Tilt Card Showcase (Wide Layout)
+       ========================================================================== */
+    .section-showcase-soft {
+      padding: 30px 0 85px;
+    }
+
+    .showcase-grid-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: clamp(48px, 5vw, 90px);
+      align-items: center;
+    }
+
+    .features-2x2-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 52px 48px;
+    }
+
+    .feat-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .feat-icon-simple {
+      width: 46px;
+      height: 46px;
+      color: var(--text-dark);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+    }
+
+    .feat-icon-simple svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .feat-heading {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 10px;
+      letter-spacing: -0.2px;
+    }
+
+    .feat-desc {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      line-height: 1.68;
+    }
+
+    /* 3D Tilt Card with Perspective */
+    .tilt-card-wrapper {
+      perspective: 1200px;
+    }
+
+    .tilt-card-inner {
+      position: relative;
+      height: 500px;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      background-image: url('../assets/image/packaging-takeaway-branded.png');
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 10px 15px rgba(0, 0, 0, 0.08);
+      transition: transform 0.45s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.45s ease;
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .tilt-card-inner:hover {
+      transform: rotateY(-8deg) rotateX(6deg) translateY(-8px);
+      box-shadow: 0 30px 60px rgba(11, 47, 86, 0.25), 0 16px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .tilt-card-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(14, 23, 42, 0.48) 0%, rgba(14, 23, 42, 0.86) 100%);
+      transition: background 0.3s ease;
+    }
+
+    .tilt-card-inner:hover .tilt-card-overlay {
+      background: linear-gradient(180deg, rgba(14, 23, 42, 0.38) 0%, rgba(14, 23, 42, 0.82) 100%);
+    }
+
+    .tilt-card-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 36px;
+      color: #ffffff;
+      transform: translateZ(40px);
+    }
+
+    .tilt-icon-cube {
+      color: #ffffff;
+      margin-bottom: 24px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
+    }
+
+    .tilt-icon-cube svg {
+      width: 40px;
+      height: 40px;
+    }
+
+    .tilt-card-title {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+      margin-bottom: 28px;
+      max-width: 380px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+      letter-spacing: -0.4px;
+    }
+
+    .btn-tilt-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 28px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      transition: all 0.2s ease;
+    }
+
+    .btn-tilt-pill:hover {
+      background: #ffffff;
+      color: var(--text-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    /* ==========================================================================
+       4. Product Catalog Base (Soft UI Nav-Pills)
+       ========================================================================== */
+    .section {
+      padding: 50px 0;
+    }
+
+    .section-header-center {
+      text-align: center;
+      max-width: 650px;
+      margin: 0 auto 36px;
+    }
+
+    .badge-soft-ui {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 4px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(33, 82, 255, 0.08);
+      color: #2152ff;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: clamp(1.7rem, 2.7vw, 2.3rem);
+      font-weight: 800;
+      color: var(--text-dark);
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+
+    .section-desc {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+    }
+
+    /* Nav-Pill Filter Tabs */
+    .pills-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 34px;
+    }
+
+    .nav-pills-bar {
+      display: inline-flex;
+      background: #edf2f7;
+      padding: 5px;
+      border-radius: var(--radius-pill);
+      gap: 5px;
+      overflow-x: auto;
+      max-width: 100%;
+      scrollbar-width: none;
+    }
+
+    .nav-pills-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill-item {
+      padding: 8px 22px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+    }
+
+    .pill-item:hover {
+      color: var(--text-dark);
+    }
+
+    .pill-item.active {
+      background: #ffffff;
+      color: var(--text-dark);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 24px;
+    }
+
+    .card-product {
+      background: var(--card-bg);
+      border-radius: 18px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-soft-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card-product:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.08), 0 10px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-media {
+      height: 200px;
+      background: #f1f5f9;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .card-product:hover .card-img {
+      transform: scale(1.05);
+    }
+
+    .tag-float {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 3px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #0b2f56;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .card-content {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .card-prod-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+    }
+
+    .card-prod-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 18px;
+      flex-grow: 1;
+    }
+
+    .card-actions-bar {
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .price-sub {
+      font-size: 0.72rem;
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    .price-bold {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #2152ff;
+    }
+
+    /* ==========================================================================
+       5. Interactive Estimator (Soft UI Calculator)
+       ========================================================================== */
+    .estimator-box {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-soft-card);
+      padding: 44px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .calc-input-wrap {
+      margin-bottom: 20px;
+    }
+
+    .calc-input-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+    }
+
+    .calc-select-soft {
+      width: 100%;
+      height: 48px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: #f8fafc;
+      color: var(--text-dark);
+      padding: 0 16px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .calc-select-soft:focus {
+      border-color: #2152ff;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(33, 82, 255, 0.15);
+    }
+
+    .result-dark-card {
+      background: linear-gradient(310deg, #141727 0%, #283152 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 34px 28px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(20, 23, 39, 0.25);
+    }
+
+    .res-label-sub {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #93c5fd;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+
+    .res-price-huge {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #38bdf8;
+      line-height: 1.1;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .res-points-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      margin-bottom: 22px;
+    }
+
+    /* ==========================================================================
+       6. Loyalty Banner & Footer
+       ========================================================================== */
+    .loyalty-banner-soft {
+      background: linear-gradient(310deg, #0b2f56 0%, #154e87 100%);
+      color: #ffffff;
+      border-radius: var(--radius-card);
+      padding: 44px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      box-shadow: var(--shadow-soft-card);
+    }
+
+    .loyalty-info {
+      max-width: 620px;
+    }
+
+    .loyalty-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.15);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #38bdf8;
+      margin-bottom: 10px;
+    }
+
+    .loyalty-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .loyalty-text {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    footer {
+      background: var(--card-bg);
+      border-top: 1px solid var(--border-color);
+      padding: 56px 0 28px;
+      margin-top: 40px;
+    }
+
+    .footer-cols {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 36px;
+    }
+
+    .footer-col h4 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+    }
+
+    .footer-col p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .footer-col h5 {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 16px;
+      color: var(--text-dark);
+    }
+
+    .footer-list {
+      list-style: none;
+    }
+
+    .footer-list li {
+      margin-bottom: 10px;
+    }
+
+    .footer-list a {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .footer-list a:hover {
+      color: #2152ff;
+    }
+
+    /* Floating Zalo button */
+    .zalo-float-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(310deg, #0068ff 0%, #00b4d8 100%);
+      color: #ffffff;
+      padding: 10px 20px 10px 14px;
+      border-radius: var(--radius-pill);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(0, 104, 255, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .zalo-float-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(0, 104, 255, 0.6);
+    }
+
+    .zalo-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #0068ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+      .floating-stats-card {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding: 32px 24px;
+      }
+
+      .stat-col {
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 20px;
+      }
+
+      .stat-col:last-child {
+        border-bottom: none;
+      }
+
+      .showcase-grid-layout {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .estimator-box {
+        grid-template-columns: 1fr;
+        padding: 28px;
+      }
+
+      .loyalty-banner-soft {
+        flex-direction: column;
+        text-align: left;
+        align-items: flex-start;
+      }
+
+      .footer-cols {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .nav-links-center {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-header-mountains {
+        min-height: 75vh;
+        padding: 110px 16px 120px;
+      }
+
+      .hero-main-title {
+        font-size: 2.1rem;
+      }
+
+      .floating-stats-wrap {
+        margin-top: -65px;
+      }
+
+      .features-2x2-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .tilt-card-inner {
+        height: 380px;
+      }
+
+      .zalo-float-btn span {
+        display: none;
+      }
+
+      .zalo-float-btn {
+        padding: 10px;
+      }
+    }
+
+    /* ==========================================================================
+       3.8. Continuous Conveyor Belt Showcase (Lùa Hàng Loạt Nhiều Mã Sản Phẩm)
+       - When a card is selected, the whole mini track SHIFTS LEFT (Lùa nối đuôi nhau)
+       - The old featured card slides out to the left
+       - The new selected item zooms in and replaces the preview stage
+       ========================================================================== */
+    .section-plants-showcase {
+      padding: 60px 0 90px;
+      background: #f8f9fa;
+      overflow: hidden;
+    }
+
+    .plants-main-board {
+      background: #eef2f5;
+      border-radius: 36px;
+      padding: clamp(32px, 4vw, 56px);
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: clamp(36px, 4vw, 64px);
+      align-items: center;
+      position: relative;
+      box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      overflow: hidden;
+    }
+
+    /* LEFT COL: Khung Chứa Thẻ Lớn Cố Định */
+    .featured-stage-anchor {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+    }
+
+    .featured-cup-card {
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 24px 28px 28px;
+      box-shadow: 0 20px 45px -8px rgba(15, 39, 68, 0.09);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      overflow: hidden;
+      transform-origin: top left;
+      will-change: transform, opacity;
+      z-index: 2;
+    }
+
+    .featured-cup-card.current {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Hiệu ứng: Thẻ cũ lướt bay nhanh qua bên trái và mờ đi */
+    .featured-cup-card.slide-leave-left {
+      transform: translateX(-120%) scale(0.85) !important;
+      opacity: 0 !important;
+      filter: blur(6px) !important;
+      transition: all 0.44s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      pointer-events: none;
+      z-index: 1 !important;
+    }
+
+    /* Khung Viewport ảnh ly to nằm gọn trong thẻ */
+    .preview-slide-viewport {
+      width: 100%;
+      height: 270px;
+      background: #f1f5f9;
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 20px;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .preview-cup-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      z-index: 2;
+    }
+
+    .preview-cup-img:hover {
+      transform: scale(1.04);
+    }
+
+    .preview-pedestal-shadow {
+      display: none;
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 160px;
+      height: 14px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.2) 0%, transparent 70%);
+      border-radius: 50%;
+      z-index: 1;
+    }
+
+    /* Nội dung chi tiết bên dưới ảnh */
+    .featured-card-body {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity 0.3s ease;
+    }
+
+    .featured-badge-pill {
+      font-size: 0.70rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: #eff6ff;
+      color: #0284c7;
+      border: 1px solid rgba(2, 132, 199, 0.16);
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .featured-card-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .featured-card-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+      max-width: 320px;
+    }
+
+    .featured-specs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      width: 100%;
+      background: #f8fafc;
+      padding: 9px 12px;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 14px;
+    }
+
+    .spec-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .spec-lbl {
+      font-size: 0.68rem;
+      color: #64748b;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .spec-val {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    .spec-sep {
+      width: 1px;
+      height: 20px;
+      background: #e2e8f0;
+    }
+
+    .featured-price-box {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+
+    .price-prefix {
+      font-size: 0.80rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .price-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #0068ff;
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+
+    .price-unit {
+      font-size: 0.80rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .btn-featured-zalo {
+      width: 100%;
+      height: 44px;
+      border-radius: var(--radius-pill);
+      background: #0068ff;
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      box-shadow: 0 10px 20px -3px rgba(0, 104, 255, 0.35);
+      transition: all 0.25s ease;
+    }
+
+    .btn-featured-zalo:hover {
+      background: #0056d6;
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 25px -2px rgba(0, 104, 255, 0.45);
+    }
+
+    /* RIGHT COL: Tiêu đề + Băng Chuyền Lùa Thẻ Nhỏ */
+    .plants-right-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .plants-top-header {
+      margin-bottom: 24px;
+    }
+
+    .plants-sub-tag {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #2152ff;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .plants-main-title {
+      font-size: clamp(2.1rem, 3.4vw, 3.2rem);
+      font-weight: 900;
+      color: var(--text-dark);
+      line-height: 1.15;
+      letter-spacing: -0.8px;
+      margin-bottom: 12px;
+    }
+
+    .plants-desc-paragraph {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 640px;
+    }
+
+    /* Slider Container */
+    .plants-bottom-slider-wrap {
+      margin-top: auto;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .slider-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .slider-title-text {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-dark);
+    }
+
+    .slider-nav-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-slider-arrow {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .btn-slider-arrow:hover {
+      background: #2152ff;
+      color: #ffffff;
+      border-color: #2152ff;
+      transform: scale(1.08);
+    }
+
+    /* Viewport che chắn hàng thẻ lùa */
+    .mini-cards-viewport {
+      width: 100%;
+      overflow: hidden;
+      padding: 6px 4px 14px;
+      position: relative;
+    }
+
+    /* Băng chuyền lùa ngang liên tục */
+    .mini-cards-track {
+      display: flex;
+      gap: 16px;
+      width: max-content;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    /* Small Card Item */
+    .mini-cup-card {
+      width: 155px;
+      height: 200px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 14px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      cursor: pointer;
+      border: 2px solid transparent;
+      box-shadow: 0 8px 20px -3px rgba(0, 0, 0, 0.04);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .mini-cup-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px -4px rgba(0, 0, 0, 0.08);
+    }
+
+    .mini-cup-card.active {
+      border-color: #2152ff;
+      background: #ffffff;
+      box-shadow: 0 14px 30px -4px rgba(33, 82, 255, 0.22);
+      transform: translateY(-4px);
+    }
+
+    /* Khung ảnh nhỏ nằm gọn trong thẻ */
+    .mini-cup-img-box {
+      width: 100%;
+      height: 115px;
+      background: #f8fafc;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      transition: all 0.25s ease;
+    }
+
+    .mini-cup-card:hover .mini-cup-img-box {
+      background: #f1f5f9;
+    }
+
+    .mini-cup-card.active .mini-cup-img-box {
+      background: #eff6ff;
+    }
+
+    .mini-cup-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .mini-cup-card:hover .mini-cup-img {
+      transform: scale(1.08);
+    }
+
+    .mini-cup-card.active .mini-cup-img {
+      transform: scale(1.1);
+      filter: drop-shadow(0 8px 14px rgba(33, 82, 255, 0.2));
+    }
+
+    .mini-card-text-wrap {
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .mini-cup-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 2px;
+      line-height: 1.2;
+    }
+
+    .mini-cup-card.active .mini-cup-title {
+      color: #2152ff;
+    }
+
+    .mini-cup-price {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .plants-main-board {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .featured-stage-anchor {
+        max-width: 420px;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .plants-main-board {
+        padding: 24px 16px;
+      }
+
+      .featured-stage-anchor {
+        min-height: 480px;
+      }
+
+      .preview-slide-viewport {
+        height: 230px;
+      }
+
+      .mini-cup-card {
+        width: 135px;
+        height: 185px;
+      }
+
+      .mini-cup-img-box {
+        height: 105px;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <!-- ========================================================================
+       1. Floating Pill Navbar (Exactly Soft UI Design 3 System)
+       ======================================================================== -->
+  <div class="navbar-container">
+    <nav class="navbar-pill">
+      <a href="#" class="brand-wrap">
+        <img src="../assets/image/thanh-phat-logo-blue.png" alt="Thanh Phát" class="brand-logo-img"
+          onerror="this.src='../assets/image/Thanh Phát Xanh.png'">
+        <span>Thanh Phát System</span>
+      </a>
+
+      <ul class="nav-links-center">
+        <li>
+          <a href="#products" class="nav-item-dropdown">
+            <span>Sản phẩm</span>
+            <svg viewBox="0 0 24 24">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a href="#estimator" class="nav-item-dropdown">
+            <span>Dự toán giá</span>
+            <svg viewBox="0 0 24 24">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a href="#process" class="nav-item-dropdown">
+            <span>Quy trình</span>
+            <svg viewBox="0 0 24 24">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a href="#loyalty" class="nav-item-dropdown">
+            <span>Tích điểm</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="nav-actions-right">
+        <a href="tel:0966767731" class="nav-hotline-link">
+          0966 767 731
+        </a>
+        <a href="#estimator" class="btn-pill-light">
+          Báo Giá Nhanh
+        </a>
+        <a href="https://zalo.me/0966767731" target="_blank" class="btn-pill-dark">
+          Gửi Zalo Ngay
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ========================================================================
+       2. Hero Header with Mountain Landscape Cover & Waves
+       ======================================================================== -->
+  <header class="page-header-mountains">
+    <div class="hero-center-content">
+      <div class="hero-brand-logo-wrap">
+        <img src="../assets/image/Thanh Phát-10.png" alt="Thanh Phát" class="hero-brand-logo"
+          onerror="this.src='Thanh Phát-10.png'">
+      </div>
+      <h1 class="hero-main-title">In Ly Nhựa & Đồ Dùng 1 Lần F&B</h1>
+      <p class="hero-subtitle-line1">Chuyên in logo ly PP, PET, ly giấy, màng dập nắp & túi takeaway cho quán trà sữa,
+        cà phê.</p>
+      <p class="hero-subtitle-line2">Đồng hành cùng hơn 500+ chuỗi đồ uống tại An Giang, Cần Thơ & khắp các tỉnh miền
+        Tây.</p>
+    </div>
+
+    <!-- Soft UI Moving Waves SVG (Gentle Wave Animation) -->
+    <div class="waves-container">
+      <svg class="waves-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+        viewBox="0 24 150 40" preserveAspectRatio="none" shape-rendering="auto">
+        <defs>
+          <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+        </defs>
+        <g class="parallax">
+          <use xlink:href="#gentle-wave" x="48" y="-1" fill="rgba(255,255,255,0.40)" />
+          <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(255,255,255,0.35)" />
+          <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(255,255,255,0.25)" />
+          <use xlink:href="#gentle-wave" x="48" y="8" fill="rgba(255,255,255,0.20)" />
+          <use xlink:href="#gentle-wave" x="48" y="13" fill="#ffffff" />
+          <use xlink:href="#gentle-wave" x="48" y="16" fill="#f8f9fa" />
+        </g>
+      </svg>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       3. Signature Floating Overlapping Card (Coded Elements, Blocks, Pages)
+       ======================================================================== -->
+  <section class="floating-stats-wrap">
+    <div class="container">
+      <div class="floating-stats-card">
+
+        <!-- Col 1 -->
+        <div class="stat-col">
+          <div class="stat-number">1.000+</div>
+          <div class="stat-title">Đơn Hàng Hoàn Thành</div>
+          <div class="stat-description">
+            Từ ly PP, ly PET, ly giấy đến túi takeaway được bàn giao đúng hẹn cho các quán trà sữa, cà phê.
+          </div>
+        </div>
+
+        <!-- Col 2 -->
+        <div class="stat-col">
+          <div class="stat-number">100%</div>
+          <div class="stat-title">Nhựa Nguyên Sinh F&B</div>
+          <div class="stat-description">
+            Mực in an toàn thực phẩm chuẩn xuất khẩu, bám dính tuyệt đối, không lem trôi khi ngâm đá lạnh.
+          </div>
+        </div>
+
+        <!-- Col 3 -->
+        <div class="stat-col">
+          <div class="stat-number">4 - 7</div>
+          <div class="stat-title">Ngày Sản Xuất & Giao</div>
+          <div class="stat-description">
+            Tiến độ máy in nhanh chóng, hỗ trợ gửi chành xe, nhà xe uy tín về khắp các huyện xã miền Tây.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       3.5. Creative Tim Feature Grid + 3D Tilt Card Showcase
+       ======================================================================== -->
+  <section class="section-showcase-soft">
+    <div class="container">
+      <div class="showcase-grid-layout">
+
+        <!-- Left: 4 Features in 2x2 Grid -->
+        <div class="features-2x2-grid">
+
+          <!-- Feature 1 -->
+          <div class="feat-col">
+            <div class="feat-icon-simple">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+                <polyline points="10 9 9 9 8 9" />
+              </svg>
+            </div>
+            <h4 class="feat-heading">Miễn Phí Thiết Kế</h4>
+            <p class="feat-desc">Hỗ trợ vẽ lại logo sắc nét, căn chỉnh tỷ lệ vàng trên thân ly và xuất bản vẽ 3D mockup
+              thực tế để bạn duyệt trước khi in.</p>
+          </div>
+
+          <!-- Feature 2 -->
+          <div class="feat-col">
+            <div class="feat-icon-simple">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+            </div>
+            <h4 class="feat-heading">Giá Gốc Tại Xưởng</h4>
+            <p class="feat-desc">Sản xuất khép kín trực tiếp không qua trung gian, tối ưu chi phí nguyên vật liệu, giá
+              sỉ cạnh tranh nhất thị trường.</p>
+          </div>
+
+          <!-- Feature 3 -->
+          <div class="feat-col">
+            <div class="feat-icon-simple">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </div>
+            <h4 class="feat-heading">Tiết Kiệm Thời Gian</h4>
+            <p class="feat-desc">Nhận in từ số lượng ít (1.000 cái), tiến độ sản xuất nhanh từ 4 - 7 ngày, gửi xe
+              khách/chành xe tận nơi khắp miền Tây.</p>
+          </div>
+
+          <!-- Feature 4 -->
+          <div class="feat-col">
+            <div class="feat-icon-simple">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+            </div>
+            <h4 class="feat-heading">100% Chuẩn F&B</h4>
+            <p class="feat-desc">Hạt nhựa nguyên sinh an toàn thực phẩm, mực in UV chuẩn độ bám, không phai màu, không
+              lem trôi khi ngâm đá lạnh.</p>
+          </div>
+
+        </div>
+
+        <!-- Right: 3D Tilt Card (Signature Soft UI Interactive Card) -->
+        <div class="tilt-card-wrapper">
+          <div class="tilt-card-inner" id="tiltCard">
+            <div class="tilt-card-overlay"></div>
+            <div class="tilt-card-content">
+              <div class="tilt-icon-cube">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                  <line x1="12" y1="22.08" x2="12" y2="12" />
+                </svg>
+              </div>
+              <h3 class="tilt-card-title">Trải Nghiệm Bao Bì Thanh Phát Studio</h3>
+              <a href="#products" class="btn-tilt-pill">Khám Phá Các Mẫu In</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       3.8. 3D Realtime WebGL Cup Studio (500ml - 700ml - 1000ml)
+       Interactive 3D Product Showcase with Real Photos & Live Quote
+       ======================================================================== -->
+  <section class="section-plants-showcase" id="studio3d">
+    <div class="container">
+      <div class="plants-main-board">
+
+        <!-- CỘT TRÁI: Khung Cố Định Chứa Thẻ Preview Lớn -->
+        <div class="featured-stage-anchor" id="featuredStageAnchor">
+
+          <!-- Thẻ Preview Hiện Tại -->
+          <div class="featured-cup-card current" id="featuredCupCard">
+            <div class="preview-slide-viewport">
+              <img src="../assets/image/real-cup-pp700.jpg" alt="PP 700ml" class="preview-cup-img" id="featuredImg">
+              <div class="preview-pedestal-shadow"></div>
+            </div>
+
+            <div class="featured-card-body" id="featuredCardBody">
+              <span class="featured-badge-pill" id="featuredBadge">Nhựa PP Chịu Nhiệt • Ép Màng</span>
+              <h3 class="featured-card-title" id="featuredTitle">Ly Nhựa PP 700ml Thon</h3>
+              <p class="featured-card-desc" id="featuredDesc">Dáng thon dài thanh thoát, tôn màu sắc đồ uống. Chuyên
+                dùng cho trà sữa và trà trái cây size L.</p>
+
+              <div class="featured-specs-bar" id="featuredSpecs">
+                <div class="spec-item"><span class="spec-lbl">Miệng</span><span class="spec-val">Ø95mm</span></div>
+                <div class="spec-sep"></div>
+                <div class="spec-item"><span class="spec-lbl">Chiều cao</span><span class="spec-val">157mm</span></div>
+                <div class="spec-sep"></div>
+                <div class="spec-item"><span class="spec-lbl">Đáy ly</span><span class="spec-val">Ø65mm</span></div>
+              </div>
+
+              <div class="featured-price-box" id="featuredPrice">
+                <span class="price-prefix">Giá in chỉ từ</span>
+                <span class="price-num">720đ</span>
+                <span class="price-unit">/ cái</span>
+              </div>
+
+              <a href="https://zalo.me/0966767731?text=Chao%20Thanh%20Phat%2C%20toi%20muon%20dat%20in%20ly%20PP%20700ml%20thon"
+                target="_blank" class="btn-featured-zalo" id="featuredZaloBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.38 5.07L2 22l5.07-1.38C8.54 21.5 10.22 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z" />
+                </svg>
+                <span>Nhận Báo Giá & Mẫu Thử Zalo</span>
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- CỘT PHẢI: Băng Chuyền Lùa Hàng Loạt Các Mã Sản Phẩm -->
+        <div class="plants-right-col">
+
+          <!-- Phần Trên: Tiêu đề & Giới thiệu -->
+          <div class="plants-top-header">
+            <div class="plants-sub-tag">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon
+                  points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+              BỘ SƯU TẬP CHỦ LỰC F&B THANH PHÁT
+            </div>
+            <h2 class="plants-main-title">Mẫu Ly In Bán Chạy Nhất</h2>
+            <p class="plants-desc-paragraph">
+              Sản xuất trực tiếp từ 100% hạt nhựa nguyên sinh đạt chuẩn vệ sinh an toàn thực phẩm.
+              Công nghệ in UV và in ống đồng sắc nét, chống lem trôi tuyệt đối khi ngâm đá lạnh.
+              Hỗ trợ lên market 3D miễn phí và gửi chành xe nhanh về khắp các tỉnh miền Tây.
+            </p>
+          </div>
+
+          <!-- Phần Dưới: Dãy Thẻ Băng Chuyền Lùa Ngang -->
+          <div class="plants-bottom-slider-wrap">
+            <div class="slider-title-bar">
+              <span class="slider-title-text" id="catalogCountText">Danh mục sản phẩm (10 mẫu):</span>
+              <div class="slider-nav-btns">
+                <button class="btn-slider-arrow" onclick="shiftConveyor(-1)" title="Lùa sang trái (Trở lại)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="15 18 9 12 15 6" />
+                  </svg>
+                </button>
+                <button class="btn-slider-arrow" onclick="shiftConveyor(1)" title="Lùa sang phải (Tiếp theo)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Viewport Băng Chuyền -->
+            <div class="mini-cards-viewport">
+              <div class="mini-cards-track" id="miniCardsTrack">
+                <!-- Sẽ được khởi tạo tự động 3 chu kỳ lặp lại (Infinite Loop) qua JS -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Modal: Xem Chi Tiết Ảnh Chụp Thực Tế & Bảng Báo Giá Chi Tiết
+       ======================================================================== -->
+  <div class="cup-modal-backdrop" id="cupRealModal" onclick="closeCupModalOnBackdrop(event)">
+    <div class="cup-modal-card">
+      <button class="modal-close-btn" onclick="closeCupModal()" title="Đóng">✕</button>
+      <div class="modal-content-grid">
+
+        <!-- Col 1: Real Photo Showcase -->
+        <div class="modal-cup-preview">
+          <span class="modal-cup-badge" id="modalBadge">ẢNH CHỤP THỰC TẾ TẠI XƯỞNG</span>
+          <img src="../assets/image/cup-pp700-transparent.png" alt="Ảnh chụp thực tế ly" class="modal-cup-img"
+            id="modalCupImg">
+          <h4 class="modal-cup-title" id="modalCupTitle">Ly Nhựa PP 700ml Thon Dài</h4>
+          <p class="modal-cup-desc" id="modalCupDesc">Dòng ly trà sữa best-seller, đáy thon tạo cảm giác ly đầy đặn,
+            miệng phi 95 ép màng nắp hoặc nắp tim cực đẹp.</p>
+        </div>
+
+        <!-- Col 2: Price Tiers & Order Action -->
+        <div class="modal-info-panel">
+          <h3 id="modalHeadingPrice">Bảng Báo Giá In Trọn Gói</h3>
+
+          <table class="price-tier-table">
+            <thead>
+              <tr>
+                <th>Số lượng</th>
+                <th>Đơn giá in 1 màu</th>
+                <th>Tiết kiệm</th>
+              </tr>
+            </thead>
+            <tbody id="modalPriceBody">
+              <tr>
+                <td>1.000 cái (Tối thiểu)</td>
+                <td class="td-price" id="p1k">950đ / cái</td>
+                <td>Giá gốc xưởng</td>
+              </tr>
+              <tr>
+                <td>2.000 cái (Phổ biến)</td>
+                <td class="td-price" id="p2k">860đ / cái</td>
+                <td>Tiết kiệm 9%</td>
+              </tr>
+              <tr>
+                <td>5.000 cái (Khuyên dùng)</td>
+                <td class="td-price" id="p5k">780đ / cái</td>
+                <td>Tiết kiệm 18%</td>
+              </tr>
+              <tr>
+                <td>10.000 cái (Đại lý sỉ)</td>
+                <td class="td-price" id="p10k">720đ / cái</td>
+                <td>Tiết kiệm 24%</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <ul class="modal-notes-list">
+            <li>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span><strong>Đã bao gồm:</strong> Tiền ly + Tiền công in logo + Bản vẽ thiết kế 3D.</span>
+            </li>
+            <li>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span><strong>Thời gian sản xuất:</strong> 4 - 7 ngày làm việc (Hỗ trợ đơn gấp).</span>
+            </li>
+            <li>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span><strong>Giao hàng:</strong> Gửi xe chành tận nơi khắp An Giang, Cần Thơ, Đồng Tháp, Kiên
+                Giang...</span>
+            </li>
+          </ul>
+
+          <a href="https://zalo.me/0966767731" target="_blank" class="btn-zalo-studio" id="modalBtnZalo"
+            style="width: 100%; height: 50px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.38 5.07L2 22l5.07-1.38C8.54 21.5 10.22 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z" />
+            </svg>
+            <span id="modalBtnZaloText">Đặt In Ly 700ml Qua Zalo 0966 767 731</span>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       4. Product Catalog (Soft UI Nav-Pills)
+       ======================================================================== -->
+  <section class="section" id="products">
+    <div class="container">
+      <div class="section-header-center">
+        <span class="badge-soft-ui">Hệ sinh thái sản phẩm</span>
+        <h2 class="section-title">Ấn phẩm bao bì F&B chất lượng cao</h2>
+        <p class="section-desc">Đầy đủ kích cỡ dung tích, mẫu mã hiện đại, giá xưởng cạnh tranh trực tiếp.</p>
+      </div>
+
+      <!-- Nav-Pills -->
+      <div class="pills-container">
+        <div class="nav-pills-bar">
+          <button class="pill-item active" onclick="filterSoft(this, 'all')">Tất cả</button>
+          <button class="pill-item" onclick="filterSoft(this, 'ly-nhua')">Ly nhựa PP / PET</button>
+          <button class="pill-item" onclick="filterSoft(this, 'ly-giay')">Ly & Tô giấy</button>
+          <button class="pill-item" onclick="filterSoft(this, 'mang-dap')">Màng dập nắp</button>
+          <button class="pill-item" onclick="filterSoft(this, 'tui-xach')">Túi takeaway</button>
+          <button class="pill-item" onclick="filterSoft(this, 'quang-cao')">Tem decal & Menu</button>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div class="products-grid">
+
+        <!-- Item 1 -->
+        <div class="card-product" data-category="ly-nhua">
+          <div class="card-media">
+            <span class="tag-float">Ly nhựa PP</span>
+            <img src="../assets/image/hero-model-cup-branded.png" alt="Ly PP 95" class="card-img">
+          </div>
+          <div class="card-content">
+            <h3 class="card-prod-title">Ly PP 95 Đáy Bằng (500ml - 700ml)</h3>
+            <p class="card-prod-desc">Dòng ly tiêu chuẩn phổ biến nhất cho trà sữa & cà phê. Chịu nhiệt tốt, dùng được
+              cả màng ép nhiệt và nắp rời.</p>
+            <div class="card-actions-bar">
+              <div>
+                <span class="price-sub">Giá in từ</span>
+                <div class="price-bold">580đ - 860đ / cái</div>
+              </div>
+              <a href="https://zalo.me/0966767731?text=Tu%20van%20in%20Ly%20PP" target="_blank" class="btn-pill-light"
+                style="height:32px;padding:0 14px;font-size:0.75rem;">
+                Chọn mẫu
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="card-product" data-category="ly-nhua">
+          <div class="card-media">
+            <span class="tag-float">Ly nhựa PET</span>
+            <img src="../assets/image/hero-model-cup.png" alt="Ly PET trong suốt" class="card-img">
+          </div>
+          <div class="card-content">
+            <h3 class="card-prod-title">Ly PET Trong Suốt Cao Cấp</h3>
+            <p class="card-prod-desc">Độ trong suốt hoàn hảo như thủy tinh, độ bóng cao. Tôn vinh màu sắc đồ uống cho
+              cold brew, sinh tố, matcha đá xay.</p>
+            <div class="card-actions-bar">
+              <div>
+                <span class="price-sub">Giá in từ</span>
+                <div class="price-bold">720đ - 980đ / cái</div>
+              </div>
+              <a href="https://zalo.me/0966767731?text=Tu%20van%20in%20Ly%20PET" target="_blank" class="btn-pill-light"
+                style="height:32px;padding:0 14px;font-size:0.75rem;">
+                Chọn mẫu
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="card-product" data-category="ly-giay">
+          <div class="card-media">
+            <span class="tag-float">Ly giấy F&B</span>
+            <img src="../assets/image/packaging-takeaway-branded.png" alt="Ly giấy 2 lớp" class="card-img">
+          </div>
+          <div class="card-content">
+            <h3 class="card-prod-title">Ly Giấy & Tô Giấy Tráng 2 Lớp PE</h3>
+            <p class="card-prod-desc">Giấy PO nhập khẩu an toàn vệ sinh thực phẩm. Chống thấm nước, giữ nhiệt thức uống
+              nóng và không mềm khi uống lạnh.</p>
+            <div class="card-actions-bar">
+              <div>
+                <span class="price-sub">Giá in từ</span>
+                <div class="price-bold">650đ - 950đ / cái</div>
+              </div>
+              <a href="https://zalo.me/0966767731?text=Tu%20van%20in%20Ly%20Giay" target="_blank" class="btn-pill-light"
+                style="height:32px;padding:0 14px;font-size:0.75rem;">
+                Chọn mẫu
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item 4 -->
+        <div class="card-product" data-category="mang-dap">
+          <div class="card-media">
+            <span class="tag-float">Màng ép ly</span>
+            <img src="../assets/image/print-production-branded.png" alt="Cuộn màng dập nắp" class="card-img">
+          </div>
+          <div class="card-content">
+            <h3 class="card-prod-title">Màng Dập Nắp Ly In Logo Thương Hiệu</h3>
+            <p class="card-prod-desc">Cuộn màng dập nhiệt in logo theo yêu cầu, độ dính chặt không xì nước khi ship xa.
+              Mỗi cuộn dập 2.400 - 4.000 nắp ly.</p>
+            <div class="card-actions-bar">
+              <div>
+                <span class="price-sub">Giá in từ</span>
+                <div class="price-bold">220.000đ / cuộn</div>
+              </div>
+              <a href="https://zalo.me/0966767731?text=Tu%20van%20Mang%20Dap%20Nap" target="_blank"
+                class="btn-pill-light" style="height:32px;padding:0 14px;font-size:0.75rem;">
+                Chọn mẫu
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item 5 -->
+        <div class="card-product" data-category="tui-xach">
+          <div class="card-media">
+            <span class="tag-float">Túi mang đi</span>
+            <img src="../assets/image/packaging-takeaway.png" alt="Túi đựng mang đi" class="card-img">
+          </div>
+          <div class="card-content">
+            <h3 class="card-prod-title">Túi Chữ T, Túi PE 1 Ly & 2 Ly Ngăn Đôi</h3>
+            <p class="card-text">Túi ni lông chất liệu PE dẻo dai, quai xách chắc chắn. Có mẫu trơn sẵn kho hoặc in logo
+              nhận diện thương hiệu theo yêu cầu.</p>
+            <div class="card-actions-bar">
+              <div>
+                <span class="price-sub">Giá sỉ tận xưởng</span>
+                <div class="price-bold">62.000đ / kg</div>
+              </div>
+              <a href="https://zalo.me/0966767731?text=Tu%20van%20Tui%20Dung%20Ly" target="_blank"
+                class="btn-pill-light" style="height:32px;padding:0 14px;font-size:0.75rem;">
+                Chọn mẫu
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item 6 -->
+        <div class="card-product" data-category="quang-cao">
+          <div class="card-media">
+            <span class="tag-float">Ấn phẩm quán</span>
+            <img src="../assets/image/print-flatlay-branded.png" alt="Decal tem nhãn dán ly" class="card-img">
+          </div>
+          <div class="card-content">
+            <h3 class="card-prod-title">Decal Tem Dán Ly, Menu & Standee Quán</h3>
+            <p class="card-prod-desc">Decal nhựa chống nước bế demi lột dán nhanh, menu bồi formex chống ẩm, standee
+              cuốn khai trương thu hút khách hàng.</p>
+            <div class="card-actions-bar">
+              <div>
+                <span class="price-sub">Giá từ</span>
+                <div class="price-bold">120đ / con tem</div>
+              </div>
+              <a href="https://zalo.me/0966767731?text=Tu%20van%20Decal%20va%20Menu" target="_blank"
+                class="btn-pill-light" style="height:32px;padding:0 14px;font-size:0.75rem;">
+                Chọn mẫu
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       5. Interactive Estimator (Soft UI Calculator)
+       ======================================================================== -->
+  <section class="section" id="estimator" style="background:#f1f5f9;">
+    <div class="container">
+      <div class="estimator-box">
+        <div>
+          <span class="badge-soft-ui">Minh bạch chi phí</span>
+          <h3 style="font-size:1.6rem;font-weight:800;color:var(--text-dark);margin-bottom:8px;">Dự toán chi phí in ấn
+            nhanh</h3>
+          <p style="font-size:0.92rem;color:var(--text-muted);margin-bottom:24px;">Chọn nhanh dòng sản phẩm và số lượng
+            để biết trước chi phí dự kiến cùng số điểm thưởng tích lũy được.</p>
+
+          <div class="calc-input-wrap">
+            <label class="calc-input-label" for="selProduct">Sản phẩm cần in:</label>
+            <select id="selProduct" class="calc-select-soft" onchange="updateSoftEstimate()">
+              <option value="860">Ly PP 95 - 700ml đáy bằng (860đ/cái)</option>
+              <option value="800">Ly PP 95 - 500ml đáy bằng (800đ/cái)</option>
+              <option value="950">Ly PET 93 - 500ml trong suốt (950đ/cái)</option>
+              <option value="850">Ly Giấy F&B - 500ml 2 lớp (850đ/cái)</option>
+              <option value="260">Nắp PET 95 bằng/cầu cao cấp (260đ/cái)</option>
+            </select>
+          </div>
+
+          <div class="calc-input-wrap">
+            <label class="calc-input-label" for="selQty">Số lượng đặt in:</label>
+            <select id="selQty" class="calc-select-soft" onchange="updateSoftEstimate()">
+              <option value="1000">1.000 cái (1 thùng)</option>
+              <option value="2000" selected>2.000 cái (2 thùng - Phổ biến nhất)</option>
+              <option value="5000">5.000 cái (5 thùng - Chiết khấu 4%)</option>
+              <option value="10000">10.000 cái (10 thùng - Chiết khấu 8%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="result-dark-card">
+          <div class="res-label-sub">Tổng chi phí dự kiến</div>
+          <div class="res-price-huge" id="txtTotal">1.720.000đ</div>
+          <div class="res-points-badge" id="txtPoints">
+            ★ Tích lũy: <strong>8 điểm thưởng</strong>
+          </div>
+          <div style="font-size:0.78rem;color:#cbd5e1;margin-bottom:20px;">
+            * Đã bao gồm thiết kế mẫu & hỗ trợ gửi hàng ra chành xe
+          </div>
+          <a href="https://zalo.me/0966767731" target="_blank" class="btn-pill-dark" id="btnZaloOrder"
+            style="width:100%;height:44px;background:#2152ff;font-size:0.88rem;">
+            Chốt đơn qua Zalo ngay
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       6. Loyalty & Points Banner
+       ======================================================================== -->
+  <section class="section" id="loyalty" style="padding-top:0;">
+    <div class="container">
+      <div class="loyalty-banner-soft">
+        <div class="loyalty-info">
+          <span class="loyalty-badge">Chính sách gắn kết bền vững</span>
+          <h3 class="loyalty-title">Tích 1 điểm thưởng với mỗi 200.000đ thanh toán</h3>
+          <p class="loyalty-text">
+            Điểm thưởng được tự động lưu trên phần mềm quản lý của Thanh Phát. Mỗi 1 điểm tương đương 1.000đ và được
+            khấu trừ trực tiếp vào các đơn hàng in ấn tiếp theo của quán bạn. Càng in nhiều, giá càng rẻ!
+          </p>
+        </div>
+        <div>
+          <a href="https://zalo.me/0966767731" target="_blank" class="btn-pill-dark"
+            style="height:46px;padding:0 24px;background:#ffffff;color:#0b2f56;box-shadow:0 8px 20px rgba(0,0,0,0.15);">
+            Tra cứu điểm của bạn
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       7. Footer
+       ======================================================================== -->
+  <footer id="contact">
+    <div class="container">
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>THANH PHÁT SYSTEM</h4>
+          <p>
+            Xưởng in ấn & bao bì đồ dùng 1 lần cho F&B hàng đầu khu vực An Giang, Cần Thơ và khắp các tỉnh miền Tây Nam
+            Bộ.
+          </p>
+          <div style="font-size:0.8rem;color:var(--text-light);">
+            Giấy phép KD: Hộ Kinh Doanh Thanh Phát
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h5>Danh mục in ấn</h5>
+          <ul class="footer-list">
+            <li><a href="#products">In ly nhựa PP, PET trà sữa</a></li>
+            <li><a href="#products">In ly giấy & tô giấy F&B</a></li>
+            <li><a href="#products">Màng ép ly in logo cuộn</a></li>
+            <li><a href="#products">Túi ni lông takeaway 1-2 ngăn</a></li>
+            <li><a href="#products">Decal tem nhãn dán ly & Standee</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Thông tin liên hệ</h5>
+          <p style="margin-bottom:8px;">📍 Số 114/12 hẻm Quản Cơ Thành, K. Bình Thới 2, P. Bình Đức, Long Xuyên, An
+            Giang</p>
+          <p style="margin-bottom:8px;">📞 <strong>Hotline / Zalo:</strong> 0966 767 731</p>
+          <p>✉️ thanhhien.po24@gmail.com</p>
+        </div>
+      </div>
+
+      <div
+        style="padding-top:20px;border-top:1px solid var(--border-color);display:flex;align-items:center;justify-content:space-between;font-size:0.82rem;color:var(--text-light);">
+        <div>© 2026 Xưởng In Thanh Phát. All rights reserved.</div>
+        <div>Built with Soft UI Design 3 System Standard</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Zalo -->
+  <a href="https://zalo.me/0966767731" target="_blank" class="zalo-float-btn" title="Chat Zalo ngay">
+    <div class="zalo-circle">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.38 5.07L2 22l5.07-1.38C8.54 21.5 10.22 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z" />
+      </svg>
+    </div>
+    <span>Tư vấn qua Zalo</span>
+  </a>
+
+  <!-- Script -->
+  <script>
+    function filterSoft(btn, cat) {
+      document.querySelectorAll('.pill-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('.card-product').forEach(c => {
+        if (cat === 'all' || c.getAttribute('data-category') === cat) {
+          c.style.display = 'flex';
+        } else {
+          c.style.display = 'none';
+        }
+      });
+    }
+
+    function updateSoftEstimate() {
+      const price = parseInt(document.getElementById('selProduct').value, 10) || 860;
+      const qty = parseInt(document.getElementById('selQty').value, 10) || 2000;
+
+      let total = price * qty;
+      if (qty >= 10000) total = Math.round(total * 0.92);
+      else if (qty >= 5000) total = Math.round(total * 0.96);
+
+      const points = Math.floor(total / 200000);
+      const fmt = new Intl.NumberFormat('vi-VN').format(total) + 'đ';
+
+      document.getElementById('txtTotal').textContent = fmt;
+      document.getElementById('txtPoints').innerHTML = `★ Tích lũy: <strong>${points} điểm thưởng</strong>`;
+
+      const selText = document.getElementById('selProduct').options[document.getElementById('selProduct').selectedIndex].text;
+      document.getElementById('btnZaloOrder').href = `https://zalo.me/0966767731?text=${encodeURIComponent('Chào Thanh Phát, tôi muốn đặt in: ' + selText + ' - Số lượng: ' + qty + ' cái (Dự toán: ' + fmt + ')')}`;
+    }
+
+    // 3D Tilt Card Interaction on Hover
+    const tiltCard = document.getElementById('tiltCard');
+    if (tiltCard) {
+      tiltCard.addEventListener('mousemove', (e) => {
+        const rect = tiltCard.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * -12;
+        const rotateY = ((x - centerX) / centerX) * 12;
+        tiltCard.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-8px)`;
+      });
+      tiltCard.addEventListener('mouseleave', () => {
+        tiltCard.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)';
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', updateSoftEstimate);
+
+    /* ==========================================================================
+       BI-DIRECTIONAL INFINITE CONVEYOR WITH "NEXT-CARD-FIRST" TRACK
+       - THẺ ĐẦU TIÊN TRONG HÀNG NHỎ LÀ THẺ KẾ TIẾP (virtualIndex + 1), 
+         KHÔNG PHẢI THẺ ĐANG ĐƯỢC CHỌN (virtualIndex).
+       - KHI BẤM TIẾN TỚI (Next / Click thẻ kế tiếp):
+           + Thẻ to cũ lướt bay qua bên trái (translateX -120%)
+           + Thẻ nhỏ kế tiếp từ hàng nhỏ lướt sang trái và phóng to thế chỗ vào khung preview
+           + Băng chuyền lùa sang trái để đưa thẻ tiếp theo lên đầu hàng
+       - KHI BẤM NGƯỢC LẠI (Prev / Nút <):
+           + Thẻ to hiện tại thu nhỏ lại và lướt bay về vị trí đầu tiên của hàng thẻ nhỏ bên phải
+           + Thẻ vừa ẩn qua bên trái trả ngược lại từ mép trái phóng to thành thẻ to
+           + Băng chuyền lùa sang phải
+       ========================================================================== */
+    const plantsCupCatalog = [
+      {
+        key: '700',
+        title: 'Ly PP 700ml Thon',
+        badge: 'Nhựa PP Chịu Nhiệt • Ép Màng',
+        desc: 'Dáng thon cao thanh thoát, tôn màu sắc đồ uống. Chuyên dùng cho trà sữa và trà trái cây size L.',
+        specs: '<div class="spec-item"><span class="spec-lbl">Miệng</span><span class="spec-val">Ø95mm</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Chiều cao</span><span class="spec-val">157mm</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Đáy ly</span><span class="spec-val">Ø65mm</span></div>',
+        priceVal: '720đ',
+        unit: '/ cái',
+        price: 'Từ 720đ/cái',
+        img: '../assets/image/real-cup-pp700.jpg',
+        zaloMsg: 'Chào Thanh Phát, tôi muốn đặt in ly PP 700ml thon'
+      },
+      {
+        key: '500',
+        title: 'Ly PP / PET 500ml',
+        badge: 'Chuẩn F&B • Dập Màng & Nắp Cầu',
+        desc: 'Kích cỡ tiêu chuẩn cầm vừa tay, cứng cáp. Tối ưu cho cà phê sữa đá, bạc xỉu và trà size M.',
+        specs: '<div class="spec-item"><span class="spec-lbl">Miệng</span><span class="spec-val">Ø95mm</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Chiều cao</span><span class="spec-val">126mm</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Đáy ly</span><span class="spec-val">Ø55mm</span></div>',
+        priceVal: '670đ',
+        unit: '/ cái',
+        price: 'Từ 670đ/cái',
+        img: '../assets/image/real-cup-pp500.jpg',
+        zaloMsg: 'Chào Thanh Phát, tôi muốn đặt in ly PP/PET 500ml'
+      },
+      {
+        key: '1000',
+        title: 'Ly PP 1000ml (Khổng Lồ)',
+        badge: 'Nhựa PP Dày • Cứng Cáp',
+        desc: 'Dung tích cực đại tạo điểm nhấn độc đáo cho quán. Chuyên dùng cho trà tắc lít, nước mía và trà dầm.',
+        specs: '<div class="spec-item"><span class="spec-lbl">Miệng</span><span class="spec-val">Ø117mm</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Chiều cao</span><span class="spec-val">150mm</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Đáy ly</span><span class="spec-val">Ø85mm</span></div>',
+        priceVal: '960đ',
+        unit: '/ cái',
+        price: 'Từ 960đ/cái',
+        img: '../assets/image/real-cup-pp1000.jpg',
+        zaloMsg: 'Chào Thanh Phát, tôi muốn đặt in ly khổng lồ 1000ml'
+      },
+      {
+        key: 'u500',
+        title: 'Ly PP Đáy Bầu U 500ml',
+        badge: 'Form Đáy Tròn • Bắt Trend',
+        desc: 'Đáy bầu cong mềm mại, tôn vẻ hấp dẫn của trân châu đường đen, sữa tươi nướng và pudding.',
+        specs: '<div class="spec-item"><span class="spec-lbl">Miệng</span><span class="spec-val">Ø95mm</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Chiều cao</span><span class="spec-val">118mm</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Đáy ly</span><span class="spec-val">Ø50mm</span></div>',
+        priceVal: '750đ',
+        unit: '/ cái',
+        price: 'Từ 750đ/cái',
+        img: '../assets/image/real-cup-u500.jpg',
+        zaloMsg: 'Chào Thanh Phát, tôi muốn đặt in ly đáy bầu U 500ml'
+      },
+      {
+        key: 'tall700',
+        title: 'Ly PP Nắp Tim 700ml',
+        badge: 'Nắp Nút Tim • Sang Trọng',
+        desc: 'Thiết kế nắp tim nút chốt hiện đại, tiện lợi thưởng thức macchiato và foam kem cheese trực tiếp.',
+        specs: '<div class="spec-item"><span class="spec-lbl">Miệng</span><span class="spec-val">Ø90mm</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Chiều cao</span><span class="spec-val">178mm</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Đáy ly</span><span class="spec-val">Ø56mm</span></div>',
+        priceVal: '850đ',
+        unit: '/ cái',
+        price: 'Từ 850đ/cái',
+        img: '../assets/image/real-cup-tall700.jpg',
+        zaloMsg: 'Chào Thanh Phát, tôi muốn đặt in ly PP nắp tim 700ml'
+      },
+      {
+        key: 'flat500',
+        title: 'Ly PP Đáy Bằng 500ml',
+        badge: 'Đáy Bằng • Chuyên Dập Màng',
+        desc: 'Thân dày cứng cáp, mép miệng chuẩn xác ép dính màng nilon chắc chắn cho quán take-away.',
+        specs: '<div class="spec-item"><span class="spec-lbl">Miệng</span><span class="spec-val">Ø95mm</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Chiều cao</span><span class="spec-val">128mm</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Đáy ly</span><span class="spec-val">Ø58mm</span></div>',
+        priceVal: '650đ',
+        unit: '/ cái',
+        price: 'Từ 650đ/cái',
+        img: '../assets/image/real-cup-flat500.jpg',
+        zaloMsg: 'Chào Thanh Phát, tôi muốn đặt in ly PP 500ml đáy bằng'
+      },
+      {
+        key: 'pet700',
+        title: 'Ly PET Trong Suốt 700ml',
+        badge: 'Nhựa PET Pha Lê • Đồ Lạnh',
+        desc: 'Độ trong suốt quang học cao như pha lê, làm nổi bật sắc màu tươi sáng của trà trái cây, cold brew.',
+        specs: '<div class="spec-item"><span class="spec-lbl">Miệng</span><span class="spec-val">Ø98mm</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Chiều cao</span><span class="spec-val">155mm</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Đáy ly</span><span class="spec-val">Ø62mm</span></div>',
+        priceVal: '820đ',
+        unit: '/ cái',
+        price: 'Từ 820đ/cái',
+        img: '../assets/image/real-cup-pet700.jpg',
+        zaloMsg: 'Chào Thanh Phát, tôi muốn đặt in ly PET 700ml'
+      },
+      {
+        key: 'paper',
+        title: 'Ly & Tô Giấy F&B',
+        badge: 'Bột Giấy Tự Nhiên • PE Kép',
+        desc: 'Khả năng giữ nhiệt an toàn cho cả đồ uống nóng & lạnh, in ấn sắc nét, thân thiện môi trường.',
+        specs: '<div class="spec-item"><span class="spec-lbl">Dung tích</span><span class="spec-val">360-650ml</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Cấu tạo</span><span class="spec-val">2 Lớp PE</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Màu in</span><span class="spec-val">1 - 4 Màu</span></div>',
+        priceVal: '650đ',
+        unit: '/ cái',
+        price: 'Từ 650đ/cái',
+        img: '../assets/image/real-cup-paper.jpg',
+        zaloMsg: 'Chào Thanh Phát, tôi muốn đặt in ly giấy F&B'
+      },
+      {
+        key: 'film',
+        title: 'Cuộn Màng Ép Miệng Ly',
+        badge: 'Màng Ép Nhiệt • Kháng Rò Rỉ',
+        desc: 'Bám dính nhiệt tuyệt đối với miệng ly PP Ø90 - Ø95, chống trào đổ hiệu quả khi shipper giao hàng.',
+        specs: '<div class="spec-item"><span class="spec-lbl">Quy cách</span><span class="spec-val">2.400 nắp</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Độ dày</span><span class="spec-val">Chuẩn F&B</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Màu in</span><span class="spec-val">Theo mẫu</span></div>',
+        priceVal: '160.000đ',
+        unit: '/ cuộn',
+        price: 'Từ 160k/cuộn',
+        img: '../assets/image/real-cup-film.jpg',
+        zaloMsg: 'Chào Thanh Phát, tôi muốn đặt in màng ép cuộn'
+      },
+      {
+        key: 'bag',
+        title: 'Túi Takeaway 1 - 2 Ly',
+        badge: 'PE / PP Dẻo • In Thương Hiệu',
+        desc: 'Túi hột xoài, túi chữ T hoặc zipper chuyên dụng, dẻo dai chịu lực tốt, đồng bộ nhận diện quán.',
+        specs: '<div class="spec-item"><span class="spec-lbl">Sức chứa</span><span class="spec-val">1 - 2 Ly</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Định lượng</span><span class="spec-val">~120 túi/kg</span></div><div class="spec-sep"></div><div class="spec-item"><span class="spec-lbl">Chất liệu</span><span class="spec-val">PE / PP Dẻo</span></div>',
+        priceVal: '42.000đ',
+        unit: '/ kg',
+        price: 'Từ 42k/kg',
+        img: '../assets/image/real-cup-bag.jpg',
+        zaloMsg: 'Chào Thanh Phát, tôi muốn đặt in túi takeaway'
+      }
+    ];
+
+    const TOTAL_ITEMS = plantsCupCatalog.length; // 10
+    const CARD_ITEM_WIDTH = 171; // 155px width + 16px gap
+    let virtualIndex = TOTAL_ITEMS; // Thẻ đang preview lớn (bắt đầu ở index 10: PP 700ml)
+    let isSwapping = false;
+
+    // Khởi tạo hàng thẻ nhỏ lặp lại 3 chu kỳ (Tổng cộng 30 thẻ)
+    // Thẻ đầu tiên nhìn thấy luôn là THẺ KẾ TIẾP (virtualIndex + 1)
+    function initInfiniteTrack() {
+      const track = document.getElementById('miniCardsTrack');
+      if (!track) return;
+      track.innerHTML = '';
+
+      for (let cycle = 0; cycle < 3; cycle++) {
+        plantsCupCatalog.forEach((item, realIdx) => {
+          const vIdx = cycle * TOTAL_ITEMS + realIdx;
+          const cardEl = document.createElement('div');
+          cardEl.className = 'mini-cup-card';
+          cardEl.id = `miniCard-v-${vIdx}`;
+          cardEl.setAttribute('data-vindex', vIdx);
+          cardEl.setAttribute('data-realindex', realIdx);
+          cardEl.onclick = function () {
+            selectInfiniteItem(vIdx, this, 0);
+          };
+
+          cardEl.innerHTML = `
+            <div class="mini-cup-img-box">
+              <img src="${item.img}" alt="${item.title}" class="mini-cup-img">
+            </div>
+            <div class="mini-card-text-wrap">
+              <div class="mini-cup-title">${item.title}</div>
+              <div class="mini-cup-price">${item.price}</div>
+            </div>
+          `;
+
+          track.appendChild(cardEl);
+        });
+      }
+
+      // Track dịch chuyển để thẻ đầu tiên hiển thị là THẺ KẾ TIẾP (virtualIndex + 1)
+      track.style.transition = 'none';
+      track.style.transform = `translateX(-${(virtualIndex + 1) * CARD_ITEM_WIDTH}px)`;
+    }
+
+    // Chọn một thẻ trong băng chuyền với hỗ trợ ĐẢO CHIỀU CHUYỂN ĐỘNG (Bi-directional)
+    window.selectInfiniteItem = function (targetVIdx, clickedEl, forcedDirection) {
+      if (isSwapping || targetVIdx === virtualIndex) return;
+      isSwapping = true;
+
+      const track = document.getElementById('miniCardsTrack');
+      const anchor = document.getElementById('featuredStageAnchor');
+      const oldCard = document.getElementById('featuredCupCard');
+
+      // Xác định hướng di chuyển: -1 là LÙI LẠI (bấm <), 1 là TIẾN TỚI (bấm > hoặc click thẻ kế tiếp bên phải)
+      let direction = forcedDirection || (targetVIdx < virtualIndex ? -1 : 1);
+
+      const prevVIdx = virtualIndex;
+      virtualIndex = targetVIdx;
+      const realIndex = ((virtualIndex % TOTAL_ITEMS) + TOTAL_ITEMS) % TOTAL_ITEMS;
+      const targetData = plantsCupCatalog[realIndex];
+
+      const anchorRect = anchor.getBoundingClientRect();
+      const viewport = document.querySelector('.mini-cards-viewport');
+      const vpRect = viewport ? viewport.getBoundingClientRect() : { left: anchorRect.right + 40, top: anchorRect.top + 200 };
+
+      // =========================================================================
+      // TRƯỜNG HỢP 1: BẤM NGƯỢC LẠI (direction === -1)
+      // - Thẻ to hiện tại THU NHỎ LẠI và lướt bay về vị trí đầu tiên của hàng thẻ nhỏ bên phải (thẻ kế tiếp)
+      // - Thẻ vừa ẩn qua bên trái TRẢ NGƯỢC LẠI vị trí preview to lên!
+      // - Băng chuyền lùa sang phải
+      // =========================================================================
+      if (direction === -1) {
+        // 1. LÙA BĂNG CHUYỀN SANG PHẢI để đưa thẻ kế tiếp mới vào vị trí
+        track.style.transition = 'transform 0.46s cubic-bezier(0.22, 1, 0.36, 1)';
+        track.style.transform = `translateX(-${(virtualIndex + 1) * CARD_ITEM_WIDTH}px)`;
+
+        // A. Thẻ to cũ: Thu nhỏ lại và lướt bay về vị trí đầu tiên của hàng thẻ nhỏ bên phải
+        if (oldCard) {
+          const destLeft = vpRect.left + 4;
+          const destTop = vpRect.top + 6;
+          const dX = destLeft - anchorRect.left;
+          const dY = destTop - anchorRect.top;
+          const sX = 155 / anchorRect.width;
+          const sY = 200 / anchorRect.height;
+
+          oldCard.style.transition = 'all 0.46s cubic-bezier(0.25, 0.8, 0.25, 1)';
+          oldCard.style.transform = `translate(${dX}px, ${dY}px) scale(${sX}, ${sY})`;
+          oldCard.style.opacity = '0';
+          oldCard.style.filter = 'blur(4px)';
+          oldCard.style.pointerEvents = 'none';
+          oldCard.style.zIndex = '1';
+        }
+
+        // B. Thẻ mới: Xuất phát từ bên ngoài mép trái (-120%) và lướt to dần vào vị trí preview
+        const newCard = document.createElement('div');
+        newCard.className = 'featured-cup-card';
+        newCard.id = 'featuredCupCardNew';
+        newCard.innerHTML = `
+          <div class="preview-slide-viewport">
+            <img src="${targetData.img}" alt="${targetData.title}" class="preview-cup-img">
+            <div class="preview-pedestal-shadow"></div>
+          </div>
+          <div class="featured-card-body">
+            <span class="featured-badge-pill">${targetData.badge}</span>
+            <h3 class="featured-card-title">${targetData.title}</h3>
+            <p class="featured-card-desc">${targetData.desc}</p>
+            <div class="featured-specs-bar">${targetData.specs}</div>
+            <div class="featured-price-box">
+              <span class="price-prefix">Giá in chỉ từ</span>
+              <span class="price-num">${targetData.priceVal}</span>
+              <span class="price-unit">${targetData.unit}</span>
+            </div>
+            <a href="https://zalo.me/0966767731?text=${encodeURIComponent(targetData.zaloMsg)}" target="_blank" class="btn-featured-zalo">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.38 5.07L2 22l5.07-1.38C8.54 21.5 10.22 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z" />
+              </svg>
+              <span>Nhận Báo Giá & Mẫu Thử Zalo</span>
+            </a>
+          </div>
+        `;
+
+        newCard.style.transform = 'translateX(-120%) scale(0.85)';
+        newCard.style.opacity = '0';
+        newCard.style.filter = 'blur(6px)';
+        newCard.style.zIndex = '5';
+        anchor.appendChild(newCard);
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            newCard.style.transition = 'transform 0.46s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.36s ease, filter 0.36s ease, box-shadow 0.46s ease';
+            newCard.style.transform = 'translate(0px, 0px) scale(1, 1)';
+            newCard.style.opacity = '1';
+            newCard.style.filter = 'blur(0)';
+            newCard.style.boxShadow = '0 20px 45px -8px rgba(15, 39, 68, 0.09)';
+          });
+        });
+      }
+
+      // =========================================================================
+      // TRƯỜNG HỢP 2: BẤM TIẾN TỚI (direction === 1)
+      // - Thẻ to cũ lướt bay qua mép trái (-120%).
+      // - Thẻ mới (thẻ kế tiếp được click) lướt bay từ hàng nhỏ sang trái phóng to thế chỗ!
+      // - Băng chuyền lùa sang trái đưa thẻ tiếp sau lên đầu hàng
+      // =========================================================================
+      else {
+        // A. Thẻ to cũ: Lướt bay qua bên trái (-120%)
+        if (oldCard) {
+          oldCard.classList.add('slide-leave-left');
+        }
+
+        // B. Thẻ mới: Xuất phát từ vị trí thẻ nhỏ và bay sang phóng to thế chỗ
+        const cardSource = clickedEl || document.getElementById(`miniCard-v-${virtualIndex}`);
+        const startRect = cardSource ? cardSource.getBoundingClientRect() : { left: vpRect.left + 4, top: vpRect.top + 6, width: 155, height: 200 };
+        const deltaX = startRect.left - anchorRect.left;
+        const deltaY = startRect.top - anchorRect.top;
+        const scaleX = startRect.width / anchorRect.width;
+        const scaleY = startRect.height / anchorRect.height;
+
+        // LÙA BĂNG CHUYỀN SANG TRÁI
+        track.style.transition = 'transform 0.46s cubic-bezier(0.22, 1, 0.36, 1)';
+        track.style.transform = `translateX(-${(virtualIndex + 1) * CARD_ITEM_WIDTH}px)`;
+
+        const newCard = document.createElement('div');
+        newCard.className = 'featured-cup-card';
+        newCard.id = 'featuredCupCardNew';
+        newCard.innerHTML = `
+          <div class="preview-slide-viewport">
+            <img src="${targetData.img}" alt="${targetData.title}" class="preview-cup-img">
+            <div class="preview-pedestal-shadow"></div>
+          </div>
+          <div class="featured-card-body">
+            <span class="featured-badge-pill">${targetData.badge}</span>
+            <h3 class="featured-card-title">${targetData.title}</h3>
+            <p class="featured-card-desc">${targetData.desc}</p>
+            <div class="featured-specs-bar">${targetData.specs}</div>
+            <div class="featured-price-box">
+              <span class="price-prefix">Giá in chỉ từ</span>
+              <span class="price-num">${targetData.priceVal}</span>
+              <span class="price-unit">${targetData.unit}</span>
+            </div>
+            <a href="https://zalo.me/0966767731?text=${encodeURIComponent(targetData.zaloMsg)}" target="_blank" class="btn-featured-zalo">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.38 5.07L2 22l5.07-1.38C8.54 21.5 10.22 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z" />
+              </svg>
+              <span>Nhận Báo Giá & Mẫu Thử Zalo</span>
+            </a>
+          </div>
+        `;
+
+        newCard.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(${scaleX}, ${scaleY})`;
+        newCard.style.opacity = '0.9';
+        newCard.style.zIndex = '5';
+        anchor.appendChild(newCard);
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            newCard.style.transition = 'transform 0.46s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.36s ease, box-shadow 0.46s ease';
+            newCard.style.transform = 'translate(0px, 0px) scale(1, 1)';
+            newCard.style.opacity = '1';
+            newCard.style.boxShadow = '0 20px 45px -8px rgba(15, 39, 68, 0.09)';
+          });
+        });
+      }
+
+      // 4. DỌN DẸP DOM & RESET TÀNG HÌNH VÒNG LẶP VÔ TẬN (480ms)
+      setTimeout(() => {
+        if (oldCard && oldCard.parentElement) {
+          oldCard.remove();
+        }
+        const activeNewCard = document.getElementById('featuredCupCardNew');
+        if (activeNewCard) {
+          activeNewCard.id = 'featuredCupCard';
+          activeNewCard.classList.add('current');
+          activeNewCard.style.transform = '';
+          activeNewCard.style.transition = '';
+          activeNewCard.style.zIndex = '';
+        }
+
+        // Reset tàng hình seamless khi đi quá chu kỳ
+        if (virtualIndex >= TOTAL_ITEMS * 2) {
+          virtualIndex -= TOTAL_ITEMS;
+          track.style.transition = 'none';
+          track.style.transform = `translateX(-${(virtualIndex + 1) * CARD_ITEM_WIDTH}px)`;
+        } else if (virtualIndex < TOTAL_ITEMS) {
+          virtualIndex += TOTAL_ITEMS;
+          track.style.transition = 'none';
+          track.style.transform = `translateX(-${(virtualIndex + 1) * CARD_ITEM_WIDTH}px)`;
+        }
+
+        isSwapping = false;
+      }, 480);
+    };
+
+    window.shiftConveyor = function (direction) {
+      if (isSwapping) return;
+      const nextVIdx = virtualIndex + direction;
+      // Khi bấm next (1): thẻ kế tiếp chính là thẻ đầu tiên đang nhìn thấy trong hàng nhỏ (virtualIndex + 1)
+      const targetCard = document.getElementById(`miniCard-v-${nextVIdx}`);
+      selectInfiniteItem(nextVIdx, targetCard, direction);
+    };
+
+    // Khởi tạo vòng lặp vô tận khi trang load
+    document.addEventListener('DOMContentLoaded', initInfiniteTrack);
+    window.addEventListener('load', initInfiniteTrack);
+  </script>
+</body>
+
+</html>
