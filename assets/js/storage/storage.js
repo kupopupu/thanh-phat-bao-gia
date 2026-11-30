@@ -302,10 +302,11 @@ async function initApiSync() {
         await Promise.all([
             fetchProductsFromAPI(),
             fetchCustomersFromAPI(),
-            fetchNextQuoteId(),
         ]);
-        if (typeof updateQuoteDisplay === 'function') updateQuoteDisplay();
-        if (typeof updateWarehouseBadge === 'function') updateWarehouseBadge();
+        // Tải badge kho ngầm sau khi UI chính đã tải xong
+        setTimeout(() => {
+            if (typeof updateWarehouseBadge === 'function') updateWarehouseBadge();
+        }, 300);
     } catch (e) {
         console.error('[DB] initApiSync error:', e);
         if (typeof showNotification === 'function') {
