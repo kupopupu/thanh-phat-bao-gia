@@ -318,8 +318,84 @@
         }
 
         const fillCls = pageItems.length >= 10 ? ' table-fill-rows' : '';
+
+        let cardsHtml = '';
+        if (!pageItems.length) {
+            cardsHtml = `<div class="wh-empty-mobile" style="text-align:center;padding:48px 16px;color:var(--text-muted);background:var(--bg-surface);border:1px dashed var(--border);border-radius:var(--radius-md);">Không có mặt hàng nào phù hợp với điều kiện lọc.</div>`;
+        } else {
+            cardsHtml = pageItems.map((it, i) => {
+                const statusCls = it.status === 'DEFICIT' ? 'status-deficit' : (it.status === 'LOW' ? 'status-low' : 'status-safe');
+                let badge = '<span class="wh-badge success">Đủ hàng</span>';
+                if (it.status === 'DEFICIT') badge = `<span class="wh-badge danger">Cần nhập</span>`;
+                else if (it.status === 'LOW') badge = `<span class="wh-badge warning">Sắp hết</span>`;
+
+                const reservedCell = it.reserved > 0
+                    ? `<button type="button" class="wh-reserved-link" title="Bấm xem ${it.reservedOrders} đơn đang giữ hàng" onclick="window.openReservedOrdersModal(${it.productId || 'null'}, '${escAttr(it.name)}')">${fmtNum(it.reserved)} <span style="font-size:10px;font-weight:500;">(${it.reservedOrders} đơn)</span></button>`
+                    : `<span class="td-muted">0</span>`;
+
+                const availHtml = it.available < 0
+                    ? `<span style="color:var(--danger);font-weight:800;">${fmtNum(it.available)}</span>`
+                    : `<span class="td-strong">${fmtNum(it.available)}</span>`;
+
+                const priceHtml = _renderCostCellHtml(it);
+
+                return `<div class="wh-mobile-card ${statusCls}">
+                    <div class="wh-mc-head">
+                        <div class="wh-mc-head-left">
+                            <span class="wh-mc-idx">#${startIdx + i + 1}</span>
+                            <span class="wh-mc-code">${esc(it.code || '—')}</span>
+                        </div>
+                        <div class="wh-mc-head-right">
+                            ${badge}
+                        </div>
+                    </div>
+
+                    <div class="wh-mc-title-row">
+                        <div class="wh-mc-name">${esc(it.name)}</div>
+                        <span class="wh-mc-unit">${esc(it.unit)}</span>
+                    </div>
+                    ${it.minStock > 0 ? `<div class="wh-mc-subinfo">Tồn tối thiểu: <strong>${fmtNum(it.minStock)}</strong> ${esc(it.unit)}</div>` : ''}
+
+                    <div class="wh-mc-grid">
+                        <div class="wh-mc-field">
+                            <span class="wh-mc-field-lbl">Đơn giá nhập</span>
+                            <div class="wh-mc-field-val">${priceHtml}</div>
+                        </div>
+                        <div class="wh-mc-field">
+                            <span class="wh-mc-field-lbl">Tồn thực tế</span>
+                            <div class="wh-mc-field-val td-strong">
+                                ${fmtNum(it.onHand)}
+                                ${it.stockValue > 0 ? `<div class="wh-mc-subval">${fmtMoney(it.stockValue)}</div>` : ''}
+                            </div>
+                        </div>
+                        <div class="wh-mc-field">
+                            <span class="wh-mc-field-lbl">Đang giữ</span>
+                            <div class="wh-mc-field-val">${reservedCell}</div>
+                        </div>
+                        <div class="wh-mc-field">
+                            <span class="wh-mc-field-lbl">Khả dụng</span>
+                            <div class="wh-mc-field-val">${availHtml}</div>
+                        </div>
+                    </div>
+
+                    ${it.restockEst > 0 ? `
+                    <div class="wh-mc-restock-strip">
+                        <span class="wh-mc-restock-lbl">Tiền cần nhập (${fmtNum(it.reserved - it.onHand)} ${esc(it.unit)}):</span>
+                        <strong class="wh-mc-restock-val">${fmtMoney(it.restockEst)}</strong>
+                    </div>` : ''}
+
+                    <div class="wh-mc-actions">
+                        <button type="button" class="wh-mc-btn-stock" onclick="window.openQuickStockIn(${it.productId || 'null'}, '${escAttr(it.name)}', '${escAttr(it.unit)}', ${it.onHand}, ${it.costPrice}, '${escAttr(it.code)}')">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                            <span>Nhập kho</span>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
         area.innerHTML = `
-            <div class="table-scroll-wrap">
+            <div class="table-scroll-wrap wh-desktop-table">
                 <table class="pl-table wh-table${fillCls}" style="table-layout:fixed;width:100%;min-width:1100px;">
                     <thead><tr>
                         <th style="width:3%;text-align:center;">#</th>
@@ -337,6 +413,11 @@
                     <tbody>${tbodyHtml}</tbody>
                 </table>
             </div>
+
+            <div class="wh-mobile-cards">
+                ${cardsHtml}
+            </div>
+
             <div class="ql-pager">
                 <div class="ql-pager-left">
                     ${totalItems > 0 ? `Hiển thị <strong>${startIdx + 1}–${Math.min(startIdx + pageItems.length, totalItems)}</strong> trên tổng <strong>${totalItems}</strong> mặt hàng` : 'Không có dữ liệu'}
@@ -504,8 +585,57 @@
                 </tr>`;
             }).join('');
 
+        let movCardsHtml = '';
+        if (!list.length) {
+            movCardsHtml = `<div class="wh-empty-mobile" style="text-align:center;padding:48px 16px;color:var(--text-muted);background:var(--bg-surface);border:1px dashed var(--border);border-radius:var(--radius-md);">Chưa có lịch sử giao dịch kho nào.</div>`;
+        } else {
+            movCardsHtml = list.map(m => {
+                const tm = typeMeta[m.movementType] || { label: m.movementType, cls: 'neutral' };
+                const dt = m.createdAt ? new Date(m.createdAt).toLocaleString('vi-VN', { hour12: false }) : '—';
+                const sign = m.qtyChange > 0 ? '+' : '';
+                const qtyColor = m.qtyChange > 0 ? '#10b981' : (m.qtyChange < 0 ? '#ef4444' : 'var(--text-muted)');
+                return `<div class="wh-mobile-card wh-mov-card">
+                    <div class="wh-mc-head">
+                        <div class="wh-mc-head-left">
+                            <span class="wh-mc-date">${dt}</span>
+                            ${m.productCode ? `<span class="wh-mc-code">${esc(m.productCode)}</span>` : ''}
+                        </div>
+                        <div class="wh-mc-head-right">
+                            <span class="wh-badge ${tm.cls}">${tm.label}</span>
+                        </div>
+                    </div>
+                    <div class="wh-mc-title-row">
+                        <div class="wh-mc-name">${esc(m.productName)}</div>
+                    </div>
+                    <div class="wh-mc-grid">
+                        <div class="wh-mc-field">
+                            <span class="wh-mc-field-lbl">Số lượng đổi</span>
+                            <div class="wh-mc-field-val" style="font-weight:800;color:${qtyColor};">${sign}${fmtNum(m.qtyChange)} <span style="font-size:11px;font-weight:500;color:var(--text-muted);">${esc(m.unit)}</span></div>
+                        </div>
+                        <div class="wh-mc-field">
+                            <span class="wh-mc-field-lbl">Tồn sau GD</span>
+                            <div class="wh-mc-field-val td-strong">${fmtNum(m.balanceAfter)}</div>
+                        </div>
+                        <div class="wh-mc-field">
+                            <span class="wh-mc-field-lbl">Đơn giá nhập</span>
+                            <div class="wh-mc-field-val">${m.unitCost > 0 ? fmtMoney(m.unitCost) : '—'}</div>
+                        </div>
+                        <div class="wh-mc-field">
+                            <span class="wh-mc-field-lbl">Thành tiền</span>
+                            <div class="wh-mc-field-val td-strong">${m.totalCost > 0 ? fmtMoney(m.totalCost) : '—'}</div>
+                        </div>
+                    </div>
+                    ${(m.note || m.quoteId) ? `
+                    <div class="wh-mc-note">
+                        ${m.quoteId ? `<strong class="td-code" style="margin-right:4px;">${esc(m.quoteId)}</strong>` : ''}
+                        <span>${esc(m.note || '')}</span>
+                    </div>` : ''}
+                </div>`;
+            }).join('');
+        }
+
         area.innerHTML = `
-            <div class="table-scroll-wrap">
+            <div class="table-scroll-wrap wh-desktop-table">
                 <table class="pl-table">
                     <thead><tr>
                         <th style="width:136px;">Thời gian</th>
@@ -521,6 +651,11 @@
                     <tbody>${rowsHtml}</tbody>
                 </table>
             </div>
+
+            <div class="wh-mobile-cards">
+                ${movCardsHtml}
+            </div>
+
             <div class="ql-pager">
                 <div class="ql-pager-left">Tổng <strong>${pg.total}</strong> bút toán kho trên Neon DB</div>
                 <div class="ql-pager-right">

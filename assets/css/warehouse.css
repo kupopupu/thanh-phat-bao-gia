@@ -815,20 +815,444 @@ body.dark-mode .wh-stock-mode-opt.active {
     border-top: 1px solid var(--border-light);
 }
 
+.wh-desktop-table {
+    display: block;
+}
+
+.wh-mobile-cards {
+    display: none;
+}
+
 /* ── Mobile Responsive ── */
 @media (max-width: 768px) {
     #warehousePage {
         height: auto !important;
         overflow: visible !important;
-        padding: 10px 12px !important;
+        padding: 8px 10px 80px 10px !important;
+        gap: 8px !important;
     }
 
+    /* 1. Topbar & Sub-tabs Mobile */
+    .wh-topbar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        padding-bottom: 6px !important;
+    }
+
+    .wh-topbar .page-title-group {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .wh-topbar-right {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+
+    .wh-subtabs {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        width: 100% !important;
+        gap: 4px !important;
+        padding: 3px !important;
+    }
+
+    .wh-subtab-btn {
+        text-align: center !important;
+        padding: 7px 8px !important;
+        font-size: 12px !important;
+    }
+
+    .wh-topbar-right .btn,
+    .wh-topbar-right .btn-primary,
+    .wh-topbar-right .btn-secondary {
+        width: 100% !important;
+        height: 38px !important;
+        justify-content: center !important;
+        font-size: 12.5px !important;
+    }
+
+    /* 2. 4 Thẻ KPI 2x2 Cân đối */
     .wh-stats-bar {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 6px !important;
+    }
+
+    .wh-metric-card {
+        padding: 8px 10px !important;
+        min-height: 58px !important;
+        gap: 6px !important;
+    }
+
+    .wh-mc-icon {
+        width: 28px !important;
+        height: 28px !important;
+    }
+
+    .wh-mc-label {
+        font-size: 10.5px !important;
+    }
+
+    .wh-mc-val {
+        font-size: 14.5px !important;
+    }
+
+    .wh-mc-sub {
+        font-size: 9.5px !important;
+    }
+
+    /* 3. Toolbar: Tìm kiếm full-width & Bộ lọc cuộn ngang */
+    #whToolbar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        margin-bottom: 6px !important;
+    }
+
+    #whToolbar .main-search-bar {
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    #whToolbar .main-search-bar input {
+        height: 38px !important;
+        font-size: 13.5px !important;
+    }
+
+    #whToolbar > div:last-child {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding-bottom: 4px !important;
+        scrollbar-width: none;
+    }
+
+    #whToolbar > div:last-child::-webkit-scrollbar {
+        display: none;
+    }
+
+    #whFilterPills {
+        display: flex !important;
+        gap: 5px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .filter-pill {
+        padding: 5px 10px !important;
+        font-size: 11.5px !important;
+        white-space: nowrap !important;
+    }
+
+    .wh-btn-danger-sm {
+        white-space: nowrap !important;
+        padding: 5px 9px !important;
+        font-size: 11.5px !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* 4. Chuyển đổi Bảng sang Card View */
+    .wh-desktop-table {
+        display: none !important;
+    }
+
+    .wh-mobile-cards {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+
+    /* Thẻ Sản phẩm Kho */
+    .wh-mobile-card {
+        background: #0d2137;
+        border: 1px solid #1a385c;
+        border-radius: 12px;
+        padding: 11px 13px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        position: relative;
+        box-sizing: border-box;
+    }
+
+    body:not(.dark-mode) .wh-mobile-card {
+        background: #ffffff;
+        border-color: #e2e8f0;
+        box-shadow: 0 2px 10px rgba(11, 37, 69, 0.06);
+    }
+
+    .wh-mobile-card.status-deficit {
+        border-left: 3.5px solid #ef4444 !important;
+    }
+
+    .wh-mobile-card.status-low {
+        border-left: 3.5px solid #f59e0b !important;
+    }
+
+    .wh-mobile-card.status-safe {
+        border-left: 3.5px solid #10b981 !important;
+    }
+
+    /* Head: #, Mã SP & Badge trạng thái */
+    .wh-mc-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .wh-mc-head-left {
+        display: flex;
+        align-items: center;
         gap: 6px;
     }
 
-    .wh-table-wrap {
-        overflow: visible;
+    .wh-mc-idx {
+        font-size: 11px;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .wh-mc-code {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #38bdf8;
+        padding: 2px 6px;
+        border-radius: 5px;
+        background: rgba(56, 189, 248, 0.12);
+        border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    body:not(.dark-mode) .wh-mc-code {
+        color: #0284c7;
+        background: rgba(2, 132, 199, 0.08);
+        border-color: rgba(2, 132, 199, 0.2);
+    }
+
+    .wh-mc-head-right .wh-badge {
+        font-size: 11px;
+        padding: 3px 8px;
+    }
+
+    /* Tên SP + ĐVT */
+    .wh-mc-title-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .wh-mc-name {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--navy-900);
+        line-height: 1.35;
+        flex: 1;
+    }
+
+    body.dark-mode .wh-mc-name {
+        color: #f8fafc;
+    }
+
+    .wh-mc-unit {
+        font-size: 11.5px;
+        color: var(--text-muted);
+        background: var(--pastel-100);
+        border: 1px solid var(--border);
+        padding: 1px 7px;
+        border-radius: 4px;
+        white-space: nowrap;
+        font-weight: 600;
+    }
+
+    .wh-mc-subinfo {
+        font-size: 11px;
+        color: var(--text-muted);
+    }
+
+    /* Grid 4 chỉ số kho */
+    .wh-mc-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px 10px;
+        background: var(--pastel-50);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 8px 10px;
+    }
+
+    body.dark-mode .wh-mc-grid {
+        background: rgba(16, 35, 59, 0.6);
+        border-color: rgba(37, 75, 120, 0.4);
+    }
+
+    .wh-mc-field {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .wh-mc-field-lbl {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .wh-mc-field-val {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--navy-900);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: wrap;
+    }
+
+    body.dark-mode .wh-mc-field-val {
+        color: #f8fafc;
+    }
+
+    .wh-mc-subval {
+        font-size: 10.5px;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    /* Strip cảnh báo tiền cần nhập */
+    .wh-mc-restock-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        background: rgba(239, 68, 68, 0.08);
+        border: 1px dashed rgba(239, 68, 68, 0.3);
+        border-radius: var(--radius-sm);
+        padding: 6px 10px;
+    }
+
+    .wh-mc-restock-lbl {
+        font-size: 11.5px;
+        color: #ef4444;
+        font-weight: 600;
+    }
+
+    .wh-mc-restock-val {
+        font-size: 13.5px;
+        color: #ef4444;
+        font-weight: 800;
+    }
+
+    /* Nút Nhập kho to rõ trên Mobile */
+    .wh-mc-actions {
+        display: flex;
+        margin-top: 2px;
+    }
+
+    .wh-mc-btn-stock {
+        width: 100%;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+        border: 1px solid #38bdf8;
+        border-radius: var(--radius-sm);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
+    }
+
+    .wh-mc-btn-stock:active {
+        transform: scale(0.98);
+        background: #0284c7;
+    }
+
+    /* Lịch sử giao dịch kho Mobile card */
+    .wh-mov-card .wh-card-date {
+        font-size: 11px;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .wh-mc-note {
+        font-size: 11.5px;
+        color: var(--text-muted);
+        background: var(--pastel-50);
+        padding: 5px 8px;
+        border-radius: 4px;
+        line-height: 1.35;
+    }
+
+    /* 5. Phân trang Mobile */
+    .ql-pager {
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 8px !important;
+        padding: 10px 0 !important;
+    }
+
+    .ql-pager-left {
+        font-size: 11.5px !important;
+        text-align: center !important;
+    }
+
+    .ql-pager-right {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+
+    /* 6. Modals trên Mobile */
+    .wh-modal-overlay {
+        padding: 10px !important;
+        align-items: center !important;
+    }
+
+    .wh-modal-dialog,
+    .wh-modal-dialog-full,
+    .wh-modal-dialog-quick {
+        width: 100% !important;
+        max-width: 95vw !important;
+        max-height: 90vh !important;
+        padding: 14px 16px !important;
+        border-radius: 14px !important;
+        margin: auto !important;
+    }
+
+    .wh-modal-dialog-full .wh-form-grid {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+    }
+
+    .wh-modal-dialog-quick input,
+    .wh-modal-dialog-full input,
+    .wh-modal-dialog-full select {
+        height: 42px !important;
+        font-size: 15px !important;
+    }
+
+    .wh-modal-actions button {
+        height: 42px !important;
+        padding: 0 16px !important;
+        font-size: 13.5px !important;
+        font-weight: 700 !important;
+        flex: 1 !important;
+        justify-content: center !important;
     }
 }
