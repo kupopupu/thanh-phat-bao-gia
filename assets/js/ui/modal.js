@@ -449,6 +449,5 @@ async function previewSavedQuote(quoteId) {
 async function exportJPGSavedQuote(quoteId) {
     const q = await loadQuoteIntoForm(quoteId, true);
     if (!q) return;
-    if (typeof exportQuoteAsJPG === 'function') exportQuoteAsJPG();
-    window._quoteExportCtx = null;
+    if (typeof exportQuoteAsJPG === 'function') await exportQuoteAsJPG();
 }

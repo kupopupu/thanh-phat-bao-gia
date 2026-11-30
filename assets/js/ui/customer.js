@@ -114,22 +114,35 @@ function handleUnitChange(input) {
 
 // ── Điểm tích lũy (đọc trực tiếp từ SQL aggregated availablePts) ────────────
 let _currentCustomerPoints = 0;
+window._currentCustomerPoints = 0;
 
-function _updatePointsDisplay(phone) {
+function _updatePointsDisplay(phone, directPoints) {
     const bar   = document.getElementById('customerPointsBar');
     const valEl = document.getElementById('pointsDisplayVal');
     const badge = document.getElementById('pointsAppliedBadge');
     if (!bar) return;
 
     const ph = (phone || '').trim();
-    if (!ph) {
+    if (!ph && (directPoints == null || directPoints === '')) {
         bar.style.display = 'none';
         _currentCustomerPoints = 0;
+        window._currentCustomerPoints = 0;
         return;
     }
 
-    const found = (window.savedCustomersList || []).find(c => (c.phone || '').trim() === ph);
-    let pts = found ? (Number(found.availablePts) || 0) : 0;
+    let pts = 0;
+    if (typeof directPoints === 'number' && !isNaN(directPoints)) {
+        pts = directPoints;
+    } else {
+        const found = (window.savedCustomersList || []).find(c => (c.phone || '').trim() === ph);
+        if (found && found.availablePts != null) {
+            pts = Number(found.availablePts) || 0;
+        } else if (window._editingQuoteCustomerPoints != null) {
+            pts = Number(window._editingQuoteCustomerPoints) || 0;
+        } else if (window._quoteExportCtx && window._quoteExportCtx.customerPoints != null) {
+            pts = Number(window._quoteExportCtx.customerPoints) || 0;
+        }
+    }
 
     // Nếu đang sửa đơn có sử dụng điểm, cộng trả tạm điểm của chính đơn đó vào khả dụng
     if (window.editingQuoteId && window._editingQuotePointsUsed > 0) {
@@ -137,6 +150,7 @@ function _updatePointsDisplay(phone) {
     }
 
     _currentCustomerPoints = Math.max(0, pts);
+    window._currentCustomerPoints = _currentCustomerPoints;
     if (valEl) valEl.textContent = _currentCustomerPoints.toLocaleString('vi-VN');
     if (badge) badge.style.display = 'none';
     bar.style.display = 'flex';

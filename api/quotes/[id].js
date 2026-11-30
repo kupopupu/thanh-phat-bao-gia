@@ -15,12 +15,29 @@ module.exports = async function handler(req, res) {
     const pool = getPool();
 
     try {
-        // ── GET: Chi tiết 1 báo giá kèm quote_items ──────────────────────────
+        // ── GET: Chi tiết 1 báo giá kèm quote_items & điểm tích lũy ────────
         if (req.method === 'GET') {
             const qRes = await pool.query(
-                `SELECT qt.*, c.code AS customer_code, c.name AS customer_name, c.phone AS customer_phone, c.address AS customer_address
+                `SELECT
+                    qt.*,
+                    c.code    AS customer_code,
+                    c.name    AS customer_name,
+                    c.phone   AS customer_phone,
+                    c.address AS customer_address,
+                    COALESCE(pts.avail_pts, 0) AS customer_points
                  FROM quotes qt
                  LEFT JOIN customers c ON c.id = qt.customer_id
+                 LEFT JOIN (
+                     SELECT
+                         customer_id,
+                         GREATEST(0,
+                             COALESCE(SUM(FLOOR(total / 200000.0)) FILTER (WHERE order_status = 'completed'), 0)
+                             - COALESCE(SUM(points_used), 0)
+                         ) AS avail_pts
+                     FROM quotes
+                     WHERE customer_id = (SELECT customer_id FROM quotes WHERE id = $1)
+                     GROUP BY customer_id
+                 ) pts ON pts.customer_id = qt.customer_id
                  WHERE qt.id = $1`,
                 [id]
             );
@@ -75,9 +92,26 @@ module.exports = async function handler(req, res) {
                 }
 
                 const updatedRes = await client.query(
-                    `SELECT qt.*, c.code AS customer_code, c.name AS customer_name, c.phone AS customer_phone, c.address AS customer_address
+                    `SELECT
+                        qt.*,
+                        c.code    AS customer_code,
+                        c.name    AS customer_name,
+                        c.phone   AS customer_phone,
+                        c.address AS customer_address,
+                        COALESCE(pts.avail_pts, 0) AS customer_points
                      FROM quotes qt
                      LEFT JOIN customers c ON c.id = qt.customer_id
+                     LEFT JOIN (
+                         SELECT
+                             customer_id,
+                             GREATEST(0,
+                                 COALESCE(SUM(FLOOR(total / 200000.0)) FILTER (WHERE order_status = 'completed'), 0)
+                                 - COALESCE(SUM(points_used), 0)
+                             ) AS avail_pts
+                         FROM quotes
+                         WHERE customer_id = (SELECT customer_id FROM quotes WHERE id = $1)
+                         GROUP BY customer_id
+                     ) pts ON pts.customer_id = qt.customer_id
                      WHERE qt.id = $1`,
                     [id]
                 );

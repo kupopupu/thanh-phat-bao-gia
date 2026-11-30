@@ -189,9 +189,11 @@ async function loadQuoteIntoForm(id, silent = false) {
             return null;
         }
 
-        window.editingQuoteId          = q.id;
-        window._editingQuotePointsUsed = Number(q.pointsUsed) || 0;
-        quoteNumber                    = q.id;
+        window.editingQuoteId               = q.id;
+        window._editingQuotePointsUsed      = Number(q.pointsUsed) || 0;
+        window._editingQuoteCustomerPoints  = Number(q.customerPoints) || 0;
+        window._quoteExportCtx              = q;
+        quoteNumber                         = q.id;
         const disp = document.getElementById('currentQuoteDisplay');
         if (disp) disp.textContent = `Số BG: ${q.id}`;
 
@@ -201,7 +203,7 @@ async function loadQuoteIntoForm(id, silent = false) {
         document.getElementById('customerAddress').value = q.customerAddress || '';
 
         if (typeof _updatePointsDisplay === 'function') {
-            _updatePointsDisplay(q.customerPhone || '');
+            _updatePointsDisplay(q.customerPhone || '', q.customerPoints);
         }
 
         const qt = q.quoteType || 'cup';

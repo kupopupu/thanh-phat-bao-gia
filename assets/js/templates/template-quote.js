@@ -287,22 +287,74 @@ function generateQuoteHTMLFullWidth() {
 
   let totalPoints = 0;
   try {
-    loadSavedQuotes();
-    totalPoints = savedQuotes.reduce(function (s, q) {
-      try {
-        if ((q.customerPhone || '').trim() === (customerPhone || '').trim()) {
-          let earned = 0;
-          if ((q.orderStatus || '') === 'completed') {
-            earned = Math.floor((Number(q.total) || 0) / 200000);
+    // 1. Lấy từ biến điểm khách hàng hiện tại trong UI/RAM (luôn cập nhật khi nhập form hoặc mở báo giá)
+    if (typeof _currentCustomerPoints === 'number' && _currentCustomerPoints > 0) {
+      totalPoints = _currentCustomerPoints;
+    } else if (typeof window._currentCustomerPoints === 'number' && window._currentCustomerPoints > 0) {
+      totalPoints = window._currentCustomerPoints;
+    }
+
+    // 2. Lấy từ context của báo giá đang xem hoặc xuất file (do API 3NF trả về trực tiếp)
+    if (!totalPoints && window._quoteExportCtx && window._quoteExportCtx.customerPoints != null) {
+      totalPoints = Number(window._quoteExportCtx.customerPoints) || 0;
+    }
+    if (!totalPoints && typeof window._editingQuoteCustomerPoints === 'number' && window._editingQuoteCustomerPoints > 0) {
+      totalPoints = window._editingQuoteCustomerPoints;
+    }
+
+    // 3. Tra cứu từ danh mục khách hàng đã đồng bộ từ Neon DB (window.savedCustomersList)
+    if (!totalPoints) {
+      const cleanPhone = (customerPhone || '').trim();
+      const cleanCode  = (document.getElementById('customerCode')?.value || '').trim();
+      const cleanName  = (customerName || '').trim();
+      const list = Array.isArray(window.savedCustomersList) ? window.savedCustomersList : [];
+      const foundCust = list.find(c =>
+        (cleanPhone && c.phone && c.phone.trim() === cleanPhone) ||
+        (cleanCode  && c.code  && c.code.trim() === cleanCode) ||
+        (cleanName  && c.name  && c.name.trim() === cleanName)
+      );
+      if (foundCust && foundCust.availablePts != null) {
+        totalPoints = Number(foundCust.availablePts) || 0;
+      }
+    }
+
+    // 4. Lấy từ phần tử DOM hiển thị điểm tích lũy (#pointsDisplayVal) nếu có
+    if (!totalPoints) {
+      const ptsEl = document.getElementById('pointsDisplayVal');
+      if (ptsEl && ptsEl.textContent) {
+        const parsed = parseInt(ptsEl.textContent.replace(/[^0-9]/g, ''), 10);
+        if (!isNaN(parsed) && parsed > 0) totalPoints = parsed;
+      }
+    }
+
+    // 5. Nếu đang ở chế độ sửa đơn có dùng điểm thưởng, cộng hoàn trả tạm số điểm đó
+    if (window.editingQuoteId && window._editingQuotePointsUsed > 0) {
+      totalPoints = Math.max(totalPoints, Number(window._editingQuotePointsUsed) || 0);
+    }
+
+    // 6. Dự phòng: tính toán từ savedQuotes nếu danh sách có sẵn trong RAM
+    if (!totalPoints && Array.isArray(savedQuotes) && savedQuotes.length > 0) {
+      const fromQuotes = savedQuotes.reduce(function (s, q) {
+        try {
+          if ((q.customerPhone || '').trim() === (customerPhone || '').trim()) {
+            let earned = 0;
+            if ((q.orderStatus || '') === 'completed') {
+              earned = Math.floor((Number(q.total) || 0) / 200000);
+            }
+            const used = Number(q.pointsUsed) || 0;
+            return s + (earned - used);
           }
-          const used = Number(q.pointsUsed) || 0;
-          return s + (earned - used);
-        }
-      } catch (e) { }
-      return s;
-    }, 0);
+        } catch (_) { }
+        return s;
+      }, 0);
+      if (fromQuotes > 0) totalPoints = fromQuotes;
+    }
+
     if (totalPoints < 0) totalPoints = 0;
-  } catch (e) { totalPoints = 0; }
+  } catch (e) {
+    console.warn('[TemplateQuote] Error resolving totalPoints:', e);
+    totalPoints = 0;
+  }
 
   return `
     <div style="font-family:'Be Vietnam Pro','Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color:#2c3e50;width:100%;height:100%;padding:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;">
