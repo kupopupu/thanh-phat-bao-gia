@@ -586,6 +586,16 @@
         `;
     }
 
+    const _reportCache = new Map();
+
+    function _renderTabContent(tab, data, rangeLabel) {
+        if (tab === 'overview')       return renderOverviewTab(data, rangeLabel);
+        if (tab === 'products')  return renderProductsTab(data);
+        if (tab === 'customers') return renderCustomersTab(data);
+        if (tab === 'trends')    return renderTrendsTab(data);
+        return '';
+    }
+
     async function showRevenueAnalyticsHub(activeTab, yearParam) {
         if (typeof _setActiveNav === 'function') _setActiveNav('sbNavRevenueHub');
         if (typeof _switchWorkspaceView === 'function') _switchWorkspaceView('reports');
@@ -596,29 +606,54 @@
         if (!container) return;
 
         const range = getFilterDateRange();
+        const cacheKey = `${_activeTab}_${_trendsYear}_${range.from}_${range.to}_${_includePending}`;
+        const cachedData = _reportCache.get(cacheKey);
 
-        container.innerHTML = `
-            <div class="rev-hub-wrap">
-                <div class="rev-hub-topbar">
-                    <div class="rev-hub-title-group">
-                        <h2 class="rev-hub-title">Trung Tâm Thống Kê & Báo Cáo</h2>
-                        <span class="count-pill">${esc(_activeTab === 'trends' ? `Năm ${_trendsYear}` : range.label)}</span>
+        const pillText = esc(_activeTab === 'trends' ? `Năm ${_trendsYear}` : range.label);
+
+        // Đảm bảo shell đã dựng, tránh giật lag khi chuyển tab
+        const existingWrap = container.querySelector('.rev-hub-wrap');
+        if (!existingWrap) {
+            container.innerHTML = `
+                <div class="rev-hub-wrap">
+                    <div class="rev-hub-topbar">
+                        <div class="rev-hub-title-group">
+                            <h2 class="rev-hub-title">Trung Tâm Thống Kê & Báo Cáo</h2>
+                            <span class="count-pill" id="revHubPill">${pillText}</span>
+                        </div>
+                        <div class="rev-hub-tabs">
+                            <button type="button" class="rev-hub-tab-btn ${_activeTab === 'overview'  ? 'active' : ''}" onclick="window.switchRevenueTab('overview')">Tổng quan & KPIs</button>
+                            <button type="button" class="rev-hub-tab-btn ${_activeTab === 'products'  ? 'active' : ''}" onclick="window.switchRevenueTab('products')">Hiệu quả Sản phẩm</button>
+                            <button type="button" class="rev-hub-tab-btn ${_activeTab === 'customers' ? 'active' : ''}" onclick="window.switchRevenueTab('customers')">Khách hàng & Công nợ</button>
+                            <button type="button" class="rev-hub-tab-btn ${_activeTab === 'trends'    ? 'active' : ''}" onclick="window.switchRevenueTab('trends')">Xu hướng 12 Tháng</button>
+                        </div>
                     </div>
-                    <div class="rev-hub-tabs">
-                        <button type="button" class="rev-hub-tab-btn ${_activeTab === 'overview'  ? 'active' : ''}" onclick="window.switchRevenueTab('overview')">Tổng quan & KPIs</button>
-                        <button type="button" class="rev-hub-tab-btn ${_activeTab === 'products'  ? 'active' : ''}" onclick="window.switchRevenueTab('products')">Hiệu quả Sản phẩm</button>
-                        <button type="button" class="rev-hub-tab-btn ${_activeTab === 'customers' ? 'active' : ''}" onclick="window.switchRevenueTab('customers')">Khách hàng & Công nợ</button>
-                        <button type="button" class="rev-hub-tab-btn ${_activeTab === 'trends'    ? 'active' : ''}" onclick="window.switchRevenueTab('trends')">Xu hướng 12 Tháng</button>
+                    <div id="revHubFilterSlot">${_activeTab !== 'trends' ? renderTimeFilterBarHtml() : ''}</div>
+                    <div id="revHubContent" style="display:flex;flex-direction:column;gap:12px;">
+                        ${cachedData ? _renderTabContent(_activeTab, cachedData, range.label) : '<div style="text-align:center;padding:48px;color:var(--text-muted);">Đang tổng hợp số liệu từ Neon PostgreSQL...</div>'}
                     </div>
                 </div>
-                ${_activeTab !== 'trends' ? renderTimeFilterBarHtml() : ''}
-                <div id="revHubContent" style="display:flex;flex-direction:column;gap:12px;">
-                    <div style="text-align:center;padding:48px;color:var(--text-muted);">Đang tổng hợp số liệu từ Neon PostgreSQL...</div>
-                </div>
-            </div>
-        `;
+            `;
+        } else {
+            // Cập nhật tab active và pill
+            const pill = document.getElementById('revHubPill');
+            if (pill) pill.textContent = pillText;
+            existingWrap.querySelectorAll('.rev-hub-tab-btn').forEach(btn => {
+                const match = btn.getAttribute('onclick')?.includes(`'${_activeTab}'`);
+                btn.classList.toggle('active', !!match);
+            });
+            const filterSlot = document.getElementById('revHubFilterSlot');
+            if (filterSlot) filterSlot.innerHTML = (_activeTab !== 'trends') ? renderTimeFilterBarHtml() : '';
+
+            // Nếu có cache, render ngay lập tức 0ms
+            if (cachedData) {
+                const contentEl = document.getElementById('revHubContent');
+                if (contentEl) contentEl.innerHTML = _renderTabContent(_activeTab, cachedData, range.label);
+            }
+        }
 
         const contentEl = document.getElementById('revHubContent');
+
         try {
             const qs = new URLSearchParams({ tab: _activeTab });
             if (_activeTab === 'trends') {
@@ -630,12 +665,14 @@
             }
 
             const data = await apiFetch('/api/reports?' + qs.toString());
-            if (_activeTab === 'overview')       contentEl.innerHTML = renderOverviewTab(data, range.label);
-            else if (_activeTab === 'products')  contentEl.innerHTML = renderProductsTab(data);
-            else if (_activeTab === 'customers') contentEl.innerHTML = renderCustomersTab(data);
-            else if (_activeTab === 'trends')    contentEl.innerHTML = renderTrendsTab(data);
+            _reportCache.set(cacheKey, data);
+            if (contentEl) {
+                contentEl.innerHTML = _renderTabContent(_activeTab, data, range.label);
+            }
         } catch (err) {
-            contentEl.innerHTML = `<div style="text-align:center;padding:40px;color:var(--danger);">Lỗi tải báo cáo từ Neon DB: ${esc(err.message)}</div>`;
+            if (!cachedData && contentEl) {
+                contentEl.innerHTML = `<div style="text-align:center;padding:40px;color:var(--danger);">Lỗi tải báo cáo từ Neon DB: ${esc(err.message)}</div>`;
+            }
         }
     }
 

@@ -172,13 +172,28 @@
         if (statusFilter) _whStatusFilter = statusFilter;
 
         _ensureWarehouseShell();
-        await refreshWarehouseData();
+
+        // SWR: Hiển thị ngay 0ms từ RAM nếu đã có dữ liệu kho
+        const hasCache = _whStockData && Array.isArray(_whStockData.items) && _whStockData.items.length > 0;
+        if (hasCache) {
+            _syncWarehouseKpisAndAlert();
+            if (_whView === 'stock') {
+                _renderStockTableOnly();
+            }
+            // Tải ngầm không làm giật màn hình
+            refreshWarehouseData(false);
+        } else {
+            await refreshWarehouseData(true);
+        }
     }
     window.showWarehousePage = showWarehousePage;
 
-    async function refreshWarehouseData() {
+    async function refreshWarehouseData(showLoading = false) {
         const area = document.getElementById('whTableArea');
-        if (area) area.innerHTML = `<div style="text-align:center;padding:48px;color:var(--text-muted);">Đang tải dữ liệu kho từ Neon PostgreSQL...</div>`;
+        const hasCache = _whStockData && Array.isArray(_whStockData.items) && _whStockData.items.length > 0;
+        if (showLoading && !hasCache && area) {
+            area.innerHTML = `<div style="text-align:center;padding:48px;color:var(--text-muted);">Đang tải dữ liệu kho từ Neon PostgreSQL...</div>`;
+        }
 
         try {
             if (_whView === 'stock') {
@@ -198,7 +213,9 @@
                 await _loadAndRenderMovements();
             }
         } catch (err) {
-            if (area) area.innerHTML = `<div style="text-align:center;padding:40px;color:var(--danger);">Lỗi tải dữ liệu kho: ${esc(err.message)}</div>`;
+            if (!hasCache && area) {
+                area.innerHTML = `<div style="text-align:center;padding:40px;color:var(--danger);">Lỗi tải dữ liệu kho: ${esc(err.message)}</div>`;
+            }
         }
     }
 

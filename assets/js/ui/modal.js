@@ -350,30 +350,36 @@ async function confirmOrderWithDeposit(quoteId, hasDeposit) {
     const q = (savedQuotes || []).find(x => x.id === quoteId);
     if (!q) return;
     const total = Number(q.total) || 0;
+    const oldStatus = q.orderStatus;
+    const oldDeposit = q.depositAmount;
+    const oldReceived = q.receivedAmount;
+
+    const patchPayload = hasDeposit ? {
+        orderStatus:     'deposited',
+        depositAmount:   (q.depositAmount && Number(q.depositAmount) > 0) ? Number(q.depositAmount) : Math.round(total * 0.4),
+        receivedAmount:  (q.depositAmount && Number(q.depositAmount) > 0) ? Number(q.depositAmount) : Math.round(total * 0.4),
+        depositDisabled: false,
+    } : {
+        orderStatus:     'no_deposit',
+        depositAmount:   0,
+        receivedAmount:  0,
+        depositDisabled: true,
+    };
+
+    // Optimistic UI 0ms: Đóng modal và báo thành công ngay lập tức
+    Object.assign(q, patchPayload);
+    document.getElementById('confirmOrderModal')?.classList.remove('show');
+    showNotification(`Đã xác nhận đơn ${quoteId}!`, 'success');
+
     try {
-        if (hasDeposit) {
-            const depositAmt = (q.depositAmount && Number(q.depositAmount) > 0)
-                ? Number(q.depositAmount)
-                : Math.round(total * 0.4);
-            await patchQuoteStatusToAPI(quoteId, {
-                orderStatus:     'deposited',
-                depositAmount:   depositAmt,
-                receivedAmount:  depositAmt,
-                depositDisabled: false,
-            });
-        } else {
-            await patchQuoteStatusToAPI(quoteId, {
-                orderStatus:     'no_deposit',
-                depositAmount:   0,
-                receivedAmount:  0,
-                depositDisabled: true,
-            });
-        }
-        document.getElementById('confirmOrderModal').classList.remove('show');
-        showNotification(`Đã xác nhận đơn ${quoteId}!`, 'success');
-        await renderQuoteList();
+        await patchQuoteStatusToAPI(quoteId, patchPayload);
         if (typeof updateWarehouseBadge === 'function') updateWarehouseBadge();
+        await renderQuoteList();
     } catch (e) {
+        q.orderStatus = oldStatus;
+        q.depositAmount = oldDeposit;
+        q.receivedAmount = oldReceived;
+        await renderQuoteList();
         showNotification('Lỗi xác nhận đơn: ' + e.message, 'error');
     }
 }
@@ -385,17 +391,30 @@ async function markFullPayment(quoteId, skipConfirm) {
         ? `Xác nhận đã thu đủ ${formatCurrency(total)} cho đơn ${quoteId}?\n(Hệ thống sẽ tự động trừ tồn kho cho các sản phẩm trong đơn này)`
         : `Xác nhận đã thu đủ tiền cho đơn ${quoteId}?`;
     if (!skipConfirm && !confirm(confirmMsg)) return;
+
+    const oldStatus = q ? q.orderStatus : null;
+    const oldReceived = q ? q.receivedAmount : 0;
+    if (q) {
+        q.orderStatus = 'completed';
+        q.receivedAmount = total;
+    }
+    showNotification(`Đơn ${quoteId} đã hoàn thành & cập nhật tồn kho!`, 'success');
+
     try {
         await patchQuoteStatusToAPI(quoteId, {
             orderStatus: 'completed',
         });
-        showNotification(`Đơn ${quoteId} đã hoàn thành & cập nhật tồn kho!`, 'success');
         if (document.querySelector('.container .main-content')?.style.display !== 'none') {
             await renderQuoteList();
         }
         if (typeof updateWarehouseBadge === 'function') updateWarehouseBadge();
         return true;
     } catch (e) {
+        if (q) {
+            q.orderStatus = oldStatus;
+            q.receivedAmount = oldReceived;
+            renderQuoteList();
+        }
         showNotification('Lỗi cập nhật thanh toán: ' + e.message, 'error');
         return false;
     }
@@ -417,6 +436,10 @@ async function recallOrderStatus(quoteId) {
     const extra = status === 'completed' ? '\n(Số lượng tồn kho đã trừ cho đơn này sẽ được tự động hoàn trả)' : '';
     if (!confirm(`Hoàn tác trạng thái từ "${label[status]}" về "${label[prevStatus]}"?${extra}`)) return;
 
+    const oldStatus = q.orderStatus;
+    const oldDeposit = q.depositAmount;
+    const oldReceived = q.receivedAmount;
+
     const patchFields = { orderStatus: prevStatus };
     if (prevStatus === 'pending') {
         patchFields.depositAmount   = 0;
@@ -428,12 +451,19 @@ async function recallOrderStatus(quoteId) {
         patchFields.receivedAmount = 0;
     }
 
+    // Optimistic UI 0ms: Cập nhật giao diện ngay lập tức
+    Object.assign(q, patchFields);
+    showNotification(`Đã hoàn tác trạng thái đơn ${quoteId}!`, 'info');
+
     try {
         await patchQuoteStatusToAPI(quoteId, patchFields);
-        showNotification(`Đã hoàn tác trạng thái đơn ${quoteId}!`, 'info');
         await renderQuoteList();
         if (typeof updateWarehouseBadge === 'function') updateWarehouseBadge();
     } catch (e) {
+        q.orderStatus = oldStatus;
+        q.depositAmount = oldDeposit;
+        q.receivedAmount = oldReceived;
+        await renderQuoteList();
         showNotification('Lỗi hoàn tác: ' + e.message, 'error');
     }
 }

@@ -134,17 +134,31 @@ async function showCustomerList() {
     _setActiveNav('sbNavCustomers');
     _switchWorkspaceView('customers');
     const ct = document.getElementById('customerPageContent');
-    if (ct) ct.innerHTML = `<div style="text-align:center;padding:48px;color:var(--text-muted);">Đang tải danh sách khách hàng từ Neon DB...</div>`;
+
+    // SWR: Hiển thị ngay lập tức (0ms) từ bộ nhớ đệm nếu đã có dữ liệu
+    const hasCache = (Array.isArray(_cpAllData) && _cpAllData.length > 0) ||
+                     (Array.isArray(window.savedCustomersList) && window.savedCustomersList.length > 0);
+
+    if (hasCache) {
+        if (!_cpAllData.length && window.savedCustomersList) {
+            _cpAllData = window.savedCustomersList;
+        }
+        const countEl = document.getElementById('cpCustomerCount');
+        if (countEl) countEl.textContent = `${_cpAllData.length} khách hàng`;
+        renderCustomerPage(document.getElementById('cpSearch')?.value || '');
+    } else if (ct) {
+        ct.innerHTML = `<div style="text-align:center;padding:48px;color:var(--text-muted);">Đang tải danh sách khách hàng từ Neon DB...</div>`;
+    }
 
     try {
         _cpAllData = await fetchCustomersFromAPI();
         const countEl = document.getElementById('cpCustomerCount');
         if (countEl) countEl.textContent = `${_cpAllData.length} khách hàng`;
-        const searchEl = document.getElementById('cpSearch');
-        if (searchEl) searchEl.value = '';
-        renderCustomerPage('');
+        renderCustomerPage(document.getElementById('cpSearch')?.value || '');
     } catch (e) {
-        if (ct) ct.innerHTML = `<div style="text-align:center;padding:48px;color:var(--danger);">Lỗi tải khách hàng: ${escapeHtml(e.message)}</div>`;
+        if (!hasCache && ct) {
+            ct.innerHTML = `<div style="text-align:center;padding:48px;color:var(--danger);">Lỗi tải khách hàng: ${escapeHtml(e.message)}</div>`;
+        }
     }
 }
 
@@ -291,17 +305,27 @@ async function showProductList() {
     _setActiveNav('sbNavProducts');
     _switchWorkspaceView('products');
     const ct = document.getElementById('productPageContent');
-    if (ct) ct.innerHTML = `<div style="text-align:center;padding:48px;color:var(--text-muted);">Đang tải danh mục sản phẩm từ Neon DB...</div>`;
+
+    // SWR: Hiển thị ngay lập tức (0ms) từ bộ nhớ đệm nếu đã có danh sách
+    const hasCache = (Array.isArray(_plAllData) && _plAllData.length > 0) ||
+                     (Array.isArray(savedProducts) && savedProducts.length > 0);
+
+    if (hasCache) {
+        if (!_plAllData.length && savedProducts) {
+            _plAllData = savedProducts;
+        }
+        renderProductPage(document.getElementById('plSearch')?.value || _plSearchTerm || '', _plPage || 1);
+    } else if (ct) {
+        ct.innerHTML = `<div style="text-align:center;padding:48px;color:var(--text-muted);">Đang tải danh mục sản phẩm từ Neon DB...</div>`;
+    }
 
     try {
         _plAllData = await fetchProductsFromAPI();
-        const s = document.getElementById('plSearch');
-        if (s) s.value = '';
-        _plSearchTerm = '';
-        _plPage = 1;
-        renderProductPage('', 1);
+        renderProductPage(document.getElementById('plSearch')?.value || _plSearchTerm || '', _plPage || 1);
     } catch (e) {
-        if (ct) ct.innerHTML = `<div style="text-align:center;padding:48px;color:var(--danger);">Lỗi tải sản phẩm: ${escapeHtml(e.message)}</div>`;
+        if (!hasCache && ct) {
+            ct.innerHTML = `<div style="text-align:center;padding:48px;color:var(--danger);">Lỗi tải sản phẩm: ${escapeHtml(e.message)}</div>`;
+        }
     }
 }
 

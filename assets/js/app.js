@@ -88,7 +88,6 @@ async function openNewQuoteModal() {
 
         window.editingQuoteId          = null;
         window._editingQuotePointsUsed = 0;
-        if (typeof fetchNextQuoteId === 'function') await fetchNextQuoteId().catch(() => {});
         quoteNumber = generateQuoteNumber();
         updateQuoteDisplay();
         if (typeof updateSummary === 'function') updateSummary();
@@ -97,11 +96,23 @@ async function openNewQuoteModal() {
         if (title) title.textContent = 'Lập báo giá mới';
         const finalizeBtn = document.getElementById('finalizeQuoteBtn');
         if (finalizeBtn) finalizeBtn.textContent = 'Xác nhận hoàn tất';
+
+        // Mở modal ngay tức thì 0ms, không đơ UI
+        openQuoteFormModal();
+
+        // Lấy số báo giá tiếp theo từ DB ngầm và cập nhật
+        if (typeof fetchNextQuoteId === 'function') {
+            fetchNextQuoteId().then(() => {
+                if (!window.editingQuoteId) {
+                    quoteNumber = generateQuoteNumber();
+                    updateQuoteDisplay();
+                }
+            }).catch(() => {});
+        }
     } catch (err) {
         console.error('Error resetting quote modal state:', err);
+        openQuoteFormModal();
     }
-
-    openQuoteFormModal();
 }
 window.openNewQuoteModal = openNewQuoteModal;
 

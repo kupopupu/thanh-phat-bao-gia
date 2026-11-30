@@ -110,15 +110,23 @@ async function deleteQuoteFromAPI(id) {
 }
 window.deleteQuoteFromAPI = deleteQuoteFromAPI;
 
-/* ── 2. PRODUCTS API ──────────────────────────────────────────────────────── */
+/* ── 2. PRODUCTS API (Bộ nhớ đệm SWR – Siêu mượt 0ms) ───────────────────── */
 
-async function fetchProductsFromAPI(q = '') {
+let _prodCacheTime = 0;
+let _custCacheTime = 0;
+const CACHE_TTL_MS = 60000; // 60s cache ngầm
+
+async function fetchProductsFromAPI(q = '', force = false) {
+    if (!q && !force && Array.isArray(savedProducts) && savedProducts.length > 0 && (Date.now() - _prodCacheTime < CACHE_TTL_MS)) {
+        return savedProducts;
+    }
     const url = q ? `/api/products?q=${encodeURIComponent(q)}` : '/api/products';
     const data = await apiFetch(url);
     const list = Array.isArray(data.products) ? data.products : [];
     if (!q) {
         savedProducts = list;
         window.savedProducts = savedProducts;
+        _prodCacheTime = Date.now();
         const pBadge = document.getElementById('sbBadgeProducts');
         if (pBadge) pBadge.textContent = String(savedProducts.length);
     }
@@ -127,6 +135,7 @@ async function fetchProductsFromAPI(q = '') {
 window.fetchProductsFromAPI = fetchProductsFromAPI;
 
 async function saveProductToAPI(productPayload) {
+    _prodCacheTime = 0;
     const res = await apiFetch('/api/products', {
         method: 'POST',
         body: JSON.stringify(productPayload),
@@ -143,30 +152,35 @@ async function saveProductToAPI(productPayload) {
         const pBadge = document.getElementById('sbBadgeProducts');
         if (pBadge) pBadge.textContent = String(savedProducts.length);
     } else {
-        await fetchProductsFromAPI();
+        await fetchProductsFromAPI('', true);
     }
     return res;
 }
 window.saveProductToAPI = saveProductToAPI;
 
 async function deleteProductFromAPI(idOrName) {
+    _prodCacheTime = 0;
     const qs = typeof idOrName === 'number'
         ? `id=${encodeURIComponent(idOrName)}`
         : `name=${encodeURIComponent(idOrName)}`;
     const res = await apiFetch('/api/products?' + qs, { method: 'DELETE' });
-    await fetchProductsFromAPI();
+    await fetchProductsFromAPI('', true);
     return res;
 }
 window.deleteProductFromAPI = deleteProductFromAPI;
 
-/* ── 3. CUSTOMERS API ─────────────────────────────────────────────────────── */
+/* ── 3. CUSTOMERS API (Bộ nhớ đệm SWR – Siêu mượt 0ms) ──────────────────── */
 
-async function fetchCustomersFromAPI(q = '') {
+async function fetchCustomersFromAPI(q = '', force = false) {
+    if (!q && !force && Array.isArray(window.savedCustomersList) && window.savedCustomersList.length > 0 && (Date.now() - _custCacheTime < CACHE_TTL_MS)) {
+        return window.savedCustomersList;
+    }
     const url = q ? `/api/customers?q=${encodeURIComponent(q)}` : '/api/customers';
     const data = await apiFetch(url);
     const list = Array.isArray(data.customers) ? data.customers : [];
     if (!q) {
         window.savedCustomersList = list;
+        _custCacheTime = Date.now();
         const map = {};
         list.forEach(c => { if (c.code) map[c.code] = c; });
         savedCustomers = map;
