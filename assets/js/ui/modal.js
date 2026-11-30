@@ -62,6 +62,8 @@ function qlSetPerPage(val) {
 function showQuoteList() { renderQuoteList(''); }
 function closeQuoteList() {}
 
+let _qlReqSeq = 0;
+
 /**
  * Tải đúng 1 trang báo giá từ Neon DB (không tải quote_items) và render.
  */
@@ -70,13 +72,14 @@ function renderQuoteList(searchTerm) {
         _qlSearch = searchTerm;
         _qlPage   = 1;
         clearTimeout(_qlSearchTimer);
-        _qlSearchTimer = setTimeout(() => _fetchAndRenderQuotes(), 220);
+        _qlSearchTimer = setTimeout(() => _fetchAndRenderQuotes(), 280);
         return;
     }
     return _fetchAndRenderQuotes();
 }
 
 async function _fetchAndRenderQuotes() {
+    const seq = ++_qlReqSeq;
     const container = document.getElementById('quoteListContainer');
     if (!container) return;
     _syncFilterUI();
@@ -88,6 +91,7 @@ async function _fetchAndRenderQuotes() {
             status: _qlFilter,
             q:      _qlSearch.trim(),
         });
+        if (seq !== _qlReqSeq) return; // Bỏ qua kết quả cũ nếu đã có truy vấn mới hơn
         renderDashboardStats();
 
         const pageItems  = data.quotes || [];

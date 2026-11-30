@@ -19,8 +19,10 @@ CREATE TABLE IF NOT EXISTS customers (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_customers_phone ON customers(phone);
-CREATE INDEX IF NOT EXISTS idx_customers_name  ON customers(name);
+CREATE INDEX IF NOT EXISTS idx_customers_phone ON customers USING btree (phone);
+CREATE INDEX IF NOT EXISTS idx_customers_name  ON customers USING btree (name);
+CREATE INDEX IF NOT EXISTS idx_customers_name_lower_btree ON customers USING btree (LOWER(name));
+CREATE INDEX IF NOT EXISTS idx_customers_code_btree ON customers USING btree (code);
 
 -- ── 2. Bảng Danh mục Sản phẩm (products) ────────────────────────────────────
 CREATE TABLE IF NOT EXISTS products (
@@ -35,7 +37,10 @@ CREATE TABLE IF NOT EXISTS products (
     updated_at TIMESTAMPTZ    NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_products_name ON products(name);
+CREATE INDEX IF NOT EXISTS idx_products_name ON products USING btree (name);
+CREATE INDEX IF NOT EXISTS idx_products_name_lower_btree ON products USING btree (LOWER(name));
+CREATE INDEX IF NOT EXISTS idx_products_code_btree ON products USING btree (code);
+CREATE INDEX IF NOT EXISTS idx_products_cost_price_btree ON products USING btree (cost_price);
 
 -- ── 3. Bảng Báo giá / Đơn hàng (quotes) – Không JSONB, không lặp info KH ───
 CREATE TABLE IF NOT EXISTS quotes (
@@ -57,9 +62,14 @@ CREATE TABLE IF NOT EXISTS quotes (
     updated_at       TIMESTAMPTZ    NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_quotes_customer_id ON quotes(customer_id);
-CREATE INDEX IF NOT EXISTS idx_quotes_status      ON quotes(order_status);
-CREATE INDEX IF NOT EXISTS idx_quotes_created_at  ON quotes(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_quotes_customer_id ON quotes USING btree (customer_id);
+CREATE INDEX IF NOT EXISTS idx_quotes_status      ON quotes USING btree (order_status);
+CREATE INDEX IF NOT EXISTS idx_quotes_created_at  ON quotes USING btree (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_quotes_created_id_btree ON quotes USING btree (created_at DESC, id DESC);
+CREATE INDEX IF NOT EXISTS idx_quotes_status_cust_btree ON quotes USING btree (order_status, customer_id);
+CREATE INDEX IF NOT EXISTS idx_quotes_cust_status_btree ON quotes USING btree (customer_id, order_status);
+CREATE INDEX IF NOT EXISTS idx_quotes_status_created_btree ON quotes USING btree (order_status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_quotes_completed_tot_btree ON quotes USING btree (order_status, total) WHERE order_status = 'completed';
 
 -- ── 4. Bảng Chi tiết Hàng hóa Báo giá (quote_items) – Chuẩn 1NF/3NF ────────
 CREATE TABLE IF NOT EXISTS quote_items (
@@ -75,9 +85,14 @@ CREATE TABLE IF NOT EXISTS quote_items (
     sort_order SMALLINT       NOT NULL DEFAULT 0
 );
 
-CREATE INDEX IF NOT EXISTS idx_quote_items_quote_id   ON quote_items(quote_id);
-CREATE INDEX IF NOT EXISTS idx_quote_items_product_id ON quote_items(product_id);
-CREATE INDEX IF NOT EXISTS idx_quote_items_item_name  ON quote_items(item_name);
+CREATE INDEX IF NOT EXISTS idx_quote_items_quote_id   ON quote_items USING btree (quote_id);
+CREATE INDEX IF NOT EXISTS idx_quote_items_product_id ON quote_items USING btree (product_id);
+CREATE INDEX IF NOT EXISTS idx_quote_items_item_name  ON quote_items USING btree (item_name);
+CREATE INDEX IF NOT EXISTS idx_quote_items_qid_pid_btree ON quote_items USING btree (quote_id, product_id);
+CREATE INDEX IF NOT EXISTS idx_quote_items_pid_qty_btree ON quote_items USING btree (product_id, qty) WHERE product_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_quote_items_name_lower_btree ON quote_items USING btree (LOWER(TRIM(item_name)));
+CREATE INDEX IF NOT EXISTS idx_quote_items_pid_null_btree ON quote_items USING btree (quote_id) WHERE product_id IS NULL;
+CREATE INDEX IF NOT EXISTS idx_quote_items_sort_btree ON quote_items USING btree (quote_id, sort_order ASC, id ASC);
 
 -- ── 5. Bảng Số dư Tồn kho Hiện tại (inventory_stock) ───────────────────────
 CREATE TABLE IF NOT EXISTS inventory_stock (
@@ -86,6 +101,8 @@ CREATE TABLE IF NOT EXISTS inventory_stock (
     note       TEXT           NOT NULL DEFAULT '',
     updated_at TIMESTAMPTZ    NOT NULL DEFAULT NOW()
 );
+
+CREATE INDEX IF NOT EXISTS idx_inv_stock_on_hand_btree ON inventory_stock USING btree (on_hand);
 
 -- ── 6. Bảng Nhật ký Nhập / Xuất / Kiểm kê (inventory_movements) ────────────
 CREATE TABLE IF NOT EXISTS inventory_movements (
@@ -101,6 +118,8 @@ CREATE TABLE IF NOT EXISTS inventory_movements (
     created_at    TIMESTAMPTZ    NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_inv_mov_product_id ON inventory_movements(product_id);
-CREATE INDEX IF NOT EXISTS idx_inv_mov_quote_id   ON inventory_movements(quote_id);
-CREATE INDEX IF NOT EXISTS idx_inv_mov_created_at ON inventory_movements(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_inv_mov_product_id ON inventory_movements USING btree (product_id);
+CREATE INDEX IF NOT EXISTS idx_inv_mov_quote_id   ON inventory_movements USING btree (quote_id);
+CREATE INDEX IF NOT EXISTS idx_inv_mov_created_at ON inventory_movements USING btree (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_inv_mov_type_cost_btree ON inventory_movements USING btree (movement_type, total_cost);
+CREATE INDEX IF NOT EXISTS idx_inv_mov_prod_created_btree ON inventory_movements USING btree (product_id, created_at DESC);

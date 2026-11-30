@@ -119,7 +119,30 @@ module.exports = async function handler(req, res) {
                 });
             }
 
-            // ── View 3 (Mặc định): Tồn kho + Đơn giá bán/nhập + Tài chính kho ─
+            // ── View 3: Đếm số mặt hàng cần nhập cho Sidebar Badge (Siêu nhẹ, ~30ms) ──
+            if (view === 'badge') {
+                const bRes = await pool.query(`
+                    SELECT COUNT(*)::int AS count
+                    FROM (
+                        SELECT qi.product_id
+                        FROM quote_items qi
+                        INNER JOIN quotes qt ON qt.id = qi.quote_id
+                        LEFT JOIN inventory_stock s ON s.product_id = qi.product_id
+                        WHERE qt.order_status IN ('deposited', 'no_deposit') AND qi.product_id IS NOT NULL
+                        GROUP BY qi.product_id, s.on_hand
+                        HAVING (SUM(qi.qty) - COALESCE(s.on_hand, 0)) > 0
+                        UNION ALL
+                        SELECT NULL::int AS product_id
+                        FROM quote_items qi
+                        INNER JOIN quotes qt ON qt.id = qi.quote_id
+                        WHERE qt.order_status IN ('deposited', 'no_deposit') AND qi.product_id IS NULL AND TRIM(qi.item_name) <> ''
+                        GROUP BY TRIM(qi.item_name)
+                    ) sub;
+                `);
+                return res.status(200).json({ count: bRes.rows[0].count || 0 });
+            }
+
+            // ── View 4 (Mặc định): Tồn kho + Đơn giá bán/nhập + Tài chính kho ─
             const [stockRes, importSumRes] = await Promise.all([
                 pool.query(`
                     WITH catalog_stock AS (

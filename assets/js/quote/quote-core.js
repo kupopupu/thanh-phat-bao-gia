@@ -36,19 +36,20 @@ async function finalizeQuoteNumber() {
         const res = await saveCurrentQuote({ id: targetId });
         const assigned = (res && res.id) || targetId;
 
+        // Đóng modal ngay lập tức để UI mượt mà, không bị khựng chờ mạng
+        if (typeof closeQuoteFormModal === 'function') closeQuoteFormModal();
+        showNotification(isEdit ? ('Đã lưu thay đổi báo giá: ' + assigned) : ('Đã lưu và cấp mã báo giá: ' + assigned), 'success');
+
+        // Cập nhật dữ liệu song song ngầm
         await Promise.all([
             fetchNextQuoteId(),
-            fetchCustomersFromAPI(),
-            fetchProductsFromAPI(),
+            typeof renderQuoteList === 'function' ? renderQuoteList() : Promise.resolve(),
+            typeof updateWarehouseBadge === 'function' ? updateWarehouseBadge() : Promise.resolve(),
         ]);
 
         const disp = document.getElementById('currentQuoteDisplay');
         if (disp) disp.textContent = quoteNumber ? `Số BG: ${quoteNumber}` : '';
 
-        showNotification(isEdit ? ('Đã lưu thay đổi báo giá: ' + assigned) : ('Đã lưu và cấp mã báo giá: ' + assigned), 'success');
-        if (typeof closeQuoteFormModal === 'function') closeQuoteFormModal();
-        if (typeof renderQuoteList === 'function') await renderQuoteList();
-        if (typeof updateWarehouseBadge === 'function') updateWarehouseBadge();
         return assigned;
     } catch (e) {
         console.error('finalizeQuoteNumber failed', e);

@@ -131,7 +131,20 @@ async function saveProductToAPI(productPayload) {
         method: 'POST',
         body: JSON.stringify(productPayload),
     });
-    await fetchProductsFromAPI();
+    if (res && res.product) {
+        const p = res.product;
+        const idx = savedProducts.findIndex(x => (p.id && x.id === p.id) || x.name === p.name);
+        if (idx !== -1) {
+            savedProducts[idx] = Object.assign(savedProducts[idx], p);
+        } else {
+            savedProducts.push(p);
+        }
+        window.savedProducts = savedProducts;
+        const pBadge = document.getElementById('sbBadgeProducts');
+        if (pBadge) pBadge.textContent = String(savedProducts.length);
+    } else {
+        await fetchProductsFromAPI();
+    }
     return res;
 }
 window.saveProductToAPI = saveProductToAPI;
@@ -285,134 +298,4 @@ async function initApiSync() {
             showNotification('Không thể kết nối Neon DB: ' + e.message, 'error');
         }
     }
-}
-
-/* ── Quản lý Dữ liệu: Sao lưu / Khôi phục / Đồng bộ ────────────────────────── */
-
-/** Tải toàn bộ dữ liệu (báo giá, khách hàng, sản phẩm) về máy file JSON */
-function exportAllDataBackup() {
-    loadSavedQuotes();
-    loadSavedProducts();
-    loadSavedCustomers();
-
-    const backupData = {
-        app: 'ThanhPhatERP',
-        version: '2.0',
-        exportedAt: new Date().toISOString(),
-        quotes: savedQuotes || [],
-        products: savedProducts || [],
-        customers: savedCustomers || {}
-    };
-
-    const str = JSON.stringify(backupData, null, 2);
-    const blob = new Blob([str], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const dateStr = new Date().toISOString().slice(0, 10);
-    a.href = url;
-    a.download = `ThanhPhat_Backup_${dateStr}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-
-    if (typeof showNotification === 'function') {
-        showNotification(`Đã tải file sao lưu dữ liệu (${savedQuotes.length} báo giá, ${savedProducts.length} sản phẩm)!`);
-    }
-}
-
-/** Đọc file JSON và khôi phục vào hệ thống */
-function handleBackupRestore(event) {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        try {
-            const data = JSON.parse(e.target.result);
-            if (!data || (!data.quotes && !data.products)) {
-                alert('Tập tin không đúng cấu trúc sao lưu của Thanh Phát!');
-                return;
-            }
-
-            if (!confirm(`Xác nhận khôi phục dữ liệu từ bản sao lưu ngày ${(data.exportedAt || '').slice(0,10)}?\nLưu ý: Dữ liệu hiện tại sẽ được cập nhật đồng bộ.`)) {
-                return;
-            }
-
-            if (Array.isArray(data.quotes)) {
-                savedQuotes = data.quotes;
-                persistSavedQuotesLocalOnly();
-            }
-            if (Array.isArray(data.products)) {
-                savedProducts = data.products;
-                persistSavedProductsLocalOnly();
-            }
-            if (data.customers && typeof data.customers === 'object') {
-                savedCustomers = data.customers;
-                persistSavedCustomersLocalOnly();
-            }
-
-            if (typeof renderQuoteList === 'function') renderQuoteList();
-            if (typeof renderDashboardStats === 'function') renderDashboardStats();
-            if (typeof showNotification === 'function') {
-                showNotification('Khôi phục dữ liệu thành công!', 'success');
-            }
-        } catch (err) {
-            alert('Lỗi đọc file: ' + err.message);
-        } finally {
-            event.target.value = '';
-        }
-    };
-    reader.readAsText(file);
-}
-
-/** Kích hoạt đồng bộ kiểm tra kết nối Neon PostgreSQL */
-function syncCloudDatabase() {
-    if (!_hasApiBackend()) {
-        if (typeof showNotification === 'function') showNotification('Hệ thống đang chạy offline.', 'info');
-        return;
-    }
-
-    if (typeof showNotification === 'function') {
-        showNotification('Đang kiểm tra kết nối cơ sở dữ liệu Neon...', 'info');
-    }
-
-    fetch(_apiUrl('/api/health'))
-        .then(r => r.json())
-        .then(info => {
-            if (info && info.status === 'ok') {
-                const now = new Date();
-                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-                const statusEl = document.getElementById('sbSyncStatusText');
-                if (statusEl) statusEl.textContent = 'Đã đồng bộ ' + timeStr;
-
-                // Tải lại báo giá mới nhất từ DB
-                if (typeof initQuotesFromAPI === 'function') {
-                    initQuotesFromAPI().then(() => {
-                        if (typeof renderQuoteList === 'function') renderQuoteList();
-                        if (typeof renderDashboardStats === 'function') renderDashboardStats();
-                        if (typeof updateSidebarBadges === 'function') updateSidebarBadges();
-                        if (typeof showNotification === 'function') {
-                            showNotification('Đã kết nối và đồng bộ thành công với Neon DB!', 'success');
-                        }
-                    });
-                } else {
-                    if (typeof updateSidebarBadges === 'function') updateSidebarBadges();
-                    if (typeof showNotification === 'function') {
-                        showNotification('Cơ sở dữ liệu trực tuyến hoạt động tốt!', 'success');
-                    }
-                }
-            } else {
-                const statusEl = document.getElementById('sbSyncStatusText');
-                if (statusEl) statusEl.textContent = 'Lỗi DB';
-                if (typeof showNotification === 'function') {
-                    showNotification('Không phản hồi từ cơ sở dữ liệu.', 'error');
-                }
-            }
-        })
-        .catch(err => {
-            const statusEl = document.getElementById('sbSyncStatusText');
-            if (statusEl) statusEl.textContent = 'Ngoại tuyến';
-            if (typeof showNotification === 'function') {
-                showNotification('Lỗi kết nối: ' + err.message, 'error');
-            }
-        });
 }

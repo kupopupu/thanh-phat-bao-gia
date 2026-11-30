@@ -45,9 +45,8 @@
         try {
             const badge = document.getElementById('sbBadgeWarehouse');
             if (!badge) return;
-            const data = await apiFetch('/api/inventory?view=stock');
-            _whStockData = data;
-            const count = (data.kpi && data.kpi.needRestockCount) || 0;
+            const data = await apiFetch('/api/inventory?view=badge');
+            const count = data.count || 0;
             badge.textContent = String(count);
             badge.style.background = count > 0 ? '#ef4444' : '';
             badge.style.color = count > 0 ? '#ffffff' : '';

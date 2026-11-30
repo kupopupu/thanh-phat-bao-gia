@@ -68,30 +68,32 @@ module.exports = async function handler(req, res) {
             }
 
             const whereSql = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
-
-            // 1. Đếm tổng số dòng khớp bộ lọc
-            const countRes = await pool.query(
-                `SELECT COUNT(*)::int AS total
-                 FROM quotes qt
-                 LEFT JOIN customers c ON c.id = qt.customer_id
-                 ${whereSql}`,
-                params
-            );
-            const totalItems = countRes.rows[0].total;
-            const totalPages = Math.max(1, Math.ceil(totalItems / limit));
-
-            // 2. Lấy đúng trang hiện tại (KHÔNG tải quote_items để tiết kiệm băng thông)
             const listParams = [...params, limit, offset];
+
+            // 1. Chạy song song Đếm tổng + Lấy trang + 5 KPI Dashboard
+            const countSql = `SELECT COUNT(*)::int AS total
+                              FROM quotes qt
+                              LEFT JOIN customers c ON c.id = qt.customer_id
+                              ${whereSql}`;
+
             const listSql = `
+                WITH paged_quotes AS (
+                    SELECT
+                        qt.*,
+                        c.code    AS customer_code,
+                        c.name    AS customer_name,
+                        c.phone   AS customer_phone,
+                        c.address AS customer_address
+                    FROM quotes qt
+                    LEFT JOIN customers c ON c.id = qt.customer_id
+                    ${whereSql}
+                    ORDER BY qt.created_at DESC, qt.id DESC
+                    LIMIT $${params.length + 1} OFFSET $${params.length + 2}
+                )
                 SELECT
-                    qt.*,
-                    c.code    AS customer_code,
-                    c.name    AS customer_name,
-                    c.phone   AS customer_phone,
-                    c.address AS customer_address,
+                    pq.*,
                     COALESCE(pts.avail_pts, 0) AS customer_points
-                FROM quotes qt
-                LEFT JOIN customers c ON c.id = qt.customer_id
+                FROM paged_quotes pq
                 LEFT JOIN (
                     SELECT
                         customer_id,
@@ -100,16 +102,13 @@ module.exports = async function handler(req, res) {
                             - COALESCE(SUM(points_used), 0)
                         ) AS avail_pts
                     FROM quotes
+                    WHERE customer_id IN (SELECT customer_id FROM paged_quotes WHERE customer_id IS NOT NULL)
                     GROUP BY customer_id
-                ) pts ON pts.customer_id = qt.customer_id
-                ${whereSql}
-                ORDER BY qt.created_at DESC, qt.id DESC
-                LIMIT $${params.length + 1} OFFSET $${params.length + 2}
+                ) pts ON pts.customer_id = pq.customer_id
+                ORDER BY pq.created_at DESC, pq.id DESC
             `;
-            const listRes = await pool.query(listSql, listParams);
 
-            // 3. Tính 5 KPI tổng quan Dashboard trực tiếp trên DB (1 query nhẹ)
-            const kpiRes = await pool.query(`
+            const kpiSql = `
                 SELECT
                     COUNT(*)::int AS total_count,
                     COUNT(*) FILTER (WHERE order_status <> 'pending')::int AS confirmed_count,
@@ -130,7 +129,16 @@ module.exports = async function handler(req, res) {
                     ), 0)::bigint AS total_debt,
                     COALESCE(SUM(total) FILTER (WHERE order_status <> 'pending'), 0)::bigint AS total_revenue
                 FROM quotes
-            `);
+            `;
+
+            const [countRes, listRes, kpiRes] = await Promise.all([
+                pool.query(countSql, params),
+                pool.query(listSql, listParams),
+                pool.query(kpiSql),
+            ]);
+
+            const totalItems = countRes.rows[0].total;
+            const totalPages = Math.max(1, Math.ceil(totalItems / limit));
             const k = kpiRes.rows[0];
 
             return res.status(200).json({
