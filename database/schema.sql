@@ -19,9 +19,10 @@ CREATE TABLE IF NOT EXISTS customers (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_customers_phone ON customers USING btree (phone);
+CREATE INDEX IF NOT EXISTS idx_customers_phone_btree ON customers USING btree (phone);
 CREATE INDEX IF NOT EXISTS idx_customers_name  ON customers USING btree (name);
 CREATE INDEX IF NOT EXISTS idx_customers_name_lower_btree ON customers USING btree (LOWER(name));
+CREATE INDEX IF NOT EXISTS idx_customers_updated_at_btree ON customers USING btree (updated_at DESC);
 
 -- ── 2. Bảng Danh mục Sản phẩm (products) ────────────────────────────────────
 CREATE TABLE IF NOT EXISTS products (
@@ -37,7 +38,9 @@ CREATE TABLE IF NOT EXISTS products (
 );
 
 CREATE INDEX IF NOT EXISTS idx_products_name_lower_btree ON products USING btree (LOWER(name));
+CREATE INDEX IF NOT EXISTS idx_products_name_lower_trim_btree ON products USING btree (LOWER(TRIM(name)));
 CREATE INDEX IF NOT EXISTS idx_products_cost_price_btree ON products USING btree (cost_price);
+CREATE INDEX IF NOT EXISTS idx_products_updated_at_btree ON products USING btree (updated_at DESC);
 
 -- ── 3. Bảng Báo giá / Đơn hàng (quotes) – Không JSONB, không lặp info KH ───
 CREATE TABLE IF NOT EXISTS quotes (
@@ -63,6 +66,9 @@ CREATE INDEX IF NOT EXISTS idx_quotes_created_id_btree ON quotes USING btree (cr
 CREATE INDEX IF NOT EXISTS idx_quotes_status_cust_btree ON quotes USING btree (order_status, customer_id);
 CREATE INDEX IF NOT EXISTS idx_quotes_cust_status_btree ON quotes USING btree (customer_id, order_status);
 CREATE INDEX IF NOT EXISTS idx_quotes_status_created_btree ON quotes USING btree (order_status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_quotes_status_created_id_btree ON quotes USING btree (order_status, created_at DESC, id DESC);
+CREATE INDEX IF NOT EXISTS idx_quotes_stock_deducted_status_btree ON quotes USING btree (stock_deducted, order_status);
+CREATE INDEX IF NOT EXISTS idx_quotes_updated_at_btree ON quotes USING btree (updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_quotes_completed_tot_btree ON quotes USING btree (order_status, total) WHERE order_status = 'completed';
 
 -- ── 4. Bảng Chi tiết Hàng hóa Báo giá (quote_items) – Chuẩn 1NF/3NF ────────
