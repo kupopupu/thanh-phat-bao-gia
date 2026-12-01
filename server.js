@@ -39,20 +39,13 @@ app.all(['/api/zalo/send', '/api/zalo/send/'], wrap((req, res) => require('./api
 app.all(['/api/zalo/token', '/api/zalo/token/'], wrap((req, res) => require('./api/zalo/token')(req, res)));
 app.all(['/api/health', '/api/health/'], wrap((req, res) => require('./api/health')(req, res)));
 
-// Web landing page routes
-app.get(['/web', '/web/'], (req, res) => res.sendFile(path.join(__dirname, 'web', 'index.html')));
-app.get(['/webthanhphat', '/web/webthanhphat'], (req, res) => res.sendFile(path.join(__dirname, 'web', 'webthanhphat.html')));
-app.get(['/webthanhphat2', '/web/webthanhphat2'], (req, res) => res.sendFile(path.join(__dirname, 'web', 'webthanhphat2.html')));
+// Webapp ERP routes (index.html & manifest.json ở thư mục gốc)
+app.get('/manifest.json', (req, res) => res.sendFile(path.join(__dirname, 'manifest.json')));
+app.get(['/', '/index.html'], (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 
-// Webapp routes (Báo Giá)
-app.get('/manifest.json', (req, res) => res.sendFile(path.join(__dirname, 'webapp', 'manifest.json')));
-app.get(['/', '/webapp', '/webapp/'], (req, res) => res.sendFile(path.join(__dirname, 'webapp', 'index.html')));
-
-// Chỉ phục vụ các thư mục tĩnh công khai (không mở root __dirname để tránh lộ code/backup)
+// Chỉ phục vụ thư mục tĩnh /assets công khai (không mở root __dirname để tránh lộ code/backup)
 const staticOpts = { etag: false, setHeaders: res => res.setHeader('Cache-Control', 'no-store') };
 app.use('/assets', express.static(path.join(__dirname, 'assets'), staticOpts));
-app.use('/webapp', express.static(path.join(__dirname, 'webapp'), staticOpts));
-app.use('/web', express.static(path.join(__dirname, 'web'), staticOpts));
 
 // Global error handler
 app.use((err, req, res, next) => {

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 
 <head>
@@ -19,11 +19,11 @@
     <link rel="manifest" href="manifest.json">
 
     <!-- Apple Touch Icon (Màn hình chính iPhone & iPad) -->
-    <link rel="apple-touch-icon" href="../assets/image/apple-touch-icon.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="../assets/image/apple-touch-icon.png">
+    <link rel="apple-touch-icon" href="assets/image/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/image/apple-touch-icon.png">
 
     <!-- Favicons & Early Theme Init (No Flash) -->
-    <link id="favicon" rel="icon" href="../assets/image/Thanh-Phát-16.ico" type="image/x-icon">
+    <link id="favicon" rel="icon" href="assets/image/Thanh-Phát-16.ico" type="image/x-icon">
     <script>
         (function () {
             const saved = localStorage.getItem('tp_theme_mode');
@@ -31,8 +31,8 @@
             if (isDark) {
                 document.documentElement.classList.add('dark-mode');
             }
-            const light = '../assets/image/Thanh-Phát-16.ico';
-            const dark = '../assets/image/Thanh-Phát-15.ico';
+            const light = 'assets/image/Thanh-Phát-16.ico';
+            const dark = 'assets/image/Thanh-Phát-15.ico';
             let link = document.getElementById('favicon');
             if (!link) { link = document.createElement('link'); link.id = 'favicon'; link.rel = 'icon'; document.head.appendChild(link); }
             link.href = isDark ? dark : light;
@@ -48,18 +48,18 @@
         rel="stylesheet">
 
     <!-- Application styles (System Brand: Xanh Đen – Trắng – Xanh Da Trời Pastel) -->
-    <link rel="stylesheet" href="../assets/css/base.css?v=20261201_v2">
-    <link rel="stylesheet" href="../assets/css/layout.css?v=20261201_v2">
-    <link rel="stylesheet" href="../assets/css/components.css?v=20261201_v2">
-    <link rel="stylesheet" href="../assets/css/table.css?v=20261201_v2">
-    <link rel="stylesheet" href="../assets/css/summary.css?v=20261201_v2">
-    <link rel="stylesheet" href="../assets/css/modal.css?v=20261201_v2">
-    <link rel="stylesheet" href="../assets/css/preview.css?v=20261201_v2">
-    <link rel="stylesheet" href="../assets/css/responsive.css?v=20261201_v2">
-    <link rel="stylesheet" href="../assets/css/dark.css?v=20261201_v2">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=20261201_v2">
-    <link rel="stylesheet" href="../assets/css/reports.css?v=20261201_v2">
-    <link rel="stylesheet" href="../assets/css/warehouse.css?v=20261201_v2">
+    <link rel="stylesheet" href="assets/css/base.css?v=20261201_v2">
+    <link rel="stylesheet" href="assets/css/layout.css?v=20261201_v2">
+    <link rel="stylesheet" href="assets/css/components.css?v=20261201_v2">
+    <link rel="stylesheet" href="assets/css/table.css?v=20261201_v2">
+    <link rel="stylesheet" href="assets/css/summary.css?v=20261201_v2">
+    <link rel="stylesheet" href="assets/css/modal.css?v=20261201_v2">
+    <link rel="stylesheet" href="assets/css/preview.css?v=20261201_v2">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=20261201_v2">
+    <link rel="stylesheet" href="assets/css/dark.css?v=20261201_v2">
+    <link rel="stylesheet" href="assets/css/mobile.css?v=20261201_v2">
+    <link rel="stylesheet" href="assets/css/reports.css?v=20261201_v2">
+    <link rel="stylesheet" href="assets/css/warehouse.css?v=20261201_v2">
 </head>
 
 <body>
@@ -79,7 +79,7 @@
                         <line x1="3" y1="18" x2="21" y2="18"></line>
                     </svg>
                 </button>
-                <img src="../assets/image/Thanh Phát Trắng.png" alt="Thanh Phát">
+                <img src="assets/image/Thanh Phát Trắng.png" alt="Thanh Phát">
             </div>
             <div class="header-right">
                 <div class="company-info">
@@ -901,37 +901,37 @@
     <!-- ═══════════════════════════════════════════════════════════════
          SCRIPTS
     ═══════════════════════════════════════════════════════════════ -->
-    <script src="../assets/js/utils/icons.js?v=20261201_v2"></script>
-    <script src="../assets/js/utils/format.js?v=20261201_v2"></script>
-    <script src="../assets/js/utils/dom.js?v=20261201_v2"></script>
-    <script src="../assets/js/utils/helpers.js?v=20261201_v2"></script>
-    <script src="../assets/js/libs/qrcode.min.js?v=20261201_v2"></script>
-    <script src="../assets/js/utils/vietqr.js?v=20261201_v2"></script>
-    <script src="../assets/js/state.js?v=20261201_v2"></script>
-    <script src="../assets/js/storage/storage.js?v=20261201_v2"></script>
-    <script src="../assets/js/product/product-import.js?v=20261201_v2"></script>
-    <script src="../assets/js/product/product-select.js?v=20261201_v2"></script>
-    <script src="../assets/js/quote/quote-table.js?v=20261201_v2"></script>
-    <script src="../assets/js/quote/quote-summary.js?v=20261201_v2"></script>
-    <script src="../assets/js/quote/quote-type.js?v=20261201_v2"></script>
-    <script src="../assets/js/quote/quote-core.js?v=20261201_v2"></script>
-    <script src="../assets/js/templates/template-quote.js?v=20261201_v2"></script>
-    <script src="../assets/js/templates/template-delivery.js?v=20261201_v2"></script>
-    <script src="../assets/js/templates/template-finalize.js?v=20261201_v2"></script>
-    <script src="../assets/js/preview/preview.js?v=20261201_v2"></script>
-    <script src="../assets/js/export/export-pdf.js?v=20261201_v2"></script>
-    <script src="../assets/js/export/export-jpg.js?v=20261201_v2"></script>
-    <script src="../assets/js/ui/notification.js?v=20261201_v2"></script>
-    <script src="../assets/js/ui/theme.js?v=20261201_v2"></script>
-    <script src="../assets/js/ui/dropdown.js?v=20261201_v2"></script>
-    <script src="../assets/js/ui/customer.js?v=20261201_v2"></script>
-    <script src="../assets/js/ui/menu.js?v=20261201_v2"></script>
-    <script src="../assets/js/ui/reports.js?v=20261201_v2"></script>
-    <script src="../assets/js/ui/warehouse.js?v=20261201_v2"></script>
-    <script src="../assets/js/ui/modal.js?v=20261201_v2"></script>
-    <script src="../assets/js/ui/image.js?v=20261201_v2"></script>
-    <script src="../assets/js/ui/auth.js?v=20261201_v2"></script>
-    <script src="../assets/js/app.js?v=20261201_v2"></script>
+    <script src="assets/js/utils/icons.js?v=20261201_v2"></script>
+    <script src="assets/js/utils/format.js?v=20261201_v2"></script>
+    <script src="assets/js/utils/dom.js?v=20261201_v2"></script>
+    <script src="assets/js/utils/helpers.js?v=20261201_v2"></script>
+    <script src="assets/js/libs/qrcode.min.js?v=20261201_v2"></script>
+    <script src="assets/js/utils/vietqr.js?v=20261201_v2"></script>
+    <script src="assets/js/state.js?v=20261201_v2"></script>
+    <script src="assets/js/storage/storage.js?v=20261201_v2"></script>
+    <script src="assets/js/product/product-import.js?v=20261201_v2"></script>
+    <script src="assets/js/product/product-select.js?v=20261201_v2"></script>
+    <script src="assets/js/quote/quote-table.js?v=20261201_v2"></script>
+    <script src="assets/js/quote/quote-summary.js?v=20261201_v2"></script>
+    <script src="assets/js/quote/quote-type.js?v=20261201_v2"></script>
+    <script src="assets/js/quote/quote-core.js?v=20261201_v2"></script>
+    <script src="assets/js/templates/template-quote.js?v=20261201_v2"></script>
+    <script src="assets/js/templates/template-delivery.js?v=20261201_v2"></script>
+    <script src="assets/js/templates/template-finalize.js?v=20261201_v2"></script>
+    <script src="assets/js/preview/preview.js?v=20261201_v2"></script>
+    <script src="assets/js/export/export-pdf.js?v=20261201_v2"></script>
+    <script src="assets/js/export/export-jpg.js?v=20261201_v2"></script>
+    <script src="assets/js/ui/notification.js?v=20261201_v2"></script>
+    <script src="assets/js/ui/theme.js?v=20261201_v2"></script>
+    <script src="assets/js/ui/dropdown.js?v=20261201_v2"></script>
+    <script src="assets/js/ui/customer.js?v=20261201_v2"></script>
+    <script src="assets/js/ui/menu.js?v=20261201_v2"></script>
+    <script src="assets/js/ui/reports.js?v=20261201_v2"></script>
+    <script src="assets/js/ui/warehouse.js?v=20261201_v2"></script>
+    <script src="assets/js/ui/modal.js?v=20261201_v2"></script>
+    <script src="assets/js/ui/image.js?v=20261201_v2"></script>
+    <script src="assets/js/ui/auth.js?v=20261201_v2"></script>
+    <script src="assets/js/app.js?v=20261201_v2"></script>
 
     <!-- ══════════════════════════════════════════════════════════════
          EDIT PRODUCT MODAL  (z-index 6000)
