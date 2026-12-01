@@ -5,8 +5,8 @@
  * GET  /api/inventory?view=reserved    → các đơn chốt đang giữ hàng cho SP
  * POST /api/inventory                  → Nhập kho (IN) / Xuất kho (OUT) / Kiểm kê (ADJUST) + giá nhập & tồn tối thiểu
  */
-const { getPool, cors, sendServerError } = require('./lib/db');
-const { requireAuth } = require('./lib/auth');
+const { getPool, cors, sendServerError } = require('./_lib/db');
+const { requireAuth } = require('./_lib/auth');
 
 module.exports = async function handler(req, res) {
     cors(res, 'GET, POST, PATCH, OPTIONS', req);

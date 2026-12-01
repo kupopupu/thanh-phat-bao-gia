@@ -9,8 +9,8 @@
  * --------------------------------------------------------------------------
  */
 require('dotenv').config();
-const { getPool } = require('../api/lib/db');
-const { hashPassword } = require('../api/lib/auth');
+const { getPool } = require('../api/_lib/db');
+const { hashPassword } = require('../api/_lib/auth');
 
 const DEFAULT_ADMIN_PHONE = process.env.INIT_ADMIN_PHONE || '0966767731';
 const DEFAULT_ADMIN_PASS  = process.env.INIT_ADMIN_PASSWORD || 'Pain123456';

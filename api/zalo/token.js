@@ -7,9 +7,9 @@
  * --------------------------------------------------
  */
 
-const { cors } = require('../lib/db');
-const { requireAuth } = require('../lib/auth');
-const { getZaloConfig, saveZaloTokens, refreshAccessToken } = require('../lib/zalo');
+const { cors } = require('../_lib/db');
+const { requireAuth } = require('../_lib/auth');
+const { getZaloConfig, saveZaloTokens, refreshAccessToken } = require('../_lib/zalo');
 
 module.exports = async function handler(req, res) {
     cors(res, 'GET, POST, OPTIONS', req);

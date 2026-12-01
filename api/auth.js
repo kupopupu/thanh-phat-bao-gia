@@ -6,7 +6,7 @@
  * PATCH /api/auth  → Cập nhật số điện thoại, tên hiển thị hoặc mật khẩu tài khoản
  * --------------------------------------------------------------------------
  */
-const { getPool, cors } = require('./lib/db');
+const { getPool, cors } = require('./_lib/db');
 const {
     normalizePhone,
     hashPassword,
@@ -17,7 +17,7 @@ const {
     getAdminUser,
     invalidateAdminCache,
     requireAuth,
-} = require('./lib/auth');
+} = require('./_lib/auth');
 
 // Rate limit đơn giản theo IP cho login (chống brute-force trong cùng instance)
 const _loginAttempts = new Map();

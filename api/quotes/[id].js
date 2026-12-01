@@ -5,8 +5,8 @@
  *                           + TỰ ĐỘNG trừ/hoàn trả tồn kho chuẩn 3NF trong transaction!
  * DELETE /api/quotes/:id  → xóa 1 báo giá
  */
-const { getPool, cors, VALID_ORDER_STATUSES, sendServerError, normalizePayment, rowToQuote, applyQuoteStockInTx } = require('../lib/db');
-const { requireAuth } = require('../lib/auth');
+const { getPool, cors, VALID_ORDER_STATUSES, sendServerError, normalizePayment, rowToQuote, applyQuoteStockInTx } = require('../_lib/db');
+const { requireAuth } = require('../_lib/auth');
 
 module.exports = async function handler(req, res) {
     cors(res, 'GET, POST, PUT, PATCH, DELETE, OPTIONS', req);

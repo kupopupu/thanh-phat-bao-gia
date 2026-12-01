@@ -4,8 +4,8 @@
  * GET /api/reports?tab=overview|products|customers|trends&from=YYYY-MM-DD&to=YYYY-MM-DD&year=2026&includePending=0|1
  * GET /api/reports?tab=month_detail&month=YYYY-MM
  */
-const { getPool, cors, sendServerError } = require('./lib/db');
-const { requireAuth } = require('./lib/auth');
+const { getPool, cors, sendServerError } = require('./_lib/db');
+const { requireAuth } = require('./_lib/auth');
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 

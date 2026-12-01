@@ -1,5 +1,5 @@
 require('dotenv').config();
-const { getPool } = require('../api/lib/db');
+const { getPool } = require('../api/_lib/db');
 
 async function createOptimizedBtreeIndexes() {
     const pool = getPool();

@@ -14,8 +14,8 @@ const {
     rowToQuote,
     upsertCustomerInTx,
     applyQuoteStockInTx,
-} = require('./lib/db');
-const { requireAuth } = require('./lib/auth');
+} = require('./_lib/db');
+const { requireAuth } = require('./_lib/auth');
 
 function formatQuoteId(year2, seq) {
     const padLen = seq >= 10000 ? String(seq).length : 4;

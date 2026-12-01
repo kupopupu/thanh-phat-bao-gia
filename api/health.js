@@ -2,7 +2,7 @@
  * api/health.js
  * GET /api/health → kiểm tra nhanh trạng thái kết nối Neon PostgreSQL (không lộ schema/DB name công khai)
  */
-const { getPool, cors } = require('./lib/db');
+const { getPool, cors } = require('./_lib/db');
 
 module.exports = async function handler(req, res) {
     cors(res, 'GET, OPTIONS', req);

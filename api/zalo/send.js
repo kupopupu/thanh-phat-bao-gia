@@ -6,9 +6,9 @@
  * --------------------------------------------------
  */
 
-const { cors, sendServerError } = require('../lib/db');
-const { requireAuth } = require('../lib/auth');
-const { sendPaymentZNS, composePaymentMessage, formatVietnamesePhone } = require('../lib/zalo');
+const { cors, sendServerError } = require('../_lib/db');
+const { requireAuth } = require('../_lib/auth');
+const { sendPaymentZNS, composePaymentMessage, formatVietnamesePhone } = require('../_lib/zalo');
 
 module.exports = async function handler(req, res) {
     cors(res, 'POST, OPTIONS', req);
