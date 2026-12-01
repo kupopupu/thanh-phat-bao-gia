@@ -7,18 +7,21 @@
  * --------------------------------------------------
  */
 
+const { cors } = require('../lib/db');
+const { requireAuth } = require('../lib/auth');
 const { getZaloConfig, saveZaloTokens, refreshAccessToken } = require('../lib/zalo');
 
 module.exports = async function handler(req, res) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    cors(res, 'GET, POST, OPTIONS', req);
 
     if (req.method === 'OPTIONS') {
         return res.status(200).end();
     }
 
-    const config = getZaloConfig();
+    const user = await requireAuth(req, res);
+    if (!user) return;
+
+    const config = await getZaloConfig();
 
     if (req.method === 'GET') {
         const now = Date.now();
@@ -36,7 +39,6 @@ module.exports = async function handler(req, res) {
             templateId: config.templateId || null,
             isExpired,
             remainingMinutes,
-            // Đường link cấp quyền OAuth Zalo OA chính thức
             oauthUrl: `https://oauth.zaloapp.com/v4/oa/permission?app_id=${config.appId}&redirect_uri=${encodeURIComponent('https://developers.zalo.me/tools/explorer')}&state=thanhphat`
         });
     }
@@ -46,11 +48,10 @@ module.exports = async function handler(req, res) {
             const { accessToken, refreshToken, templateId, action } = req.body || {};
 
             if (action === 'refresh') {
-                const newAccess = await refreshAccessToken();
+                await refreshAccessToken();
                 return res.status(200).json({
                     success: true,
-                    message: 'Đã tự động làm mới access token thành công',
-                    accessToken: newAccess
+                    message: 'Đã tự động làm mới access token thành công'
                 });
             }
 
@@ -61,7 +62,7 @@ module.exports = async function handler(req, res) {
                 });
             }
 
-            const saved = saveZaloTokens({
+            const saved = await saveZaloTokens({
                 access_token: accessToken,
                 refresh_token: refreshToken,
                 template_id: templateId
@@ -79,9 +80,10 @@ module.exports = async function handler(req, res) {
                 }
             });
         } catch (err) {
+            console.error('[api/zalo/token]', err.message);
             return res.status(500).json({
                 success: false,
-                error: err.message || 'Lỗi khi lưu token'
+                error: 'Lỗi khi lưu hoặc làm mới token Zalo'
             });
         }
     }

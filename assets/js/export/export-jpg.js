@@ -81,7 +81,18 @@ function _fallbackDownload(canvas, filename, quality = 0.95) {
  * @param {HTMLElement} pageEl  Element representing the A4 page (visual)
  * @param {string} filename
  */
+async function _ensureHtml2Canvas() {
+    if (typeof window.html2canvas !== 'undefined') return;
+    if (typeof window.ensureExternalScript === 'function') {
+        await window.ensureExternalScript(
+            'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+            () => typeof window.html2canvas !== 'undefined'
+        );
+    }
+}
+
 async function _captureElementToA4Jpg(pageEl, filename) {
+    await _ensureHtml2Canvas();
     showNotification('Đang xuất ảnh JPG…');
     const rect = pageEl.getBoundingClientRect();
     const elW = Math.max(1, rect.width);
@@ -166,6 +177,7 @@ async function exportQuoteAsJPG() {
  * (used when preview .a4-page isn't available)
  */
 async function _renderDirectHtmlToJpg(htmlContent, cssW, cssH, targetW, targetH, filename) {
+    await _ensureHtml2Canvas();
     showNotification('Đang xuất ảnh JPG…');
     const container = document.createElement('div');
     container.style.cssText = `position:absolute;top:-9999px;left:-9999px;width:${cssW}px;height:${cssH}px;background:#fff;padding:0;box-sizing:border-box;overflow:hidden;`;

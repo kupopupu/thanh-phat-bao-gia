@@ -282,7 +282,7 @@ function generateQuoteHTMLFullWidth() {
     });
   }
   if (!qrSrc) {
-    qrSrc = 'assets/image/Mã QR Techcombank-02.png';
+    qrSrc = '/assets/image/Mã QR Techcombank-02.png';
   }
 
   let totalPoints = 0;
@@ -363,7 +363,7 @@ function generateQuoteHTMLFullWidth() {
         <!-- Header -->
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:${sectionMargin};padding:${headerPadding};background:#1D75AE;color:white;border-radius:10px;">
           <div style="display:flex;flex-direction:column;gap:4px;">
-            <img src="assets/image/Thanh Phát Trắng.png" alt="Thanh Phát" style="height:${logoHeight};object-fit:contain;display:block;" crossorigin="anonymous"/>
+            <img src="/assets/image/Thanh Phát Trắng.png" alt="Thanh Phát" style="height:${logoHeight};object-fit:contain;display:block;" crossorigin="anonymous"/>
             <div style="font-size:11px;color:rgba(255,255,255,0.95);line-height:1.3;">
               <div>0966 767 731</div>
               <div>thanhhien.po24@gmail.com</div>
@@ -429,7 +429,7 @@ function generateQuoteHTMLFullWidth() {
           <!-- QR + bank info -->
           <div style="flex:1.5;background:#FFFFFF;padding:10px;border-radius:8px;display:flex;gap:6px;align-items:center;border:1px solid #e0e8f0;">
             <div style="display:flex;align-items:center;justify-content:center;">
-              <img src="${qrSrc}" alt="QR Techcombank" style="max-width:210px;max-height:${qrMaxH};width:auto;height:auto;display:block;" onerror="this.onerror=null;this.src='assets/image/Mã QR Techcombank-02.png'"/>
+              <img src="${qrSrc}" alt="QR Techcombank" style="max-width:210px;max-height:${qrMaxH};width:auto;height:auto;display:block;" onerror="this.onerror=null;this.src='/assets/image/Mã QR Techcombank-02.png'"/>
             </div>
             <div style="flex:1;font-size:${custFontSize};color:#333;line-height:1.4;padding-left:4px;">
               <div style="font-weight:700;color:#1D75AE;margin-bottom:4px;">THÔNG TIN CHUYỂN KHOẢN</div>

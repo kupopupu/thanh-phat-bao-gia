@@ -62,7 +62,7 @@ function generateFinalizeHTML() {
         <!-- Header -->
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding:16px 22px;background:#1D75AE;color:white;border-radius:10px;">
           <div>
-            <img src="assets/image/Thanh Phát Trắng.png" alt="Thanh Phát" style="height:52px;object-fit:contain;display:block;margin-bottom:4px;" crossorigin="anonymous"/>
+            <img src="/assets/image/Thanh Phát Trắng.png" alt="Thanh Phát" style="height:52px;object-fit:contain;display:block;margin-bottom:4px;" crossorigin="anonymous"/>
             <div style="font-size:11px;color:rgba(255,255,255,0.9);">0966 767 731 | thanhhien.po24@gmail.com</div>
           </div>
           <div style="text-align:right;">

@@ -103,7 +103,7 @@ function generateDeliveryHTML() {
         <!-- Header -->
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding:18px 26px;background:#1D75AE;color:white;border-radius:10px;">
           <div style="display:flex;flex-direction:column;gap:4px;">
-            <img src="assets/image/Thanh Phát Trắng.png" alt="Thanh Phát" style="height:60px;object-fit:contain;display:block;" crossorigin="anonymous"/>
+            <img src="/assets/image/Thanh Phát Trắng.png" alt="Thanh Phát" style="height:60px;object-fit:contain;display:block;" crossorigin="anonymous"/>
             <div style="font-size:12px;color:rgba(255,255,255,0.9);line-height:1.4;">
               <div>0966 767 731 | thanhhien.po24@gmail.com</div>
               <div>Số 114/12 hẻm Quản Cơ Thành, K. Bình Thới 2, P. Bình Đức, An Giang</div>

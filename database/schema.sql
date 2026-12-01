@@ -22,7 +22,6 @@ CREATE TABLE IF NOT EXISTS customers (
 CREATE INDEX IF NOT EXISTS idx_customers_phone ON customers USING btree (phone);
 CREATE INDEX IF NOT EXISTS idx_customers_name  ON customers USING btree (name);
 CREATE INDEX IF NOT EXISTS idx_customers_name_lower_btree ON customers USING btree (LOWER(name));
-CREATE INDEX IF NOT EXISTS idx_customers_code_btree ON customers USING btree (code);
 
 -- ── 2. Bảng Danh mục Sản phẩm (products) ────────────────────────────────────
 CREATE TABLE IF NOT EXISTS products (
@@ -37,9 +36,7 @@ CREATE TABLE IF NOT EXISTS products (
     updated_at TIMESTAMPTZ    NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_products_name ON products USING btree (name);
 CREATE INDEX IF NOT EXISTS idx_products_name_lower_btree ON products USING btree (LOWER(name));
-CREATE INDEX IF NOT EXISTS idx_products_code_btree ON products USING btree (code);
 CREATE INDEX IF NOT EXISTS idx_products_cost_price_btree ON products USING btree (cost_price);
 
 -- ── 3. Bảng Báo giá / Đơn hàng (quotes) – Không JSONB, không lặp info KH ───
@@ -62,9 +59,6 @@ CREATE TABLE IF NOT EXISTS quotes (
     updated_at       TIMESTAMPTZ    NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_quotes_customer_id ON quotes USING btree (customer_id);
-CREATE INDEX IF NOT EXISTS idx_quotes_status      ON quotes USING btree (order_status);
-CREATE INDEX IF NOT EXISTS idx_quotes_created_at  ON quotes USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_quotes_created_id_btree ON quotes USING btree (created_at DESC, id DESC);
 CREATE INDEX IF NOT EXISTS idx_quotes_status_cust_btree ON quotes USING btree (order_status, customer_id);
 CREATE INDEX IF NOT EXISTS idx_quotes_cust_status_btree ON quotes USING btree (customer_id, order_status);
@@ -85,7 +79,6 @@ CREATE TABLE IF NOT EXISTS quote_items (
     sort_order SMALLINT       NOT NULL DEFAULT 0
 );
 
-CREATE INDEX IF NOT EXISTS idx_quote_items_quote_id   ON quote_items USING btree (quote_id);
 CREATE INDEX IF NOT EXISTS idx_quote_items_product_id ON quote_items USING btree (product_id);
 CREATE INDEX IF NOT EXISTS idx_quote_items_item_name  ON quote_items USING btree (item_name);
 CREATE INDEX IF NOT EXISTS idx_quote_items_qid_pid_btree ON quote_items USING btree (quote_id, product_id);
@@ -118,8 +111,31 @@ CREATE TABLE IF NOT EXISTS inventory_movements (
     created_at    TIMESTAMPTZ    NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_inv_mov_product_id ON inventory_movements USING btree (product_id);
 CREATE INDEX IF NOT EXISTS idx_inv_mov_quote_id   ON inventory_movements USING btree (quote_id);
 CREATE INDEX IF NOT EXISTS idx_inv_mov_created_at ON inventory_movements USING btree (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_inv_mov_type_cost_btree ON inventory_movements USING btree (movement_type, total_cost);
 CREATE INDEX IF NOT EXISTS idx_inv_mov_prod_created_btree ON inventory_movements USING btree (product_id, created_at DESC);
+
+-- ── 7. Bảng Tài khoản Quản trị duy nhất (admin_users) ───────────────────────
+CREATE TABLE IF NOT EXISTS admin_users (
+    id            SERIAL      PRIMARY KEY,
+    phone         TEXT        UNIQUE NOT NULL,
+    name          TEXT        NOT NULL DEFAULT 'Quản trị viên',
+    password_hash TEXT        NOT NULL,
+    token_version INTEGER     NOT NULL DEFAULT 1,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ── 8. Bảng Bộ đếm mã báo giá theo năm (chống race condition) ───────────────
+CREATE TABLE IF NOT EXISTS quote_counters (
+    year2    TEXT    PRIMARY KEY,
+    last_seq INTEGER NOT NULL DEFAULT 0
+);
+
+-- ── 9. Bảng Cấu hình hệ thống (lưu Zalo OAuth Token trên DB thay vì disk) ────
+CREATE TABLE IF NOT EXISTS app_settings (
+    key        TEXT        PRIMARY KEY,
+    value      TEXT        NOT NULL DEFAULT '{}',
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

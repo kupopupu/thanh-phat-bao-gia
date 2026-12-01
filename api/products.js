@@ -4,11 +4,14 @@
  * POST   /api/products             → tạo hoặc cập nhật 1 sản phẩm (hỗ trợ đổi tên qua id / origName)
  * DELETE /api/products?id=X|name=X → xóa 1 sản phẩm
  */
-const { getPool, cors } = require('./lib/db');
+const { getPool, cors, sendServerError } = require('./lib/db');
+const { requireAuth } = require('./lib/auth');
 
 module.exports = async function handler(req, res) {
-    cors(res, 'GET, POST, DELETE, OPTIONS');
+    cors(res, 'GET, POST, DELETE, OPTIONS', req);
     if (req.method === 'OPTIONS') return res.status(200).end();
+    const user = await requireAuth(req, res);
+    if (!user) return;
     const pool = getPool();
 
     try {

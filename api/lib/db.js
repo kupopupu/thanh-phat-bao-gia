@@ -10,18 +10,38 @@ function getPool() {
         _pool = new Pool({
             connectionString: process.env.DATABASE_URL,
             ssl: { rejectUnauthorized: false },
-            max: process.env.VERCEL ? 2 : 10,
+            max: process.env.VERCEL ? 4 : 10,
             idleTimeoutMillis: 30000,
             connectionTimeoutMillis: 5000,
+        });
+        _pool.on('error', err => {
+            console.error('[pg pool] unexpected idle client error:', err.message);
         });
     }
     return _pool;
 }
 
-function cors(res, methods = 'GET, POST, PUT, PATCH, DELETE, OPTIONS') {
-    res.setHeader('Access-Control-Allow-Origin', '*');
+const VALID_ORDER_STATUSES = new Set(['pending', 'deposited', 'no_deposit', 'completed']);
+
+function cors(res, methods = 'GET, POST, PUT, PATCH, DELETE, OPTIONS', req = null) {
+    const origin = req && req.headers && req.headers.origin;
+    const allowedRaw = process.env.ALLOWED_ORIGINS || '';
+    if (origin) {
+        const allowList = allowedRaw.split(',').map(s => s.trim()).filter(Boolean);
+        const isAllowed = !allowList.length || allowList.includes(origin);
+        if (isAllowed) {
+            res.setHeader('Access-Control-Allow-Origin', origin);
+            res.setHeader('Access-Control-Allow-Credentials', 'true');
+            res.setHeader('Vary', 'Origin');
+        }
+    }
     res.setHeader('Access-Control-Allow-Methods', methods);
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+}
+
+function sendServerError(res, tag, err) {
+    console.error(`[${tag}]`, err && err.message ? err.message : err);
+    return res.status(500).json({ error: 'Lỗi hệ thống. Vui lòng thử lại sau.' });
 }
 
 /**
@@ -175,7 +195,8 @@ async function upsertCustomerInTx(client, { code, name, phone, address }) {
  */
 async function applyQuoteStockInTx(client, quoteId, action) {
     const itemsRes = await client.query(
-        `SELECT qi.product_id, qi.item_name, qi.qty, p.id AS matched_product_id
+        `SELECT qi.id AS qi_id, qi.product_id, qi.item_name, qi.qty,
+                p.id AS matched_product_id, COALESCE(p.cost_price, 0) AS cost_price
          FROM quote_items qi
          LEFT JOIN products p ON p.id = qi.product_id OR (qi.product_id IS NULL AND LOWER(TRIM(p.name)) = LOWER(TRIM(qi.item_name)))
          WHERE qi.quote_id = $1`,
@@ -186,19 +207,29 @@ async function applyQuoteStockInTx(client, quoteId, action) {
     const movType = action === 'deduct' ? 'ORDER_OUT' : 'ORDER_RETURN';
     const noteText = action === 'deduct'
         ? `Xuất kho tự động khi hoàn thành đơn ${quoteId}`
-        : `Hoàn trả tồn kho do hoàn tác đơn ${quoteId}`;
+        : `Hoàn trả tồn kho do hoàn tác/điều chỉnh đơn ${quoteId}`;
 
-    // Gom theo product_id nếu 1 đơn có 2 dòng cùng sản phẩm
+    // Gom theo product_id và lưu lại cost_price; backfill product_id nếu dòng chưa gắn
     const grouped = new Map();
     for (const row of itemsRes.rows) {
-        const pid = row.product_id || row.matched_product_id;
+        const pid = Number(row.product_id || row.matched_product_id) || 0;
         const qty = Number(row.qty) || 0;
         if (!pid || qty <= 0) continue;
-        grouped.set(pid, (grouped.get(pid) || 0) + qty);
+        if (!row.product_id && row.matched_product_id) {
+            await client.query(`UPDATE quote_items SET product_id = $1 WHERE id = $2`, [pid, row.qi_id]);
+        }
+        const prev = grouped.get(pid) || { qty: 0, costPrice: Number(row.cost_price) || 0 };
+        prev.qty += qty;
+        grouped.set(pid, prev);
     }
 
-    for (const [productId, totalQty] of grouped.entries()) {
-        const delta = sign * totalQty;
+    // Sắp xếp tăng dần theo product_id để chống deadlock khi nhiều đơn chốt cùng lúc
+    const sortedEntries = Array.from(grouped.entries()).sort((a, b) => a[0] - b[0]);
+
+    for (const [productId, info] of sortedEntries) {
+        const delta = sign * info.qty;
+        const unitCost = Math.max(0, Math.round(info.costPrice || 0));
+        const totalCost = Math.round(info.qty * unitCost);
         await client.query(
             `INSERT INTO inventory_stock (product_id, on_hand, note, updated_at)
              VALUES ($1, 0, '', NOW())
@@ -214,9 +245,9 @@ async function applyQuoteStockInTx(client, quoteId, action) {
         );
         const newBal = Number(upd.rows[0].on_hand) || 0;
         await client.query(
-            `INSERT INTO inventory_movements (product_id, quote_id, movement_type, qty_change, balance_after, note, created_at)
-             VALUES ($1, $2, $3, $4, $5, $6, NOW())`,
-            [productId, quoteId, movType, delta, newBal, noteText]
+            `INSERT INTO inventory_movements (product_id, quote_id, movement_type, qty_change, balance_after, unit_cost, total_cost, note, created_at)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())`,
+            [productId, quoteId, movType, delta, newBal, unitCost, totalCost, noteText]
         );
     }
 
@@ -229,6 +260,8 @@ async function applyQuoteStockInTx(client, quoteId, action) {
 module.exports = {
     getPool,
     cors,
+    VALID_ORDER_STATUSES,
+    sendServerError,
     normalizePayment,
     rowToQuote,
     upsertCustomerInTx,

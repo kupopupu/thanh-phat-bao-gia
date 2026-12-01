@@ -95,7 +95,14 @@ async function openNewQuoteModal() {
         const title = document.getElementById('quoteFormModalTitle');
         if (title) title.textContent = 'Lập báo giá mới';
         const finalizeBtn = document.getElementById('finalizeQuoteBtn');
-        if (finalizeBtn) finalizeBtn.textContent = 'Xác nhận hoàn tất';
+        if (finalizeBtn) {
+            const svg = finalizeBtn.querySelector('svg');
+            if (svg) {
+                finalizeBtn.innerHTML = svg.outerHTML + ' Xác nhận hoàn tất';
+            } else {
+                finalizeBtn.textContent = 'Xác nhận hoàn tất';
+            }
+        }
 
         // Mở modal ngay tức thì 0ms, không đơ UI
         openQuoteFormModal();
@@ -151,9 +158,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     _setupModalBackdropClose();
 
-    // Tải dữ liệu ban đầu trực tiếp từ Neon PostgreSQL (song song, payload siêu nhẹ)
-    await Promise.all([
-        typeof renderQuoteList === 'function' ? renderQuoteList() : Promise.resolve(),
-        typeof initApiSync === 'function' ? initApiSync() : Promise.resolve(),
-    ]);
+    // Kiểm tra xác thực đăng nhập trước khi tải dữ liệu từ Neon PostgreSQL
+    if (typeof window.checkAuthAndBoot === 'function') {
+        await window.checkAuthAndBoot();
+    } else {
+        await Promise.all([
+            typeof renderQuoteList === 'function' ? renderQuoteList() : Promise.resolve(),
+            typeof initApiSync === 'function' ? initApiSync() : Promise.resolve(),
+        ]);
+    }
 });

@@ -5,38 +5,78 @@
  * POST   /api/quotes                                  → tạo mới hoặc cập nhật 1 báo giá + quote_items trong transaction
  * DELETE /api/quotes?id=X                             → xóa 1 báo giá
  */
-const { getPool, cors, normalizePayment, rowToQuote, upsertCustomerInTx } = require('./lib/db');
+const {
+    getPool,
+    cors,
+    VALID_ORDER_STATUSES,
+    sendServerError,
+    normalizePayment,
+    rowToQuote,
+    upsertCustomerInTx,
+    applyQuoteStockInTx,
+} = require('./lib/db');
+const { requireAuth } = require('./lib/auth');
 
-async function getNextQuoteId(client) {
-    const now   = new Date();
-    const year2 = String(now.getFullYear()).slice(-2);
-    const { rows } = await client.query(
-        `SELECT id FROM quotes WHERE id LIKE $1`,
-        [`${year2}.%`]
-    );
+function formatQuoteId(year2, seq) {
+    const padLen = seq >= 10000 ? String(seq).length : 4;
+    return `${year2}.${String(seq).padStart(padLen, '0')}`;
+}
+
+async function peekNextQuoteId(client) {
+    const year2 = String(new Date().getFullYear()).slice(-2);
+    const { rows } = await client.query(`SELECT last_seq FROM quote_counters WHERE year2 = $1`, [year2]);
+    if (rows.length) {
+        return formatQuoteId(year2, Number(rows[0].last_seq) + 1);
+    }
+    const qRes = await client.query(`SELECT id FROM quotes WHERE id LIKE $1`, [`${year2}.%`]);
     let maxSeq = 0;
-    for (const r of rows) {
+    for (const r of qRes.rows) {
         const parts = String(r.id).split('.');
         if (parts.length === 2) {
             const n = parseInt(parts[1].replace(/^0+/, '') || '0', 10) || 0;
             if (n > maxSeq) maxSeq = n;
         }
     }
-    const next = maxSeq + 1;
-    const padLen = next >= 10000 ? String(next).length : 4;
-    return `${year2}.${String(next).padStart(padLen, '0')}`;
+    return formatQuoteId(year2, maxSeq + 1);
+}
+
+async function allocateNextQuoteIdInTx(client) {
+    const year2 = String(new Date().getFullYear()).slice(-2);
+    const { rows } = await client.query(
+        `INSERT INTO quote_counters (year2, last_seq) VALUES ($1, 1)
+         ON CONFLICT (year2) DO UPDATE SET last_seq = quote_counters.last_seq + 1
+         RETURNING last_seq`,
+        [year2]
+    );
+    return formatQuoteId(year2, Number(rows[0].last_seq));
+}
+
+async function syncQuoteCounterInTx(client, quoteId) {
+    const parts = String(quoteId || '').split('.');
+    if (parts.length === 2 && /^\d{2}$/.test(parts[0])) {
+        const seq = parseInt(parts[1].replace(/^0+/, '') || '0', 10) || 0;
+        if (seq > 0) {
+            await client.query(
+                `INSERT INTO quote_counters (year2, last_seq) VALUES ($1, $2)
+                 ON CONFLICT (year2) DO UPDATE SET last_seq = GREATEST(quote_counters.last_seq, EXCLUDED.last_seq)`,
+                [parts[0], seq]
+            );
+        }
+    }
 }
 
 module.exports = async function handler(req, res) {
-    cors(res);
+    cors(res, 'GET, POST, PUT, PATCH, DELETE, OPTIONS', req);
     if (req.method === 'OPTIONS') return res.status(200).end();
+    const user = await requireAuth(req, res);
+    if (!user) return;
     const pool = getPool();
 
     try {
         // ── GET: Danh sách phân trang nhẹ + KPI Dashboard ────────────────────
         if (req.method === 'GET') {
             if (req.query.nextId === '1') {
-                const nextId = await getNextQuoteId(pool);
+                const nextId = await peekNextQuoteId(pool);
                 return res.status(200).json({ nextId });
             }
 
@@ -169,7 +209,13 @@ module.exports = async function handler(req, res) {
             try {
                 await client.query('BEGIN');
 
-                const quoteId = (body.id && String(body.id).trim()) || await getNextQuoteId(client);
+                let quoteId = body.id ? String(body.id).trim() : '';
+                if (!quoteId) {
+                    quoteId = await allocateNextQuoteIdInTx(client);
+                } else {
+                    await syncQuoteCounterInTx(client, quoteId);
+                }
+
                 const customer = await upsertCustomerInTx(client, {
                     code:    body.customerCode,
                     name:    body.customerName,
@@ -188,11 +234,20 @@ module.exports = async function handler(req, res) {
                     discountTotal += Math.round(qty * disc);
                 }
 
-                // Giữ nguyên order_status/payment nếu đang chỉnh sửa đơn đã tồn tại
-                const existRes = await client.query('SELECT * FROM quotes WHERE id = $1', [quoteId]);
+                // Khóa dòng quote nếu đang chỉnh sửa để tránh race condition kho
+                const existRes = await client.query('SELECT * FROM quotes WHERE id = $1 FOR UPDATE', [quoteId]);
                 const exist = existRes.rows[0] || null;
+                const wasStockDeducted = !!(exist && exist.stock_deducted);
 
-                const status = exist ? exist.order_status : (body.orderStatus || 'pending');
+                // Nếu đang chỉnh sửa đơn đã hoàn thành (đã trừ kho), hoàn trả kho cũ trước khi thay quote_items
+                if (wasStockDeducted) {
+                    await applyQuoteStockInTx(client, quoteId, 'return');
+                }
+
+                const requestedStatus = body.orderStatus && VALID_ORDER_STATUSES.has(body.orderStatus)
+                    ? body.orderStatus
+                    : 'pending';
+                const status = exist ? exist.order_status : requestedStatus;
                 const total  = Math.max(0, Math.round(Number(body.total) || 0));
                 const depAmt = exist && exist.order_status === 'deposited' && Number(exist.deposit_amount) > 0
                     ? Number(exist.deposit_amount)
@@ -237,43 +292,66 @@ module.exports = async function handler(req, res) {
                         subtotal,
                         discountTotal,
                         pay.total,
-                        exist ? !!exist.stock_deducted : false,
+                        false,
                         exist ? exist.created_at : (body.createdAt || null),
                     ]
                 );
 
-                // Thay thế quote_items của đơn này
+                // Thay thế quote_items của đơn này bằng 1 câu batch INSERT (loại bỏ N+1 query)
                 await client.query('DELETE FROM quote_items WHERE quote_id = $1', [quoteId]);
 
-                // Map nhanh tên sản phẩm -> product_id
-                const prodRes = await client.query('SELECT id, LOWER(TRIM(name)) AS lname FROM products');
-                const prodMap = new Map(prodRes.rows.map(r => [r.lname, r.id]));
+                if (items.length > 0) {
+                    const lowerNames = Array.from(new Set(items.map(it => String(it.name).trim().toLowerCase())));
+                    const prodRes = await client.query(
+                        `SELECT id, LOWER(TRIM(name)) AS lname FROM products WHERE LOWER(TRIM(name)) = ANY($1::text[])`,
+                        [lowerNames]
+                    );
+                    const prodMap = new Map(prodRes.rows.map(r => [r.lname, r.id]));
 
-                for (let i = 0; i < items.length; i++) {
-                    const it = items[i];
-                    const itemName = String(it.name).trim();
-                    const qty      = Number(it.qty) || 0;
-                    const price    = Math.round(Number(it.price) || 0);
-                    const disc     = Math.round(Number(it.discount) || 0);
-                    const lineTot  = it.lineTotal != null
-                        ? Math.round(Number(it.lineTotal) || 0)
-                        : Math.max(0, Math.round(qty * (price - disc)));
-                    const pid = prodMap.get(itemName.toLowerCase()) || null;
+                    const colPids = [];
+                    const colNames = [];
+                    const colUnits = [];
+                    const colQtys = [];
+                    const colPrices = [];
+                    const colDiscs = [];
+                    const colTotals = [];
+                    const colSorts = [];
+
+                    for (let i = 0; i < items.length; i++) {
+                        const it = items[i];
+                        const itemName = String(it.name).trim();
+                        const qty      = Number(it.qty) || 0;
+                        const price    = Math.round(Number(it.price) || 0);
+                        const disc     = Math.round(Number(it.discount) || 0);
+                        const lineTot  = it.lineTotal != null
+                            ? Math.round(Number(it.lineTotal) || 0)
+                            : Math.max(0, Math.round(qty * (price - disc)));
+
+                        colPids.push(prodMap.get(itemName.toLowerCase()) || null);
+                        colNames.push(itemName);
+                        colUnits.push(String(it.unit || '').trim());
+                        colQtys.push(qty);
+                        colPrices.push(price);
+                        colDiscs.push(disc);
+                        colTotals.push(lineTot);
+                        colSorts.push(i + 1);
+                    }
 
                     await client.query(
                         `INSERT INTO quote_items (
                             quote_id, product_id, item_name, unit, qty, unit_price, discount, line_total, sort_order
-                        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-                        [quoteId, pid, itemName, String(it.unit || '').trim(), qty, price, disc, lineTot, i + 1]
+                        )
+                        SELECT $1, * FROM UNNEST(
+                            $2::int[], $3::text[], $4::text[], $5::numeric[],
+                            $6::bigint[], $7::bigint[], $8::bigint[], $9::smallint[]
+                        )`,
+                        [quoteId, colPids, colNames, colUnits, colQtys, colPrices, colDiscs, colTotals, colSorts]
                     );
+                }
 
-                    // Cập nhật đơn giá mới nhất vào danh mục nếu SP đã tồn tại và có giá > 0
-                    if (pid && price > 0) {
-                        await client.query(
-                            `UPDATE products SET unit = CASE WHEN $1 <> '' THEN $1 ELSE unit END, unit_price = $2, updated_at = NOW() WHERE id = $3`,
-                            [String(it.unit || '').trim(), price, pid]
-                        );
-                    }
+                // Nếu đơn vốn đã hoàn thành (đã trừ kho), tự động trừ lại theo danh sách hàng hóa mới
+                if (wasStockDeducted) {
+                    await applyQuoteStockInTx(client, quoteId, 'deduct');
                 }
 
                 await client.query('COMMIT');
@@ -286,21 +364,26 @@ module.exports = async function handler(req, res) {
             }
         }
 
-        // ── DELETE: Xóa 1 báo giá ───────────────────────────────────────────
+        // ── DELETE: Xóa 1 báo giá (Atomic, chống race condition với hoàn thành đơn) ─
         if (req.method === 'DELETE') {
             const id = req.query.id || (req.body && req.body.id);
             if (!id) return res.status(400).json({ error: 'Thiếu mã báo giá' });
-            const chk = await pool.query('SELECT order_status FROM quotes WHERE id = $1', [id]);
-            if (chk.rows.length && chk.rows[0].order_status === 'completed') {
-                return res.status(400).json({ error: 'Không thể xóa đơn đã hoàn thành' });
+            const del = await pool.query(
+                `DELETE FROM quotes WHERE id = $1 AND order_status <> 'completed' AND stock_deducted = FALSE RETURNING id`,
+                [id]
+            );
+            if (!del.rows.length) {
+                const chk = await pool.query('SELECT order_status FROM quotes WHERE id = $1', [id]);
+                if (chk.rows.length) {
+                    return res.status(400).json({ error: 'Không thể xóa đơn đã hoàn thành hoặc đã xuất kho' });
+                }
+                return res.status(404).json({ error: 'Không tìm thấy báo giá' });
             }
-            await pool.query('DELETE FROM quotes WHERE id = $1', [id]);
             return res.status(200).json({ ok: true, deletedId: id });
         }
 
         return res.status(405).json({ error: 'Method not allowed' });
     } catch (err) {
-        console.error('[api/quotes]', err.message);
-        return res.status(500).json({ error: err.message });
+        return sendServerError(res, 'api/quotes', err);
     }
 };

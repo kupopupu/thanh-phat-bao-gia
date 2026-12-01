@@ -34,9 +34,16 @@ function _markSyncTime(ok) {
 
 async function apiFetch(path, options) {
     const res = await fetch(_apiUrl(path), Object.assign({
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
     }, options || {}));
     const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+        if (typeof window.showLoginOverlay === 'function') {
+            window.showLoginOverlay(data.error || 'Vui lòng đăng nhập lại.');
+        }
+        throw new Error(data.error || 'Phiên đăng nhập hết hạn');
+    }
     if (!res.ok) {
         _markSyncTime(false);
         throw new Error(data.error || `HTTP ${res.status}`);
@@ -45,6 +52,44 @@ async function apiFetch(path, options) {
     return data;
 }
 window.apiFetch = apiFetch;
+
+// Lazy-load thư viện nặng (jsPDF, html2canvas, xlsx) chỉ khi người dùng bấm Xuất / Nhập
+const _loadedScripts = new Map();
+function ensureExternalScript(url, checkFn) {
+    if (typeof checkFn === 'function' && checkFn()) return Promise.resolve();
+    if (_loadedScripts.has(url)) return _loadedScripts.get(url);
+    const p = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = url;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => {
+            _loadedScripts.delete(url);
+            reject(new Error('Không tải được thư viện: ' + url));
+        };
+        document.head.appendChild(s);
+    });
+    _loadedScripts.set(url, p);
+    return p;
+}
+window.ensureExternalScript = ensureExternalScript;
+
+/**
+ * Xóa đồng bộ các bộ nhớ đệm SWR khi dữ liệu thay đổi (Chống lệch số giữa các tab)
+ */
+function invalidateAppCaches(scopes = ['all']) {
+    const set = new Set(Array.isArray(scopes) ? scopes : [scopes]);
+    const all = set.has('all');
+    if (all || set.has('products'))  _prodCacheTime = 0;
+    if (all || set.has('customers')) _custCacheTime = 0;
+    if ((all || set.has('reports')) && typeof window.clearReportCache === 'function') {
+        window.clearReportCache();
+    }
+    if ((all || set.has('warehouse')) && typeof window.clearWarehouseCache === 'function') {
+        window.clearWarehouseCache();
+    }
+}
+window.invalidateAppCaches = invalidateAppCaches;
 
 /* ── 1. QUOTES API (Phân trang nhẹ, chi tiết theo yêu cầu) ───────────────── */
 
@@ -91,22 +136,27 @@ async function saveQuoteToAPI(payload) {
         method: 'POST',
         body: JSON.stringify(payload),
     });
+    invalidateAppCaches(['customers', 'reports', 'warehouse']);
     return res;
 }
 window.saveQuoteToAPI = saveQuoteToAPI;
 
 async function patchQuoteStatusToAPI(id, fields) {
-    return apiFetch('/api/quotes/' + encodeURIComponent(id), {
+    const res = await apiFetch('/api/quotes/' + encodeURIComponent(id), {
         method: 'PATCH',
         body: JSON.stringify(fields),
     });
+    invalidateAppCaches(['customers', 'reports', 'warehouse']);
+    return res;
 }
 window.patchQuoteStatusToAPI = patchQuoteStatusToAPI;
 
 async function deleteQuoteFromAPI(id) {
-    return apiFetch('/api/quotes/' + encodeURIComponent(id), {
+    const res = await apiFetch('/api/quotes/' + encodeURIComponent(id), {
         method: 'DELETE',
     });
+    invalidateAppCaches(['customers', 'reports', 'warehouse']);
+    return res;
 }
 window.deleteQuoteFromAPI = deleteQuoteFromAPI;
 
@@ -279,11 +329,12 @@ function handleBackupRestore(event) {
 async function syncCloudDatabase() {
     try {
         if (typeof showNotification === 'function') showNotification('Đang làm mới dữ liệu từ Neon PostgreSQL...', 'info');
+        invalidateAppCaches(['all']);
         const info = await apiFetch('/api/health');
         if (info && info.ok) {
             await Promise.all([
-                fetchProductsFromAPI(),
-                fetchCustomersFromAPI(),
+                fetchProductsFromAPI('', true),
+                fetchCustomersFromAPI('', true),
                 fetchNextQuoteId(),
             ]);
             if (typeof renderQuoteList === 'function') await renderQuoteList();

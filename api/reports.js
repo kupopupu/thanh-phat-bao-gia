@@ -4,18 +4,30 @@
  * GET /api/reports?tab=overview|products|customers|trends&from=YYYY-MM-DD&to=YYYY-MM-DD&year=2026&includePending=0|1
  * GET /api/reports?tab=month_detail&month=YYYY-MM
  */
-const { getPool, cors } = require('./lib/db');
+const { getPool, cors, sendServerError } = require('./lib/db');
+const { requireAuth } = require('./lib/auth');
 
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function addDaysIso(isoDate, days) {
+    const d = new Date(isoDate + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Tạo điều kiện lọc ngày sargable (dùng trực tiếp B-Tree index trên created_at theo giờ Việt Nam +07:00)
+ */
 function buildDateFilter(from, to, alias = 'q') {
     const conds = [];
     const params = [];
-    if (from) {
-        params.push(from);
-        conds.push(`(${alias}.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date >= $${params.length}::date`);
+    if (from && ISO_DATE_RE.test(from)) {
+        params.push(`${from}T00:00:00+07:00`);
+        conds.push(`${alias}.created_at >= $${params.length}::timestamptz`);
     }
-    if (to) {
-        params.push(to);
-        conds.push(`(${alias}.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date <= $${params.length}::date`);
+    if (to && ISO_DATE_RE.test(to)) {
+        params.push(`${addDaysIso(to, 1)}T00:00:00+07:00`);
+        conds.push(`${alias}.created_at < $${params.length}::timestamptz`);
     }
     return { whereSql: conds.length ? `WHERE ${conds.join(' AND ')}` : '', params };
 }
@@ -76,36 +88,27 @@ async function queryKpis(pool, from, to) {
 }
 
 module.exports = async function handler(req, res) {
-    cors(res, 'GET, OPTIONS');
+    cors(res, 'GET, OPTIONS', req);
     if (req.method === 'OPTIONS') return res.status(200).end();
     if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
+    const user = await requireAuth(req, res);
+    if (!user) return;
 
     const pool = getPool();
     const tab  = String(req.query.tab || 'overview').trim();
     const from = String(req.query.from || '').trim();
     const to   = String(req.query.to || '').trim();
 
-    try {
-        // ── TAB 1: TỔNG QUAN & KPIs ─────────────────────────────────────────
-        if (tab === 'overview') {
-            const kpis = await queryKpis(pool, from, to);
-            const prevRange = getPreviousDateRange(from, to);
-            const prevKpis  = prevRange ? await queryKpis(pool, prevRange.from, prevRange.to) : null;
+    if ((from && !ISO_DATE_RE.test(from)) || (to && !ISO_DATE_RE.test(to))) {
+        return res.status(400).json({ error: 'Định dạng ngày không hợp lệ (YYYY-MM-DD)' });
+    }
 
+    try {
+        // ── TAB 1: TỔNG QUAN & KPIs (Chạy song song toàn bộ truy vấn) ─────────
+        if (tab === 'overview') {
+            const prevRange = getPreviousDateRange(from, to);
             const { whereSql, params } = buildDateFilter(from, to, 'q');
 
-            // Phân bổ trạng thái
-            const stRes = await pool.query(`
-                SELECT
-                    q.order_status AS status,
-                    COUNT(*)::int AS count,
-                    COALESCE(SUM(q.total), 0)::bigint AS sum_total
-                FROM quotes q
-                ${whereSql}
-                GROUP BY q.order_status
-            `, params);
-
-            // Chuỗi biểu đồ động theo khoảng ngày lọc (nếu > 62 ngày hoặc all → gom theo tháng, ngược lại theo ngày)
             let groupByMonth = false;
             if (!from || !to) {
                 groupByMonth = true;
@@ -118,88 +121,103 @@ module.exports = async function handler(req, res) {
                 ? `TO_CHAR(q.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM')`
                 : `TO_CHAR(q.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD')`;
 
-            const seriesRes = await pool.query(`
-                SELECT
-                    ${bucketExpr} AS bucket,
-                    COALESCE(SUM(q.total) FILTER (WHERE q.order_status <> 'pending'), 0)::bigint AS confirmed,
-                    COALESCE(SUM(
-                        CASE
-                            WHEN q.order_status = 'completed' THEN q.total
-                            WHEN q.order_status = 'deposited' THEN q.received_amount
-                            ELSE 0
-                        END
-                    ), 0)::bigint AS received,
-                    COUNT(*)::int AS count
-                FROM quotes q
-                ${whereSql}
-                GROUP BY 1
-                ORDER BY 1 ASC
-            `, params);
-
-            // Top 1 sản phẩm & Top 1 khách nợ để sinh đúc kết chiến lược chính xác
-            const topProdRes = await pool.query(`
-                SELECT
-                    TRIM(qi.item_name) AS name,
-                    COALESCE(SUM(qi.line_total), 0)::bigint AS revenue
-                FROM quote_items qi
-                INNER JOIN quotes q ON q.id = qi.quote_id
-                ${whereSql ? whereSql + ` AND q.order_status <> 'pending'` : `WHERE q.order_status <> 'pending'`}
-                GROUP BY TRIM(qi.item_name)
-                ORDER BY revenue DESC
-                LIMIT 1
-            `, params);
-
-            const topDebtorRes = await pool.query(`
-                SELECT
-                    c.name,
-                    COALESCE(SUM(
+            const [
+                kpis,
+                prevKpis,
+                stRes,
+                seriesRes,
+                topProdRes,
+                topDebtorRes,
+                whAlertRes,
+                listRes,
+            ] = await Promise.all([
+                queryKpis(pool, from, to),
+                prevRange ? queryKpis(pool, prevRange.from, prevRange.to) : Promise.resolve(null),
+                pool.query(`
+                    SELECT
+                        q.order_status AS status,
+                        COUNT(*)::int AS count,
+                        COALESCE(SUM(q.total), 0)::bigint AS sum_total
+                    FROM quotes q
+                    ${whereSql}
+                    GROUP BY q.order_status
+                `, params),
+                pool.query(`
+                    SELECT
+                        ${bucketExpr} AS bucket,
+                        COALESCE(SUM(q.total) FILTER (WHERE q.order_status <> 'pending'), 0)::bigint AS confirmed,
+                        COALESCE(SUM(
+                            CASE
+                                WHEN q.order_status = 'completed' THEN q.total
+                                WHEN q.order_status = 'deposited' THEN q.received_amount
+                                ELSE 0
+                            END
+                        ), 0)::bigint AS received,
+                        COUNT(*)::int AS count
+                    FROM quotes q
+                    ${whereSql}
+                    GROUP BY 1
+                    ORDER BY 1 ASC
+                `, params),
+                pool.query(`
+                    SELECT
+                        TRIM(qi.item_name) AS name,
+                        COALESCE(SUM(qi.line_total), 0)::bigint AS revenue
+                    FROM quote_items qi
+                    INNER JOIN quotes q ON q.id = qi.quote_id
+                    ${whereSql ? whereSql + ` AND q.order_status <> 'pending'` : `WHERE q.order_status <> 'pending'`}
+                    GROUP BY TRIM(qi.item_name)
+                    ORDER BY revenue DESC
+                    LIMIT 1
+                `, params),
+                pool.query(`
+                    SELECT
+                        c.name,
+                        COALESCE(SUM(
+                            CASE
+                                WHEN q.order_status = 'deposited'  THEN GREATEST(0, q.total - q.received_amount)
+                                WHEN q.order_status = 'no_deposit' THEN q.total
+                                ELSE 0
+                            END
+                        ), 0)::bigint AS debt
+                    FROM quotes q
+                    INNER JOIN customers c ON c.id = q.customer_id
+                    ${whereSql}
+                    GROUP BY c.id, c.name
+                    HAVING SUM(
                         CASE
                             WHEN q.order_status = 'deposited'  THEN GREATEST(0, q.total - q.received_amount)
                             WHEN q.order_status = 'no_deposit' THEN q.total
                             ELSE 0
                         END
-                    ), 0)::bigint AS debt
-                FROM quotes q
-                INNER JOIN customers c ON c.id = q.customer_id
-                ${whereSql}
-                GROUP BY c.id, c.name
-                HAVING SUM(
-                    CASE
-                        WHEN q.order_status = 'deposited'  THEN GREATEST(0, q.total - q.received_amount)
-                        WHEN q.order_status = 'no_deposit' THEN q.total
-                        ELSE 0
-                    END
-                ) > 0
-                ORDER BY debt DESC
-                LIMIT 1
-            `, params);
-
-            // Số mặt hàng đang thiếu kho cho đơn đã chốt
-            const whAlertRes = await pool.query(`
-                SELECT COUNT(*)::int AS deficit_count
-                FROM (
-                    SELECT qi.product_id, SUM(qi.qty) AS reserved
-                    FROM quote_items qi
-                    INNER JOIN quotes qt ON qt.id = qi.quote_id
-                    WHERE qt.order_status IN ('deposited', 'no_deposit') AND qi.product_id IS NOT NULL
-                    GROUP BY qi.product_id
-                ) r
-                LEFT JOIN inventory_stock s ON s.product_id = r.product_id
-                WHERE r.reserved > COALESCE(s.on_hand, 0)
-            `);
-
-            // 50 giao dịch gần nhất trong kỳ lọc
-            const listRes = await pool.query(`
-                SELECT
-                    q.id, q.order_status, q.total, q.received_amount, q.deposit_amount,
-                    TO_CHAR(q.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS created_date,
-                    c.name AS customer_name, c.phone AS customer_phone
-                FROM quotes q
-                LEFT JOIN customers c ON c.id = q.customer_id
-                ${whereSql}
-                ORDER BY q.created_at DESC
-                LIMIT 50
-            `, params);
+                    ) > 0
+                    ORDER BY debt DESC
+                    LIMIT 1
+                `, params),
+                pool.query(`
+                    SELECT COUNT(*)::int AS deficit_count
+                    FROM (
+                        SELECT qi.product_id, SUM(qi.qty) AS reserved
+                        FROM quote_items qi
+                        INNER JOIN quotes qt ON qt.id = qi.quote_id
+                        WHERE qt.order_status IN ('deposited', 'no_deposit') AND qi.product_id IS NOT NULL
+                        GROUP BY qi.product_id
+                    ) r
+                    LEFT JOIN inventory_stock s ON s.product_id = r.product_id
+                    WHERE r.reserved > COALESCE(s.on_hand, 0)
+                `),
+                pool.query(`
+                    SELECT
+                        q.id, q.order_status, q.total, q.received_amount, q.deposit_amount,
+                        TO_CHAR(q.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS created_date,
+                        c.name AS customer_name, c.phone AS customer_phone
+                    FROM quotes q
+                    LEFT JOIN customers c ON c.id = q.customer_id
+                    ${whereSql}
+                    ORDER BY q.created_at DESC
+                    LIMIT 50
+                `, params),
+            ]);
 
             return res.status(200).json({
                 kpis,
@@ -313,54 +331,54 @@ module.exports = async function handler(req, res) {
             });
         }
 
-        // ── TAB 3: KHÁCH HÀNG & CÔNG NỢ (Chuẩn doanh thu chốt) ──────────────
+        // ── TAB 3: KHÁCH HÀNG & CÔNG NỢ (Chạy song song 2 truy vấn) ─────────
         if (tab === 'customers') {
             const { whereSql, params } = buildDateFilter(from, to, 'q');
 
-            const { rows } = await pool.query(`
-                SELECT
-                    c.id,
-                    c.code,
-                    c.name,
-                    c.phone,
-                    COUNT(q.id) FILTER (WHERE q.order_status <> 'pending')::int AS confirmed_count,
-                    COALESCE(SUM(q.total) FILTER (WHERE q.order_status <> 'pending'), 0)::bigint AS confirmed_spent,
-                    COALESCE(SUM(
-                        CASE
-                            WHEN q.order_status = 'completed' THEN q.total
-                            WHEN q.order_status = 'deposited' THEN q.received_amount
-                            ELSE 0
-                        END
-                    ), 0)::bigint AS total_received,
-                    COALESCE(SUM(
-                        CASE
-                            WHEN q.order_status = 'deposited'  THEN GREATEST(0, q.total - q.received_amount)
-                            WHEN q.order_status = 'no_deposit' THEN q.total
-                            ELSE 0
-                        END
-                    ), 0)::bigint AS total_debt,
-                    MAX(TO_CHAR(q.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD')) AS last_date
-                FROM quotes q
-                INNER JOIN customers c ON c.id = q.customer_id
-                ${whereSql}
-                GROUP BY c.id, c.code, c.name, c.phone
-                ORDER BY confirmed_spent DESC
-            `, params);
-
-            // Lấy chi tiết các đơn nợ để hiển thị trong Modal chi tiết công nợ
-            const debtQuotesRes = await pool.query(`
-                SELECT
-                    q.id,
-                    q.customer_id,
-                    q.order_status,
-                    q.total,
-                    q.received_amount,
-                    TO_CHAR(q.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS created_date
-                FROM quotes q
-                ${whereSql ? whereSql + ` AND ` : `WHERE `}
-                    ((q.order_status = 'deposited' AND q.total > q.received_amount) OR q.order_status = 'no_deposit')
-                ORDER BY q.created_at DESC
-            `, params);
+            const [{ rows }, debtQuotesRes] = await Promise.all([
+                pool.query(`
+                    SELECT
+                        c.id,
+                        c.code,
+                        c.name,
+                        c.phone,
+                        COUNT(q.id) FILTER (WHERE q.order_status <> 'pending')::int AS confirmed_count,
+                        COALESCE(SUM(q.total) FILTER (WHERE q.order_status <> 'pending'), 0)::bigint AS confirmed_spent,
+                        COALESCE(SUM(
+                            CASE
+                                WHEN q.order_status = 'completed' THEN q.total
+                                WHEN q.order_status = 'deposited' THEN q.received_amount
+                                ELSE 0
+                            END
+                        ), 0)::bigint AS total_received,
+                        COALESCE(SUM(
+                            CASE
+                                WHEN q.order_status = 'deposited'  THEN GREATEST(0, q.total - q.received_amount)
+                                WHEN q.order_status = 'no_deposit' THEN q.total
+                                ELSE 0
+                            END
+                        ), 0)::bigint AS total_debt,
+                        MAX(TO_CHAR(q.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD')) AS last_date
+                    FROM quotes q
+                    INNER JOIN customers c ON c.id = q.customer_id
+                    ${whereSql}
+                    GROUP BY c.id, c.code, c.name, c.phone
+                    ORDER BY confirmed_spent DESC
+                `, params),
+                pool.query(`
+                    SELECT
+                        q.id,
+                        q.customer_id,
+                        q.order_status,
+                        q.total,
+                        q.received_amount,
+                        TO_CHAR(q.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS created_date
+                    FROM quotes q
+                    ${whereSql ? whereSql + ` AND ` : `WHERE `}
+                        ((q.order_status = 'deposited' AND q.total > q.received_amount) OR q.order_status = 'no_deposit')
+                    ORDER BY q.created_at DESC
+                `, params),
+            ]);
 
             const debtByCust = new Map();
             debtQuotesRes.rows.forEach(r => {

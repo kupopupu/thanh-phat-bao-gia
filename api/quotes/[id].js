@@ -5,11 +5,14 @@
  *                           + TỰ ĐỘNG trừ/hoàn trả tồn kho chuẩn 3NF trong transaction!
  * DELETE /api/quotes/:id  → xóa 1 báo giá
  */
-const { getPool, cors, normalizePayment, rowToQuote, applyQuoteStockInTx } = require('../lib/db');
+const { getPool, cors, VALID_ORDER_STATUSES, sendServerError, normalizePayment, rowToQuote, applyQuoteStockInTx } = require('../lib/db');
+const { requireAuth } = require('../lib/auth');
 
 module.exports = async function handler(req, res) {
-    cors(res);
+    cors(res, 'GET, POST, PUT, PATCH, DELETE, OPTIONS', req);
     if (req.method === 'OPTIONS') return res.status(200).end();
+    const user = await requireAuth(req, res);
+    if (!user) return;
     const id = req.query.id || (req.params && req.params.id);
     if (!id) return res.status(400).json({ error: 'Missing id' });
     const pool = getPool();
@@ -63,8 +66,12 @@ module.exports = async function handler(req, res) {
                     return res.status(404).json({ error: 'Không tìm thấy báo giá' });
                 }
                 const cur = curRes.rows[0];
+                if (body.orderStatus && !VALID_ORDER_STATUSES.has(body.orderStatus)) {
+                    await client.query('ROLLBACK');
+                    return res.status(400).json({ error: 'Trạng thái đơn hàng không hợp lệ' });
+                }
                 const nextStatus = body.orderStatus || cur.order_status;
-                const total      = body.total != null ? Number(body.total) : Number(cur.total);
+                const total      = Number(cur.total);
                 const depAmt     = body.depositAmount != null ? Number(body.depositAmount) : Number(cur.deposit_amount);
                 const recAmt     = body.receivedAmount != null ? Number(body.receivedAmount) : Number(cur.received_amount);
                 const depDis     = body.depositDisabled != null ? !!body.depositDisabled : !!cur.deposit_disabled;
@@ -125,19 +132,24 @@ module.exports = async function handler(req, res) {
             }
         }
 
-        // ── DELETE: Xóa 1 báo giá ───────────────────────────────────────────
+        // ── DELETE: Xóa 1 báo giá (Atomic) ──────────────────────────────────
         if (req.method === 'DELETE') {
-            const chk = await pool.query('SELECT order_status FROM quotes WHERE id = $1', [id]);
-            if (chk.rows.length && chk.rows[0].order_status === 'completed') {
-                return res.status(400).json({ error: 'Không thể xóa đơn đã hoàn thành' });
+            const del = await pool.query(
+                `DELETE FROM quotes WHERE id = $1 AND order_status <> 'completed' AND stock_deducted = FALSE RETURNING id`,
+                [id]
+            );
+            if (!del.rows.length) {
+                const chk = await pool.query('SELECT order_status FROM quotes WHERE id = $1', [id]);
+                if (chk.rows.length) {
+                    return res.status(400).json({ error: 'Không thể xóa đơn đã hoàn thành hoặc đã xuất kho' });
+                }
+                return res.status(404).json({ error: 'Không tìm thấy báo giá' });
             }
-            await pool.query('DELETE FROM quotes WHERE id = $1', [id]);
             return res.status(200).json({ ok: true, deletedId: id });
         }
 
         return res.status(405).json({ error: 'Method not allowed' });
     } catch (err) {
-        console.error('[api/quotes/[id]]', err.message);
-        return res.status(500).json({ error: err.message });
+        return sendServerError(res, 'api/quotes/[id]', err);
     }
 };

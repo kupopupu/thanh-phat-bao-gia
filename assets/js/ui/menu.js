@@ -243,7 +243,11 @@ function renderProductPage(searchTerm, page) {
         const safeN  = escapeHtml(p.name);
         const safeU  = escapeHtml(p.unit || '—');
         const safeC  = escapeHtml(p.code || '—');
-        const nameJS = p.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const nameJS = p.name
+            .replace(/\\/g, '\\\\')
+            .replace(/'/g, "\\'")
+            .replace(/"/g, '&quot;')
+            .replace(/\r?\n/g, ' ');
         return `<tr>
             <td style="text-align:center;" class="td-muted">${i + 1}</td>
             <td style="text-align:center;" class="td-code">${safeC}</td>

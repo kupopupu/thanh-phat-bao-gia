@@ -15,16 +15,29 @@
  * Only active when quote type is 'cup'.
  * Parses columns: [Tên hàng hóa, ĐVT, Đơn giá]
  */
-function handleProductXlsx(event) {
+async function handleProductXlsx(event) {
     // Guard: only allow for in-ly quotes
     if (typeof currentQuoteType !== 'undefined' && currentQuoteType !== 'cup') {
-        alert('Import sản phẩm chỉ dành cho chế độ In Ly. Hãy chuyển sang In Ly rồi thử lại.');
+        if (typeof showNotification === 'function') showNotification('Import sản phẩm chỉ dành cho chế độ In Ly.', 'warning');
         event.target.value = '';
         return;
     }
 
     const file = event.target.files[0];
     if (!file) return;
+
+    if (typeof window.XLSX === 'undefined' && typeof window.ensureExternalScript === 'function') {
+        try {
+            await window.ensureExternalScript(
+                'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+                () => typeof window.XLSX !== 'undefined'
+            );
+        } catch (err) {
+            if (typeof showNotification === 'function') showNotification('Không tải được thư viện đọc Excel!', 'error');
+            event.target.value = '';
+            return;
+        }
+    }
 
     const reader = new FileReader();
     reader.onload = function (e) {

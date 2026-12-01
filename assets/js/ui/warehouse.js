@@ -37,7 +37,20 @@
     const esc = s => (typeof window.escapeHtml === 'function')
         ? window.escapeHtml(s)
         : String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const escAttr = s => String(s || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const escAttr = s => String(s || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\r?\n/g, ' ');
+
+    window.clearWarehouseCache = function () {
+        _whStockData = {
+            kpi: { totalItems: 0, needRestockCount: 0, lowStockCount: 0, safeCount: 0, totalStockValue: 0, estRestockCost: 0, totalImportCost: 0, importCount: 0 },
+            items: [],
+        };
+    };
 
     /* ── 1. BADGE SIDEBAR ───────────────────────────────────────────────── */
 
@@ -836,6 +849,9 @@
                 }),
             });
             window.closeQuickStockIn();
+            if (typeof window.invalidateAppCaches === 'function') {
+                window.invalidateAppCaches(['products', 'reports']);
+            }
             if (typeof showNotification === 'function') {
                 showNotification(`Đã nhập +${fmtNum(qty)} ${t.unit} "${t.productName}" (Tồn mới: ${fmtNum(res.newOnHand)})`, 'success');
             }
@@ -1094,10 +1110,13 @@
                 }),
             });
             window.closeStockInModal();
+            if (typeof window.invalidateAppCaches === 'function') {
+                window.invalidateAppCaches(['products', 'reports']);
+            }
             showNotification(`Đã lưu kho "${name}" → Tồn mới: ${fmtNum(res.newOnHand)} ${unit}`, 'success');
             await Promise.all([
                 refreshWarehouseData(),
-                typeof fetchProductsFromAPI === 'function' ? fetchProductsFromAPI() : Promise.resolve(),
+                typeof fetchProductsFromAPI === 'function' ? fetchProductsFromAPI('', true) : Promise.resolve(),
             ]);
         } catch (e) {
             showNotification('Lỗi cập nhật kho: ' + e.message, 'error');

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
-        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Thanh Phát – Quản Lý Báo Giá</title>
 
     <!-- PWA & Mobile Web App Meta (Cài đặt lên màn hình chính điện thoại) -->
@@ -39,10 +39,7 @@
         })();
     </script>
 
-    <!-- Third-party libraries -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Third-party libraries (jsPDF, html2canvas, xlsx) được lazy-load theo nhu cầu khi bấm Xuất / Nhập -->
 
     <!-- Google Font: Be Vietnam Pro -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,18 +48,18 @@
         rel="stylesheet">
 
     <!-- Application styles (System Brand: Xanh Đen – Trắng – Xanh Da Trời Pastel) -->
-    <link rel="stylesheet" href="../assets/css/base.css?v=20261130_swr">
-    <link rel="stylesheet" href="../assets/css/layout.css?v=20261130_swr">
-    <link rel="stylesheet" href="../assets/css/components.css?v=20261130_swr">
-    <link rel="stylesheet" href="../assets/css/table.css?v=20261130_swr">
-    <link rel="stylesheet" href="../assets/css/summary.css?v=20261130_swr">
-    <link rel="stylesheet" href="../assets/css/modal.css?v=20261130_swr">
-    <link rel="stylesheet" href="../assets/css/preview.css?v=20261130_swr">
-    <link rel="stylesheet" href="../assets/css/responsive.css?v=20261130_swr">
-    <link rel="stylesheet" href="../assets/css/dark.css?v=20261130_swr">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=20261130_swr">
-    <link rel="stylesheet" href="../assets/css/reports.css?v=20261130_swr">
-    <link rel="stylesheet" href="../assets/css/warehouse.css?v=20261130_swr">
+    <link rel="stylesheet" href="../assets/css/base.css?v=20261201_v2">
+    <link rel="stylesheet" href="../assets/css/layout.css?v=20261201_v2">
+    <link rel="stylesheet" href="../assets/css/components.css?v=20261201_v2">
+    <link rel="stylesheet" href="../assets/css/table.css?v=20261201_v2">
+    <link rel="stylesheet" href="../assets/css/summary.css?v=20261201_v2">
+    <link rel="stylesheet" href="../assets/css/modal.css?v=20261201_v2">
+    <link rel="stylesheet" href="../assets/css/preview.css?v=20261201_v2">
+    <link rel="stylesheet" href="../assets/css/responsive.css?v=20261201_v2">
+    <link rel="stylesheet" href="../assets/css/dark.css?v=20261201_v2">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=20261201_v2">
+    <link rel="stylesheet" href="../assets/css/reports.css?v=20261201_v2">
+    <link rel="stylesheet" href="../assets/css/warehouse.css?v=20261201_v2">
 </head>
 
 <body>
@@ -225,6 +222,16 @@
                         <span class="sb-sync-indicator" title="Trạng thái Neon DB">
                             <span class="sb-pulse-dot"></span>
                         </span>
+                    </button>
+
+                    <button type="button" class="sb-item" id="sbBtnAccount" onclick="openAccountModal()" title="Chỉnh sửa SĐT / Mật khẩu hoặc Đăng xuất">
+                        <span class="sb-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </span>
+                        <span class="sb-label-text" id="sbAccountPhone">Tài khoản</span>
                     </button>
                 </div>
 
@@ -894,36 +901,37 @@
     <!-- ═══════════════════════════════════════════════════════════════
          SCRIPTS
     ═══════════════════════════════════════════════════════════════ -->
-    <script src="../assets/js/utils/icons.js?v=20261130_swr"></script>
-    <script src="../assets/js/utils/format.js?v=20261130_swr"></script>
-    <script src="../assets/js/utils/dom.js?v=20261130_swr"></script>
-    <script src="../assets/js/utils/helpers.js?v=20261130_swr"></script>
-    <script src="../assets/js/libs/qrcode.min.js?v=20261130_swr"></script>
-    <script src="../assets/js/utils/vietqr.js?v=20261130_swr"></script>
-    <script src="../assets/js/state.js?v=20261130_swr"></script>
-    <script src="../assets/js/storage/storage.js?v=20261130_swr"></script>
-    <script src="../assets/js/product/product-import.js?v=20261130_swr"></script>
-    <script src="../assets/js/product/product-select.js?v=20261130_swr"></script>
-    <script src="../assets/js/quote/quote-table.js?v=20261130_swr"></script>
-    <script src="../assets/js/quote/quote-summary.js?v=20261130_swr"></script>
-    <script src="../assets/js/quote/quote-type.js?v=20261130_swr"></script>
-    <script src="../assets/js/quote/quote-core.js?v=20261130_swr"></script>
-    <script src="../assets/js/templates/template-quote.js?v=20261130_swr"></script>
-    <script src="../assets/js/templates/template-delivery.js?v=20261130_swr"></script>
-    <script src="../assets/js/templates/template-finalize.js?v=20261130_swr"></script>
-    <script src="../assets/js/preview/preview.js?v=20261130_swr"></script>
-    <script src="../assets/js/export/export-pdf.js?v=20261130_swr"></script>
-    <script src="../assets/js/export/export-jpg.js?v=20261130_swr"></script>
-    <script src="../assets/js/ui/notification.js?v=20261130_swr"></script>
-    <script src="../assets/js/ui/theme.js?v=20261130_swr"></script>
-    <script src="../assets/js/ui/dropdown.js?v=20261130_swr"></script>
-    <script src="../assets/js/ui/customer.js?v=20261130_swr"></script>
-    <script src="../assets/js/ui/menu.js?v=20261130_swr"></script>
-    <script src="../assets/js/ui/reports.js?v=20261130_swr"></script>
-    <script src="../assets/js/ui/warehouse.js?v=20261130_swr"></script>
-    <script src="../assets/js/ui/modal.js?v=20261130_swr"></script>
-    <script src="../assets/js/ui/image.js?v=20261130_swr"></script>
-    <script src="../assets/js/app.js?v=20261130_swr"></script>
+    <script src="../assets/js/utils/icons.js?v=20261201_v2"></script>
+    <script src="../assets/js/utils/format.js?v=20261201_v2"></script>
+    <script src="../assets/js/utils/dom.js?v=20261201_v2"></script>
+    <script src="../assets/js/utils/helpers.js?v=20261201_v2"></script>
+    <script src="../assets/js/libs/qrcode.min.js?v=20261201_v2"></script>
+    <script src="../assets/js/utils/vietqr.js?v=20261201_v2"></script>
+    <script src="../assets/js/state.js?v=20261201_v2"></script>
+    <script src="../assets/js/storage/storage.js?v=20261201_v2"></script>
+    <script src="../assets/js/product/product-import.js?v=20261201_v2"></script>
+    <script src="../assets/js/product/product-select.js?v=20261201_v2"></script>
+    <script src="../assets/js/quote/quote-table.js?v=20261201_v2"></script>
+    <script src="../assets/js/quote/quote-summary.js?v=20261201_v2"></script>
+    <script src="../assets/js/quote/quote-type.js?v=20261201_v2"></script>
+    <script src="../assets/js/quote/quote-core.js?v=20261201_v2"></script>
+    <script src="../assets/js/templates/template-quote.js?v=20261201_v2"></script>
+    <script src="../assets/js/templates/template-delivery.js?v=20261201_v2"></script>
+    <script src="../assets/js/templates/template-finalize.js?v=20261201_v2"></script>
+    <script src="../assets/js/preview/preview.js?v=20261201_v2"></script>
+    <script src="../assets/js/export/export-pdf.js?v=20261201_v2"></script>
+    <script src="../assets/js/export/export-jpg.js?v=20261201_v2"></script>
+    <script src="../assets/js/ui/notification.js?v=20261201_v2"></script>
+    <script src="../assets/js/ui/theme.js?v=20261201_v2"></script>
+    <script src="../assets/js/ui/dropdown.js?v=20261201_v2"></script>
+    <script src="../assets/js/ui/customer.js?v=20261201_v2"></script>
+    <script src="../assets/js/ui/menu.js?v=20261201_v2"></script>
+    <script src="../assets/js/ui/reports.js?v=20261201_v2"></script>
+    <script src="../assets/js/ui/warehouse.js?v=20261201_v2"></script>
+    <script src="../assets/js/ui/modal.js?v=20261201_v2"></script>
+    <script src="../assets/js/ui/image.js?v=20261201_v2"></script>
+    <script src="../assets/js/ui/auth.js?v=20261201_v2"></script>
+    <script src="../assets/js/app.js?v=20261201_v2"></script>
 
     <!-- ══════════════════════════════════════════════════════════════
          EDIT PRODUCT MODAL  (z-index 6000)

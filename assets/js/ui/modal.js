@@ -59,7 +59,7 @@ function qlSetPerPage(val) {
     if (!isNaN(n) && n > 0) { _qlPerPage = n; _qlPage = 1; renderQuoteList(); }
 }
 
-function showQuoteList() { renderQuoteList(''); }
+// Giữ lại showQuoteList từ menu.js (chuyển về Dashboard + render), không ghi đè
 function closeQuoteList() {}
 
 let _qlReqSeq = 0;
@@ -329,7 +329,7 @@ async function viewSavedQuote(id) {
     const q = await loadQuoteIntoForm(id);
     if (!q) return;
     const title = document.getElementById('quoteFormModalTitle');
-    if (title) title.textContent = `Chỉnh sửa báo giá: ${escapeHtml(id)}`;
+    if (title) title.textContent = `Chỉnh sửa báo giá: ${id}`;
     openQuoteFormModal();
 }
 

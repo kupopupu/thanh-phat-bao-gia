@@ -4,11 +4,14 @@
  * GET  /api/customers?q=...   → lọc theo tên / SĐT / mã KH
  * POST /api/customers         → tạo hoặc cập nhật 1 khách hàng
  */
-const { getPool, cors, upsertCustomerInTx } = require('./lib/db');
+const { getPool, cors, sendServerError, upsertCustomerInTx } = require('./lib/db');
+const { requireAuth } = require('./lib/auth');
 
 module.exports = async function handler(req, res) {
-    cors(res, 'GET, POST, OPTIONS');
+    cors(res, 'GET, POST, OPTIONS', req);
     if (req.method === 'OPTIONS') return res.status(200).end();
+    const user = await requireAuth(req, res);
+    if (!user) return;
     const pool = getPool();
 
     try {

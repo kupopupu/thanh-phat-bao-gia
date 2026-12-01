@@ -12,28 +12,29 @@
  */
 
 const https = require('https');
-const fs = require('fs');
-const path = require('path');
+const { getPool } = require('./db');
 
-const TOKEN_FILE_PATH = path.join(__dirname, 'zalo_token.json');
+const ZALO_SETTINGS_KEY = 'zalo_tokens';
 
 /**
- * Đọc cấu hình Zalo từ file hoặc biến môi trường
+ * Đọc cấu hình Zalo từ PostgreSQL (app_settings) hoặc biến môi trường (an toàn trên Vercel Serverless)
  */
-function getZaloConfig() {
+async function getZaloConfig() {
     let savedTokens = {};
-    if (fs.existsSync(TOKEN_FILE_PATH)) {
-        try {
-            savedTokens = JSON.parse(fs.readFileSync(TOKEN_FILE_PATH, 'utf8'));
-        } catch (e) {
-            console.error('Không đọc được file zalo_token.json:', e.message);
+    try {
+        const pool = getPool();
+        const { rows } = await pool.query(`SELECT value FROM app_settings WHERE key = $1`, [ZALO_SETTINGS_KEY]);
+        if (rows.length && rows[0].value) {
+            savedTokens = JSON.parse(rows[0].value);
         }
+    } catch (e) {
+        console.warn('[zalo] Không đọc được app_settings:', e.message);
     }
 
     return {
-        oaId: process.env.ZALO_OA_ID || '213669149411447462',
-        appId: process.env.ZALO_APP_ID || '2338213304454151578',
-        appSecret: process.env.ZALO_APP_SECRET || 'Y3Ug8FSU1w2l0EJC7Fp8',
+        oaId: process.env.ZALO_OA_ID || savedTokens.oa_id || '',
+        appId: process.env.ZALO_APP_ID || savedTokens.app_id || '',
+        appSecret: process.env.ZALO_APP_SECRET || '',
         templateId: process.env.ZALO_TEMPLATE_ID || savedTokens.template_id || '',
         accessToken: savedTokens.access_token || process.env.ZALO_ACCESS_TOKEN || '',
         refreshToken: savedTokens.refresh_token || process.env.ZALO_REFRESH_TOKEN || '',
@@ -42,35 +43,35 @@ function getZaloConfig() {
 }
 
 /**
- * Lưu token mới vào file zalo_token.json
+ * Lưu token mới vào Neon PostgreSQL (bảng app_settings)
  */
-function saveZaloTokens(tokenData) {
-    try {
-        const current = getZaloConfig();
-        const updated = {
-            oa_id: current.oaId,
-            app_id: current.appId,
-            access_token: tokenData.access_token || current.accessToken,
-            refresh_token: tokenData.refresh_token || current.refreshToken,
-            expires_in: tokenData.expires_in || 86400,
-            expires_at: Date.now() + ((Number(tokenData.expires_in) || 86400) - 300) * 1000, // trừ hao 5 phút
-            template_id: tokenData.template_id || current.templateId,
-            updated_at: new Date().toISOString()
-        };
-        fs.writeFileSync(TOKEN_FILE_PATH, JSON.stringify(updated, null, 2), 'utf8');
-        return updated;
-    } catch (e) {
-        console.error('Lỗi lưu zalo_token.json:', e);
-        throw e;
-    }
+async function saveZaloTokens(tokenData) {
+    const current = await getZaloConfig();
+    const updated = {
+        oa_id: current.oaId,
+        app_id: current.appId,
+        access_token: tokenData.access_token || current.accessToken,
+        refresh_token: tokenData.refresh_token || current.refreshToken,
+        expires_in: tokenData.expires_in || 86400,
+        expires_at: Date.now() + ((Number(tokenData.expires_in) || 86400) - 300) * 1000,
+        template_id: tokenData.template_id || current.templateId,
+        updated_at: new Date().toISOString()
+    };
+    const pool = getPool();
+    await pool.query(
+        `INSERT INTO app_settings (key, value, updated_at) VALUES ($1, $2, NOW())
+         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+        [ZALO_SETTINGS_KEY, JSON.stringify(updated)]
+    );
+    return updated;
 }
 
 /**
- * Helper gửi request HTTPS
+ * Helper gửi request HTTPS có timeout 10 giây
  */
 function requestHttps(url, options = {}, postData = null) {
     return new Promise((resolve, reject) => {
-        const req = https.request(url, options, (res) => {
+        const req = https.request(url, { timeout: 10000, ...options }, (res) => {
             let data = '';
             res.on('data', chunk => data += chunk);
             res.on('end', () => {
@@ -81,6 +82,9 @@ function requestHttps(url, options = {}, postData = null) {
                     resolve({ status: res.statusCode, raw: data });
                 }
             });
+        });
+        req.on('timeout', () => {
+            req.destroy(new Error('Zalo API timeout sau 10 giây'));
         });
         req.on('error', reject);
         if (postData) {
@@ -108,7 +112,10 @@ function formatVietnamesePhone(phone) {
  * Tự động làm mới Access Token bằng Refresh Token (Dành cho Zalo OA)
  */
 async function refreshAccessToken() {
-    const config = getZaloConfig();
+    const config = await getZaloConfig();
+    if (!config.appSecret) {
+        throw new Error('Thiếu biến môi trường ZALO_APP_SECRET.');
+    }
     if (!config.refreshToken) {
         throw new Error('Chưa có Refresh Token để tự động làm mới. Cần cấp quyền OAuth trên developers.zalo.me.');
     }
@@ -137,8 +144,8 @@ async function refreshAccessToken() {
         throw new Error('Không nhận được access_token mới từ Zalo');
     }
 
-    // Lưu token mới
-    saveZaloTokens(resData);
+    // Lưu token mới lên Neon DB
+    await saveZaloTokens(resData);
     return resData.access_token;
 }
 
@@ -146,7 +153,7 @@ async function refreshAccessToken() {
  * Lấy Access Token hợp lệ (tự động làm mới nếu sắp hoặc đã hết hạn)
  */
 async function getValidAccessToken() {
-    const config = getZaloConfig();
+    const config = await getZaloConfig();
     const now = Date.now();
 
     // Nếu còn hạn (> 5 phút) và có access token -> dùng luôn
@@ -176,7 +183,7 @@ async function getValidAccessToken() {
  * Đổi Authorization Code thành Access Token & Refresh Token
  */
 async function exchangeAuthCode(code, codeVerifier = '') {
-    const config = getZaloConfig();
+    const config = await getZaloConfig();
     const bodyObj = {
         app_id: config.appId,
         grant_type: 'authorization_code',
@@ -201,7 +208,7 @@ async function exchangeAuthCode(code, codeVerifier = '') {
         throw new Error(`Lỗi đổi Authorization Code (${resData.error}): ${resData.message || 'Thất bại'}`);
     }
 
-    return saveZaloTokens(resData);
+    return await saveZaloTokens(resData);
 }
 
 /**
@@ -213,7 +220,7 @@ async function sendPaymentZNS({ phone, customerName, quoteNumber, amount, bankIn
         throw new Error('Số điện thoại không hợp lệ');
     }
 
-    const config = getZaloConfig();
+    const config = await getZaloConfig();
     if (!config.templateId) {
         return {
             sent: false,

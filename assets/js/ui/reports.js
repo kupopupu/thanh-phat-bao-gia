@@ -587,6 +587,12 @@
     }
 
     const _reportCache = new Map();
+    const _REP_CACHE_TTL_MS = 60000;
+    let _repReqSeq = 0;
+
+    window.clearReportCache = function () {
+        _reportCache.clear();
+    };
 
     function _renderTabContent(tab, data, rangeLabel) {
         if (tab === 'overview')       return renderOverviewTab(data, rangeLabel);
@@ -605,11 +611,16 @@
         const container = document.getElementById('reportPage');
         if (!container) return;
 
+        const reqSeq = ++_repReqSeq;
+        const reqTab = _activeTab;
         const range = getFilterDateRange();
-        const cacheKey = `${_activeTab}_${_trendsYear}_${range.from}_${range.to}_${_includePending}`;
-        const cachedData = _reportCache.get(cacheKey);
+        const cacheKey = `${reqTab}_${_trendsYear}_${range.from}_${range.to}_${_includePending}`;
+        const cachedEntry = _reportCache.get(cacheKey);
+        const cachedData = (cachedEntry && (Date.now() - cachedEntry.ts < _REP_CACHE_TTL_MS))
+            ? cachedEntry.data
+            : null;
 
-        const pillText = esc(_activeTab === 'trends' ? `Năm ${_trendsYear}` : range.label);
+        const rawPillText = reqTab === 'trends' ? `Năm ${_trendsYear}` : range.label;
 
         // Đảm bảo shell đã dựng, tránh giật lag khi chuyển tab
         const existingWrap = container.querySelector('.rev-hub-wrap');
@@ -619,57 +630,63 @@
                     <div class="rev-hub-topbar">
                         <div class="rev-hub-title-group">
                             <h2 class="rev-hub-title">Trung Tâm Thống Kê & Báo Cáo</h2>
-                            <span class="count-pill" id="revHubPill">${pillText}</span>
+                            <span class="count-pill" id="revHubPill">${esc(rawPillText)}</span>
                         </div>
                         <div class="rev-hub-tabs">
-                            <button type="button" class="rev-hub-tab-btn ${_activeTab === 'overview'  ? 'active' : ''}" onclick="window.switchRevenueTab('overview')">Tổng quan & KPIs</button>
-                            <button type="button" class="rev-hub-tab-btn ${_activeTab === 'products'  ? 'active' : ''}" onclick="window.switchRevenueTab('products')">Hiệu quả Sản phẩm</button>
-                            <button type="button" class="rev-hub-tab-btn ${_activeTab === 'customers' ? 'active' : ''}" onclick="window.switchRevenueTab('customers')">Khách hàng & Công nợ</button>
-                            <button type="button" class="rev-hub-tab-btn ${_activeTab === 'trends'    ? 'active' : ''}" onclick="window.switchRevenueTab('trends')">Xu hướng 12 Tháng</button>
+                            <button type="button" class="rev-hub-tab-btn ${reqTab === 'overview'  ? 'active' : ''}" onclick="window.switchRevenueTab('overview')">Tổng quan & KPIs</button>
+                            <button type="button" class="rev-hub-tab-btn ${reqTab === 'products'  ? 'active' : ''}" onclick="window.switchRevenueTab('products')">Hiệu quả Sản phẩm</button>
+                            <button type="button" class="rev-hub-tab-btn ${reqTab === 'customers' ? 'active' : ''}" onclick="window.switchRevenueTab('customers')">Khách hàng & Công nợ</button>
+                            <button type="button" class="rev-hub-tab-btn ${reqTab === 'trends'    ? 'active' : ''}" onclick="window.switchRevenueTab('trends')">Xu hướng 12 Tháng</button>
                         </div>
                     </div>
-                    <div id="revHubFilterSlot">${_activeTab !== 'trends' ? renderTimeFilterBarHtml() : ''}</div>
+                    <div id="revHubFilterSlot">${reqTab !== 'trends' ? renderTimeFilterBarHtml() : ''}</div>
                     <div id="revHubContent" style="display:flex;flex-direction:column;gap:12px;">
-                        ${cachedData ? _renderTabContent(_activeTab, cachedData, range.label) : '<div style="text-align:center;padding:48px;color:var(--text-muted);">Đang tổng hợp số liệu từ Neon PostgreSQL...</div>'}
+                        ${cachedData ? _renderTabContent(reqTab, cachedData, range.label) : '<div style="text-align:center;padding:48px;color:var(--text-muted);">Đang tổng hợp số liệu từ Neon PostgreSQL...</div>'}
                     </div>
                 </div>
             `;
         } else {
-            // Cập nhật tab active và pill
+            // Cập nhật tab active và pill (textContent không cần esc để tránh double-escape)
             const pill = document.getElementById('revHubPill');
-            if (pill) pill.textContent = pillText;
+            if (pill) pill.textContent = rawPillText;
             existingWrap.querySelectorAll('.rev-hub-tab-btn').forEach(btn => {
-                const match = btn.getAttribute('onclick')?.includes(`'${_activeTab}'`);
+                const match = btn.getAttribute('onclick')?.includes(`'${reqTab}'`);
                 btn.classList.toggle('active', !!match);
             });
             const filterSlot = document.getElementById('revHubFilterSlot');
-            if (filterSlot) filterSlot.innerHTML = (_activeTab !== 'trends') ? renderTimeFilterBarHtml() : '';
+            if (filterSlot) filterSlot.innerHTML = (reqTab !== 'trends') ? renderTimeFilterBarHtml() : '';
 
-            // Nếu có cache, render ngay lập tức 0ms
-            if (cachedData) {
-                const contentEl = document.getElementById('revHubContent');
-                if (contentEl) contentEl.innerHTML = _renderTabContent(_activeTab, cachedData, range.label);
+            const contentEl = document.getElementById('revHubContent');
+            if (contentEl) {
+                if (cachedData) {
+                    contentEl.innerHTML = _renderTabContent(reqTab, cachedData, range.label);
+                } else {
+                    contentEl.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text-muted);">Đang tổng hợp số liệu từ Neon PostgreSQL...</div>';
+                }
             }
         }
 
         const contentEl = document.getElementById('revHubContent');
 
         try {
-            const qs = new URLSearchParams({ tab: _activeTab });
-            if (_activeTab === 'trends') {
+            const qs = new URLSearchParams({ tab: reqTab });
+            if (reqTab === 'trends') {
                 qs.set('year', String(_trendsYear));
             } else {
                 if (range.from) qs.set('from', range.from);
                 if (range.to)   qs.set('to', range.to);
-                if (_activeTab === 'products' && _includePending) qs.set('includePending', '1');
+                if (reqTab === 'products' && _includePending) qs.set('includePending', '1');
             }
 
             const data = await apiFetch('/api/reports?' + qs.toString());
-            _reportCache.set(cacheKey, data);
+            _reportCache.set(cacheKey, { ts: Date.now(), data });
+            // Chống race condition khi bấm chuyển tab liên tục
+            if (reqSeq !== _repReqSeq) return;
             if (contentEl) {
-                contentEl.innerHTML = _renderTabContent(_activeTab, data, range.label);
+                contentEl.innerHTML = _renderTabContent(reqTab, data, range.label);
             }
         } catch (err) {
+            if (reqSeq !== _repReqSeq) return;
             if (!cachedData && contentEl) {
                 contentEl.innerHTML = `<div style="text-align:center;padding:40px;color:var(--danger);">Lỗi tải báo cáo từ Neon DB: ${esc(err.message)}</div>`;
             }
