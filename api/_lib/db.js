@@ -37,6 +37,9 @@ function cors(res, methods = 'GET, POST, PUT, PATCH, DELETE, OPTIONS', req = nul
     }
     res.setHeader('Access-Control-Allow-Methods', methods);
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    // Chống cache tuyệt đối cho mọi API (đảm bảo đồng bộ tức thì giữa Máy A và Máy B)
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
 }
 
 function sendServerError(res, tag, err) {

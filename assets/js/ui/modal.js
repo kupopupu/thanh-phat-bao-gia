@@ -173,7 +173,7 @@ async function _fetchAndRenderQuotes() {
                 ? `<button class="qlt-btn qlt-btn-del" title="Xóa báo giá" disabled>${I.trash ? I.trash('', 13.5) : 'Xóa'}</button>`
                 : `<button class="qlt-btn qlt-btn-del" title="Xóa báo giá" onclick="deleteSavedQuote('${id}')">${I.trash ? I.trash('', 13.5) : 'Xóa'}</button>`;
 
-            rows.push(`<tr>
+            rows.push(`<tr data-quote-id="${id}">
                 <td style="text-align:center;width:34px;" class="td-muted">${globalIdx + 1}</td>
                 <td style="width:78px;" class="td-code">${escapeHtml(q.quoteNumber || q.id)}</td>
                 <td style="width:210px;" class="td-strong" title="${escapeHtml(q.customerName || '')}">${escapeHtml(q.customerName || '—')}</td>
@@ -218,7 +218,7 @@ async function _fetchAndRenderQuotes() {
                 ? `<a href="tel:${phone}" class="mq-cust-phone">${phone}</a>`
                 : `<span class="mq-cust-phone-none">—</span>`;
 
-            cards.push(`<div class="mq-card status-${status}">
+            cards.push(`<div class="mq-card status-${status}" data-quote-id="${id}">
                 <div class="mq-card-head">
                     <div class="mq-head-left">
                         <span class="mq-card-idx">#${globalIdx + 1}</span>
@@ -313,29 +313,56 @@ function renderDashboardStats() {
     _syncFilterUI();
 }
 
+const _busyQuotes = new Set();
+
+function _setQuoteRowBusy(quoteId, isBusy) {
+    if (!quoteId) return;
+    if (isBusy) _busyQuotes.add(quoteId);
+    else _busyQuotes.delete(quoteId);
+
+    document.querySelectorAll(`[data-quote-id="${CSS.escape(String(quoteId))}"]`).forEach(el => {
+        el.style.opacity = isBusy ? '0.6' : '';
+        el.style.pointerEvents = isBusy ? 'none' : '';
+    });
+}
+
 async function deleteSavedQuote(id) {
+    if (!id || _busyQuotes.has(id)) return;
     if (!confirm('Xóa báo giá ' + id + ' khỏi cơ sở dữ liệu?')) return;
+    _setQuoteRowBusy(id, true);
     try {
         await deleteQuoteFromAPI(id);
-        showNotification('Đã xóa báo giá: ' + id);
-        await renderQuoteList();
-        if (typeof updateWarehouseBadge === 'function') updateWarehouseBadge();
+        showNotification('Đã xóa báo giá: ' + id, 'success');
+        await Promise.all([
+            renderQuoteList(),
+            typeof updateWarehouseBadge === 'function' ? updateWarehouseBadge() : Promise.resolve(),
+        ]);
     } catch (e) {
         showNotification('Lỗi xóa báo giá: ' + e.message, 'error');
+    } finally {
+        _setQuoteRowBusy(id, false);
     }
 }
 
 async function viewSavedQuote(id) {
-    const q = await loadQuoteIntoForm(id);
-    if (!q) return;
-    const title = document.getElementById('quoteFormModalTitle');
-    if (title) title.textContent = `Chỉnh sửa báo giá: ${id}`;
-    openQuoteFormModal();
+    if (!id || _busyQuotes.has(id)) return;
+    _setQuoteRowBusy(id, true);
+    showNotification('Đang tải chi tiết báo giá ' + id + '...', 'info');
+    try {
+        const q = await loadQuoteIntoForm(id, true);
+        if (!q) return;
+        const title = document.getElementById('quoteFormModalTitle');
+        if (title) title.textContent = `Chỉnh sửa báo giá: ${id}`;
+        openQuoteFormModal();
+    } finally {
+        _setQuoteRowBusy(id, false);
+    }
 }
 
 /* ── ORDER MANAGEMENT (PATCH lên Neon DB + Tự động xuất/hoàn kho) ───────── */
 
 function openConfirmOrderModal(quoteId) {
+    if (!quoteId || _busyQuotes.has(quoteId)) return;
     const q = (savedQuotes || []).find(x => x.id === quoteId);
     if (!q) return;
     window._confirmOrderId = quoteId;
@@ -343,16 +370,18 @@ function openConfirmOrderModal(quoteId) {
     const totEl = document.getElementById('comTotal');
     if (noEl)  noEl.textContent  = `Mã BG: ${q.quoteNumber || q.id}  •  ${q.customerName || 'Khách hàng'}`;
     if (totEl) totEl.textContent = `Tổng đơn: ${formatCurrency(Number(q.total) || 0)}`;
-    document.getElementById('confirmOrderModal').classList.add('show');
+    const modal = document.getElementById('confirmOrderModal');
+    if (modal) {
+        modal.querySelectorAll('button').forEach(b => { b.disabled = false; b.style.opacity = ''; });
+        modal.classList.add('show');
+    }
 }
 
 async function confirmOrderWithDeposit(quoteId, hasDeposit) {
+    if (!quoteId || _busyQuotes.has(quoteId)) return;
     const q = (savedQuotes || []).find(x => x.id === quoteId);
     if (!q) return;
     const total = Number(q.total) || 0;
-    const oldStatus = q.orderStatus;
-    const oldDeposit = q.depositAmount;
-    const oldReceived = q.receivedAmount;
 
     const patchPayload = hasDeposit ? {
         orderStatus:     'deposited',
@@ -366,61 +395,63 @@ async function confirmOrderWithDeposit(quoteId, hasDeposit) {
         depositDisabled: true,
     };
 
-    // Optimistic UI 0ms: Đóng modal và báo thành công ngay lập tức
-    Object.assign(q, patchPayload);
-    document.getElementById('confirmOrderModal')?.classList.remove('show');
-    showNotification(`Đã xác nhận đơn ${quoteId}!`, 'success');
+    const modal = document.getElementById('confirmOrderModal');
+    const btns = modal ? Array.from(modal.querySelectorAll('.com-btns button')) : [];
+    const origTexts = btns.map(b => b.textContent);
+    btns.forEach(b => { b.disabled = true; b.style.opacity = '0.65'; });
+    const activeBtn = hasDeposit ? btns[0] : btns[1];
+    if (activeBtn) activeBtn.textContent = 'Đang xác nhận...';
 
+    _setQuoteRowBusy(quoteId, true);
     try {
         await patchQuoteStatusToAPI(quoteId, patchPayload);
-        if (typeof updateWarehouseBadge === 'function') updateWarehouseBadge();
-        await renderQuoteList();
+        if (modal) modal.classList.remove('show');
+        showNotification(`Đã xác nhận đơn ${quoteId}!`, 'success');
+        await Promise.all([
+            renderQuoteList(),
+            typeof updateWarehouseBadge === 'function' ? updateWarehouseBadge() : Promise.resolve(),
+        ]);
     } catch (e) {
-        q.orderStatus = oldStatus;
-        q.depositAmount = oldDeposit;
-        q.receivedAmount = oldReceived;
-        await renderQuoteList();
         showNotification('Lỗi xác nhận đơn: ' + e.message, 'error');
+    } finally {
+        btns.forEach((b, i) => { b.disabled = false; b.style.opacity = ''; b.textContent = origTexts[i]; });
+        _setQuoteRowBusy(quoteId, false);
     }
 }
 
 async function markFullPayment(quoteId, skipConfirm) {
+    if (!quoteId || _busyQuotes.has(quoteId)) return false;
     const q = (savedQuotes || []).find(x => x.id === quoteId);
     const total = q ? (Number(q.total) || 0) : 0;
     const confirmMsg = total > 0
         ? `Xác nhận đã thu đủ ${formatCurrency(total)} cho đơn ${quoteId}?\n(Hệ thống sẽ tự động trừ tồn kho cho các sản phẩm trong đơn này)`
         : `Xác nhận đã thu đủ tiền cho đơn ${quoteId}?`;
-    if (!skipConfirm && !confirm(confirmMsg)) return;
+    if (!skipConfirm && !confirm(confirmMsg)) return false;
 
-    const oldStatus = q ? q.orderStatus : null;
-    const oldReceived = q ? q.receivedAmount : 0;
-    if (q) {
-        q.orderStatus = 'completed';
-        q.receivedAmount = total;
-    }
-    showNotification(`Đơn ${quoteId} đã hoàn thành & cập nhật tồn kho!`, 'success');
-
+    _setQuoteRowBusy(quoteId, true);
+    showNotification(`Đang cập nhật thu đủ đơn ${quoteId}...`, 'info');
     try {
         await patchQuoteStatusToAPI(quoteId, {
             orderStatus: 'completed',
         });
+        showNotification(`Đơn ${quoteId} đã hoàn thành & cập nhật tồn kho!`, 'success');
+        const tasks = [];
         if (document.querySelector('.container .main-content')?.style.display !== 'none') {
-            await renderQuoteList();
+            tasks.push(renderQuoteList());
         }
-        if (typeof updateWarehouseBadge === 'function') updateWarehouseBadge();
+        if (typeof updateWarehouseBadge === 'function') tasks.push(updateWarehouseBadge());
+        await Promise.all(tasks);
         return true;
     } catch (e) {
-        if (q) {
-            q.orderStatus = oldStatus;
-            q.receivedAmount = oldReceived;
-            renderQuoteList();
-        }
         showNotification('Lỗi cập nhật thanh toán: ' + e.message, 'error');
         return false;
+    } finally {
+        _setQuoteRowBusy(quoteId, false);
     }
 }
 
 async function recallOrderStatus(quoteId) {
+    if (!quoteId || _busyQuotes.has(quoteId)) return;
     const q = (savedQuotes || []).find(x => x.id === quoteId);
     if (!q) return;
     const status = q.orderStatus || 'pending';
@@ -436,10 +467,6 @@ async function recallOrderStatus(quoteId) {
     const extra = status === 'completed' ? '\n(Số lượng tồn kho đã trừ cho đơn này sẽ được tự động hoàn trả)' : '';
     if (!confirm(`Hoàn tác trạng thái từ "${label[status]}" về "${label[prevStatus]}"?${extra}`)) return;
 
-    const oldStatus = q.orderStatus;
-    const oldDeposit = q.depositAmount;
-    const oldReceived = q.receivedAmount;
-
     const patchFields = { orderStatus: prevStatus };
     if (prevStatus === 'pending') {
         patchFields.depositAmount   = 0;
@@ -451,33 +478,46 @@ async function recallOrderStatus(quoteId) {
         patchFields.receivedAmount = 0;
     }
 
-    // Optimistic UI 0ms: Cập nhật giao diện ngay lập tức
-    Object.assign(q, patchFields);
-    showNotification(`Đã hoàn tác trạng thái đơn ${quoteId}!`, 'info');
-
+    _setQuoteRowBusy(quoteId, true);
+    showNotification(`Đang hoàn tác đơn ${quoteId}...`, 'info');
     try {
         await patchQuoteStatusToAPI(quoteId, patchFields);
-        await renderQuoteList();
-        if (typeof updateWarehouseBadge === 'function') updateWarehouseBadge();
+        showNotification(`Đã hoàn tác trạng thái đơn ${quoteId}!`, 'success');
+        await Promise.all([
+            renderQuoteList(),
+            typeof updateWarehouseBadge === 'function' ? updateWarehouseBadge() : Promise.resolve(),
+        ]);
     } catch (e) {
-        q.orderStatus = oldStatus;
-        q.depositAmount = oldDeposit;
-        q.receivedAmount = oldReceived;
-        await renderQuoteList();
         showNotification('Lỗi hoàn tác: ' + e.message, 'error');
+    } finally {
+        _setQuoteRowBusy(quoteId, false);
     }
 }
 
 /* ── PREVIEW & EXPORT từ dashboard (tải chi tiết quote_items theo yêu cầu) ─ */
 
 async function previewSavedQuote(quoteId) {
-    const q = await loadQuoteIntoForm(quoteId, true);
-    if (!q) return;
-    if (typeof previewQuote === 'function') previewQuote();
+    if (!quoteId || _busyQuotes.has(quoteId)) return;
+    _setQuoteRowBusy(quoteId, true);
+    showNotification('Đang tải bản xem trước ' + quoteId + '...', 'info');
+    try {
+        const q = await loadQuoteIntoForm(quoteId, true);
+        if (!q) return;
+        if (typeof previewQuote === 'function') previewQuote();
+    } finally {
+        _setQuoteRowBusy(quoteId, false);
+    }
 }
 
 async function exportJPGSavedQuote(quoteId) {
-    const q = await loadQuoteIntoForm(quoteId, true);
-    if (!q) return;
-    if (typeof exportQuoteAsJPG === 'function') await exportQuoteAsJPG();
+    if (!quoteId || _busyQuotes.has(quoteId)) return;
+    _setQuoteRowBusy(quoteId, true);
+    showNotification('Đang chuẩn bị ảnh JPG cho đơn ' + quoteId + '...', 'info');
+    try {
+        const q = await loadQuoteIntoForm(quoteId, true);
+        if (!q) return;
+        if (typeof exportQuoteAsJPG === 'function') await exportQuoteAsJPG();
+    } finally {
+        _setQuoteRowBusy(quoteId, false);
+    }
 }

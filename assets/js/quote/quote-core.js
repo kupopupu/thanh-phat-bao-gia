@@ -29,6 +29,7 @@ async function finalizeQuoteNumber() {
         if (btn) {
             btn.disabled = true;
             btn.style.opacity = '0.7';
+            btn.textContent = 'Đang lưu...';
         }
 
         const isEdit = !!window.editingQuoteId;

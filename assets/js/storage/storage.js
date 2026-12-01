@@ -33,23 +33,39 @@ function _markSyncTime(ok) {
 }
 
 async function apiFetch(path, options) {
-    const res = await fetch(_apiUrl(path), Object.assign({
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-    }, options || {}));
-    const data = await res.json().catch(() => ({}));
-    if (res.status === 401) {
-        if (typeof window.showLoginOverlay === 'function') {
-            window.showLoginOverlay(data.error || 'Vui lòng đăng nhập lại.');
+    const controller = new AbortController();
+    const timeoutMs = (options && options.timeoutMs) || 15000;
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const fetchOpts = Object.assign({
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+        }, options || {});
+        const res = await fetch(_apiUrl(path), fetchOpts);
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+            if (typeof window.showLoginOverlay === 'function') {
+                window.showLoginOverlay(data.error || 'Vui lòng đăng nhập lại.');
+            }
+            throw new Error(data.error || 'Phiên đăng nhập hết hạn');
         }
-        throw new Error(data.error || 'Phiên đăng nhập hết hạn');
+        if (!res.ok) {
+            _markSyncTime(false);
+            throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        _markSyncTime(true);
+        return data;
+    } catch (err) {
+        if (err && err.name === 'AbortError') {
+            _markSyncTime(false);
+            throw new Error('Kết nối tới máy chủ quá chậm (timeout 15s). Vui lòng thử lại.');
+        }
+        throw err;
+    } finally {
+        clearTimeout(timer);
     }
-    if (!res.ok) {
-        _markSyncTime(false);
-        throw new Error(data.error || `HTTP ${res.status}`);
-    }
-    _markSyncTime(true);
-    return data;
 }
 window.apiFetch = apiFetch;
 
@@ -365,3 +381,39 @@ async function initApiSync() {
         }
     }
 }
+
+/* ── 6. TỰ ĐỘNG ĐỒNG BỘ NHẸ KHI QUAY LẠI TAB (Chống lệch Máy A <-> Máy B, 0 bão query) ── */
+(function _setupFocusAutoSync() {
+    if (typeof document === 'undefined') return;
+    let _lastAutoSyncAt = Date.now();
+    const MIN_SYNC_GAP_MS = 15000; // Tối thiểu 15 giây mới làm mới 1 lần khi quay lại tab
+
+    function _maybeRefreshActiveView() {
+        if (document.visibilityState && document.visibilityState !== 'visible') return;
+        const now = Date.now();
+        if (now - _lastAutoSyncAt < MIN_SYNC_GAP_MS) return;
+
+        // Không làm mới nếu chưa đăng nhập hoặc đang mở form sửa/lập báo giá
+        const loginOv = document.getElementById('tpLoginOverlay');
+        if (loginOv && loginOv.style.display !== 'none' && loginOv.classList.contains('show')) return;
+        const quoteModal = document.getElementById('quoteFormModal');
+        if (quoteModal && quoteModal.style.display === 'block') return;
+        const confirmModal = document.getElementById('confirmOrderModal');
+        if (confirmModal && confirmModal.classList.contains('show')) return;
+
+        _lastAutoSyncAt = now;
+        invalidateAppCaches(['all']);
+
+        // Chỉ refresh đúng màn hình đang hiển thị (1 query duy nhất, không gây bão query)
+        const mainEl = document.querySelector('.container .main-content');
+        const whEl   = document.getElementById('warehousePage');
+        if (whEl && whEl.style.display !== 'none' && typeof window.refreshWarehouseView === 'function') {
+            window.refreshWarehouseView();
+        } else if (mainEl && mainEl.style.display !== 'none' && typeof renderQuoteList === 'function') {
+            renderQuoteList();
+        }
+    }
+
+    document.addEventListener('visibilitychange', _maybeRefreshActiveView);
+    window.addEventListener('focus', _maybeRefreshActiveView);
+})();
