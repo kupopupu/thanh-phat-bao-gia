@@ -330,6 +330,7 @@ async function deleteSavedQuote(id) {
     if (!id || _busyQuotes.has(id)) return;
     if (!confirm('Xóa báo giá ' + id + ' khỏi cơ sở dữ liệu?')) return;
     _setQuoteRowBusy(id, true);
+    if (typeof showLoadingOverlay === 'function') showLoadingOverlay(`Đang xóa báo giá ${id}`, 'Đang cập nhật cơ sở dữ liệu...');
     try {
         await deleteQuoteFromAPI(id);
         showNotification('Đã xóa báo giá: ' + id, 'success');
@@ -340,6 +341,7 @@ async function deleteSavedQuote(id) {
     } catch (e) {
         showNotification('Lỗi xóa báo giá: ' + e.message, 'error');
     } finally {
+        if (typeof hideLoadingOverlay === 'function') hideLoadingOverlay();
         _setQuoteRowBusy(id, false);
     }
 }
@@ -347,7 +349,7 @@ async function deleteSavedQuote(id) {
 async function viewSavedQuote(id) {
     if (!id || _busyQuotes.has(id)) return;
     _setQuoteRowBusy(id, true);
-    showNotification('Đang tải chi tiết báo giá ' + id + '...', 'info');
+    if (typeof showLoadingOverlay === 'function') showLoadingOverlay(`Đang mở báo giá ${id}`, 'Đang tải chi tiết sản phẩm từ hệ thống...');
     try {
         const q = await loadQuoteIntoForm(id, true);
         if (!q) return;
@@ -355,6 +357,7 @@ async function viewSavedQuote(id) {
         if (title) title.textContent = `Chỉnh sửa báo giá: ${id}`;
         openQuoteFormModal();
     } finally {
+        if (typeof hideLoadingOverlay === 'function') hideLoadingOverlay();
         _setQuoteRowBusy(id, false);
     }
 }
@@ -403,6 +406,7 @@ async function confirmOrderWithDeposit(quoteId, hasDeposit) {
     if (activeBtn) activeBtn.textContent = 'Đang xác nhận...';
 
     _setQuoteRowBusy(quoteId, true);
+    if (typeof showLoadingOverlay === 'function') showLoadingOverlay(`Đang xác nhận đơn ${quoteId}`, 'Đang lưu trạng thái lên hệ thống...');
     try {
         await patchQuoteStatusToAPI(quoteId, patchPayload);
         if (modal) modal.classList.remove('show');
@@ -414,6 +418,7 @@ async function confirmOrderWithDeposit(quoteId, hasDeposit) {
     } catch (e) {
         showNotification('Lỗi xác nhận đơn: ' + e.message, 'error');
     } finally {
+        if (typeof hideLoadingOverlay === 'function') hideLoadingOverlay();
         btns.forEach((b, i) => { b.disabled = false; b.style.opacity = ''; b.textContent = origTexts[i]; });
         _setQuoteRowBusy(quoteId, false);
     }
@@ -429,7 +434,7 @@ async function markFullPayment(quoteId, skipConfirm) {
     if (!skipConfirm && !confirm(confirmMsg)) return false;
 
     _setQuoteRowBusy(quoteId, true);
-    showNotification(`Đang cập nhật thu đủ đơn ${quoteId}...`, 'info');
+    if (typeof showLoadingOverlay === 'function') showLoadingOverlay(`Đang chốt thu đủ đơn ${quoteId}`, 'Đang cập nhật thanh toán & tự động trừ tồn kho...');
     try {
         await patchQuoteStatusToAPI(quoteId, {
             orderStatus: 'completed',
@@ -446,6 +451,7 @@ async function markFullPayment(quoteId, skipConfirm) {
         showNotification('Lỗi cập nhật thanh toán: ' + e.message, 'error');
         return false;
     } finally {
+        if (typeof hideLoadingOverlay === 'function') hideLoadingOverlay();
         _setQuoteRowBusy(quoteId, false);
     }
 }
@@ -479,7 +485,7 @@ async function recallOrderStatus(quoteId) {
     }
 
     _setQuoteRowBusy(quoteId, true);
-    showNotification(`Đang hoàn tác đơn ${quoteId}...`, 'info');
+    if (typeof showLoadingOverlay === 'function') showLoadingOverlay(`Đang hoàn tác đơn ${quoteId}`, 'Đang khôi phục trạng thái và tồn kho...');
     try {
         await patchQuoteStatusToAPI(quoteId, patchFields);
         showNotification(`Đã hoàn tác trạng thái đơn ${quoteId}!`, 'success');
@@ -490,6 +496,7 @@ async function recallOrderStatus(quoteId) {
     } catch (e) {
         showNotification('Lỗi hoàn tác: ' + e.message, 'error');
     } finally {
+        if (typeof hideLoadingOverlay === 'function') hideLoadingOverlay();
         _setQuoteRowBusy(quoteId, false);
     }
 }
@@ -499,12 +506,13 @@ async function recallOrderStatus(quoteId) {
 async function previewSavedQuote(quoteId) {
     if (!quoteId || _busyQuotes.has(quoteId)) return;
     _setQuoteRowBusy(quoteId, true);
-    showNotification('Đang tải bản xem trước ' + quoteId + '...', 'info');
+    if (typeof showLoadingOverlay === 'function') showLoadingOverlay(`Đang tải bản xem trước`, `Đang nạp dữ liệu in cho đơn ${quoteId}...`);
     try {
         const q = await loadQuoteIntoForm(quoteId, true);
         if (!q) return;
         if (typeof previewQuote === 'function') previewQuote();
     } finally {
+        if (typeof hideLoadingOverlay === 'function') hideLoadingOverlay();
         _setQuoteRowBusy(quoteId, false);
     }
 }
@@ -512,12 +520,13 @@ async function previewSavedQuote(quoteId) {
 async function exportJPGSavedQuote(quoteId) {
     if (!quoteId || _busyQuotes.has(quoteId)) return;
     _setQuoteRowBusy(quoteId, true);
-    showNotification('Đang chuẩn bị ảnh JPG cho đơn ' + quoteId + '...', 'info');
+    if (typeof showLoadingOverlay === 'function') showLoadingOverlay(`Đang xuất ảnh JPG`, `Đang tạo hình ảnh báo giá ${quoteId}...`);
     try {
         const q = await loadQuoteIntoForm(quoteId, true);
         if (!q) return;
         if (typeof exportQuoteAsJPG === 'function') await exportQuoteAsJPG();
     } finally {
+        if (typeof hideLoadingOverlay === 'function') hideLoadingOverlay();
         _setQuoteRowBusy(quoteId, false);
     }
 }

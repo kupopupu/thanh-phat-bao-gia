@@ -304,8 +304,8 @@ function upsertCustomer(code, name, phone, address) {
 /* ── 5. SAO LƯU & ĐỒNG BỘ THỦ CÔNG ────────────────────────────────────────── */
 
 async function exportAllDataBackup() {
+    if (typeof showLoadingOverlay === 'function') showLoadingOverlay('Đang tạo bản sao lưu', 'Đang tổng hợp dữ liệu từ Neon DB...');
     try {
-        if (typeof showNotification === 'function') showNotification('Đang tải dữ liệu sao lưu từ Neon DB...', 'info');
         const [quotesData, products, customers, invData] = await Promise.all([
             apiFetch('/api/quotes?page=1&limit=100'),
             fetchProductsFromAPI(),
@@ -332,6 +332,8 @@ async function exportAllDataBackup() {
         if (typeof showNotification === 'function') showNotification('Đã xuất file sao lưu từ Neon PostgreSQL!', 'success');
     } catch (e) {
         if (typeof showNotification === 'function') showNotification('Lỗi sao lưu: ' + e.message, 'error');
+    } finally {
+        if (typeof hideLoadingOverlay === 'function') hideLoadingOverlay();
     }
 }
 
@@ -343,8 +345,8 @@ function handleBackupRestore(event) {
 }
 
 async function syncCloudDatabase() {
+    if (typeof showLoadingOverlay === 'function') showLoadingOverlay('Đang đồng bộ dữ liệu', 'Đang tải dữ liệu mới nhất từ Neon PostgreSQL...');
     try {
-        if (typeof showNotification === 'function') showNotification('Đang làm mới dữ liệu từ Neon PostgreSQL...', 'info');
         invalidateAppCaches(['all']);
         const info = await apiFetch('/api/health');
         if (info && info.ok) {
@@ -361,6 +363,8 @@ async function syncCloudDatabase() {
         }
     } catch (err) {
         if (typeof showNotification === 'function') showNotification('Lỗi kết nối Neon DB: ' + err.message, 'error');
+    } finally {
+        if (typeof hideLoadingOverlay === 'function') hideLoadingOverlay();
     }
 }
 

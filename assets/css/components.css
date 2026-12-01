@@ -673,3 +673,144 @@ input::placeholder {
     cursor: not-allowed;
 }
 
+/* ── Global Loading Overlay (Tự động theo chủ đề Sáng / Tối) ──────────────── */
+#tpLoadingOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(240, 247, 255, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
+}
+
+#tpLoadingOverlay.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: all;
+}
+
+#tpLoadingOverlay .tp-lo-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    min-width: 260px;
+    max-width: 340px;
+    padding: 24px 28px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    box-shadow: 0 18px 44px rgba(10, 25, 47, 0.14), 0 2px 8px rgba(29, 117, 174, 0.08);
+    transform: translateY(6px) scale(0.97);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: "Be Vietnam Pro", sans-serif;
+}
+
+#tpLoadingOverlay.show .tp-lo-card {
+    transform: translateY(0) scale(1);
+}
+
+#tpLoadingOverlay .tp-lo-spinner {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+}
+
+#tpLoadingOverlay .tp-lo-spinner::before,
+#tpLoadingOverlay .tp-lo-spinner::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    border-style: solid;
+}
+
+#tpLoadingOverlay .tp-lo-spinner::before {
+    inset: 0;
+    border-width: 3.5px;
+    border-color: #e0effe;
+    border-top-color: #1d75ae;
+    border-right-color: #38bdf8;
+    animation: tpSpinCW 0.85s cubic-bezier(0.5, 0.15, 0.5, 0.85) infinite;
+}
+
+#tpLoadingOverlay .tp-lo-spinner::after {
+    inset: 9px;
+    border-width: 2.5px;
+    border-color: transparent;
+    border-bottom-color: #38bdf8;
+    border-left-color: #0b2545;
+    opacity: 0.7;
+    animation: tpSpinCCW 1.15s linear infinite;
+}
+
+#tpLoadingOverlay .tp-lo-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0a192f;
+    line-height: 1.35;
+}
+
+#tpLoadingOverlay .tp-lo-sub {
+    font-size: 12.2px;
+    font-weight: 500;
+    color: #64748b;
+    line-height: 1.45;
+    margin-top: -8px;
+}
+
+/* Chế độ Tối (Midnight Navy Glass) */
+html.dark-mode #tpLoadingOverlay,
+body.dark-mode #tpLoadingOverlay {
+    background: rgba(6, 16, 30, 0.78);
+}
+
+html.dark-mode #tpLoadingOverlay .tp-lo-card,
+body.dark-mode #tpLoadingOverlay .tp-lo-card {
+    background: #0b192c;
+    border-color: rgba(56, 189, 248, 0.25);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(56, 189, 248, 0.08);
+}
+
+html.dark-mode #tpLoadingOverlay .tp-lo-spinner::before,
+body.dark-mode #tpLoadingOverlay .tp-lo-spinner::before {
+    border-color: rgba(56, 189, 248, 0.14);
+    border-top-color: #38bdf8;
+    border-right-color: #7dd3fc;
+}
+
+html.dark-mode #tpLoadingOverlay .tp-lo-spinner::after,
+body.dark-mode #tpLoadingOverlay .tp-lo-spinner::after {
+    border-bottom-color: #1d75ae;
+    border-left-color: #7dd3fc;
+    opacity: 0.85;
+}
+
+html.dark-mode #tpLoadingOverlay .tp-lo-title,
+body.dark-mode #tpLoadingOverlay .tp-lo-title {
+    color: #f0f7ff;
+}
+
+html.dark-mode #tpLoadingOverlay .tp-lo-sub,
+body.dark-mode #tpLoadingOverlay .tp-lo-sub {
+    color: #829ab1;
+}
+
+@keyframes tpSpinCW {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes tpSpinCCW {
+    to { transform: rotate(-360deg); }
+}
+
+

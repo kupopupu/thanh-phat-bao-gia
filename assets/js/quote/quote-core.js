@@ -34,6 +34,12 @@ async function finalizeQuoteNumber() {
 
         const isEdit = !!window.editingQuoteId;
         const targetId = isEdit ? window.editingQuoteId : (window._nextQuoteId || '');
+        if (typeof showLoadingOverlay === 'function') {
+            showLoadingOverlay(
+                isEdit ? `Đang lưu thay đổi báo giá ${targetId}` : 'Đang lưu báo giá mới',
+                'Đang đồng bộ dữ liệu lên hệ thống...'
+            );
+        }
         const res = await saveCurrentQuote({ id: targetId });
         const assigned = (res && res.id) || targetId;
 
@@ -56,6 +62,7 @@ async function finalizeQuoteNumber() {
         console.error('finalizeQuoteNumber failed', e);
         showNotification('Lỗi lưu báo giá: ' + e.message, 'error');
     } finally {
+        if (typeof hideLoadingOverlay === 'function') hideLoadingOverlay();
         if (btn) {
             btn.disabled = false;
             btn.style.opacity = '1';

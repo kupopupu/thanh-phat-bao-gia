@@ -49,3 +49,57 @@ function showNotification(message, type = 'info', duration = 3000) {
         setTimeout(() => note.remove(), 260);
     }, duration);
 }
+
+/* ── Global Theme-Aware Loading Overlay ────────────────────────────────────── */
+let _tpLoadingDepth = 0;
+
+function _ensureLoadingOverlayEl() {
+    let el = document.getElementById('tpLoadingOverlay');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'tpLoadingOverlay';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.innerHTML = `
+        <div class="tp-lo-card">
+            <div class="tp-lo-spinner" aria-hidden="true"></div>
+            <div class="tp-lo-title" id="tpLoTitle">Đang xử lý...</div>
+            <div class="tp-lo-sub" id="tpLoSub">Vui lòng chờ trong giây lát</div>
+        </div>
+    `;
+    document.body.appendChild(el);
+    return el;
+}
+
+/**
+ * Hiển thị overlay loading đồng bộ chủ đề Sáng / Tối.
+ * @param {string} [title='Đang xử lý...']
+ * @param {string} [subtitle='Vui lòng chờ trong giây lát']
+ */
+function showLoadingOverlay(title, subtitle) {
+    const el = _ensureLoadingOverlayEl();
+    _tpLoadingDepth++;
+    const titleEl = document.getElementById('tpLoTitle');
+    const subEl   = document.getElementById('tpLoSub');
+    if (titleEl) titleEl.textContent = title || 'Đang xử lý...';
+    if (subEl) {
+        const sub = subtitle !== undefined ? subtitle : 'Vui lòng chờ trong giây lát';
+        subEl.textContent = sub;
+        subEl.style.display = sub ? '' : 'none';
+    }
+    requestAnimationFrame(() => el.classList.add('show'));
+}
+
+/**
+ * Ẩn overlay loading (hỗ trợ đếm lồng nhau hoặc force đóng ngay).
+ * @param {boolean} [force=false]
+ */
+function hideLoadingOverlay(force = false) {
+    _tpLoadingDepth = force ? 0 : Math.max(0, _tpLoadingDepth - 1);
+    if (_tpLoadingDepth > 0) return;
+    const el = document.getElementById('tpLoadingOverlay');
+    if (el) el.classList.remove('show');
+}
+
+window.showLoadingOverlay = showLoadingOverlay;
+window.hideLoadingOverlay = hideLoadingOverlay;
