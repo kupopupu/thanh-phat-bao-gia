@@ -282,7 +282,7 @@ function generateQuoteHTMLFullWidth() {
     });
   }
   if (!qrSrc) {
-    qrSrc = '/assets/image/Mã QR Techcombank-02.png';
+    qrSrc = `https://img.vietqr.io/image/VPB-0966767731-compact2.png?amount=${_qrAmount}&addInfo=${encodeURIComponent(qrCustomerInfo)}&accountName=${encodeURIComponent('NGUYEN THANH HIEN')}`;
   }
 
   let totalPoints = 0;
@@ -429,12 +429,12 @@ function generateQuoteHTMLFullWidth() {
           <!-- QR + bank info -->
           <div style="flex:1.5;background:#FFFFFF;padding:10px;border-radius:8px;display:flex;gap:6px;align-items:center;border:1px solid #e0e8f0;">
             <div style="display:flex;align-items:center;justify-content:center;">
-              <img src="${qrSrc}" alt="QR Techcombank" style="max-width:210px;max-height:${qrMaxH};width:auto;height:auto;display:block;" onerror="this.onerror=null;this.src='/assets/image/Mã QR Techcombank-02.png'"/>
+              <img src="${qrSrc}" alt="QR VPBank" style="max-width:210px;max-height:${qrMaxH};width:auto;height:auto;display:block;"/>
             </div>
             <div style="flex:1;font-size:${custFontSize};color:#333;line-height:1.4;padding-left:4px;">
               <div style="font-weight:700;color:#1D75AE;margin-bottom:4px;">THÔNG TIN CHUYỂN KHOẢN</div>
-              <div><strong>Ngân hàng:</strong> TechcomBank</div>
-              <div><strong>Số tài khoản:</strong> 19038289004015</div>
+              <div><strong>Ngân hàng:</strong> VPBank</div>
+              <div><strong>Số tài khoản:</strong> 0966767731</div>
               <div><strong>Chủ tài khoản:</strong> Nguyễn Thanh Hiền</div>
               ${_qrAmount > 0 ? `<div><strong>Số tiền:</strong> <span style="color:#d9534f;font-weight:700;">${formatCurrency(_qrAmount)}</span></div>` : ''}
               <div><strong>Nội dung:</strong> ${escapeHtml(qrCustomerInfo)}</div>

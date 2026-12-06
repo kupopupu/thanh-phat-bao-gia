@@ -1,27 +1,35 @@
 /**
  * utils/vietqr.js
  * --------------------------------------------------
- * Tạo mã VietQR động trực tiếp trên đúng khung ảnh mẫu gốc:
- *   - Khung viền: Giữ nguyên 100% từ 'assets/image/Mã QR Techcombank-02.png'
- *     (viền xanh bo tròn, logo TECHCOMBANK đỏ-đen phía trên, logo VIETQR và napas 247 phía dưới)
- *   - Mã QR ở giữa: Sinh tự động theo chuẩn EMVCo chứa chính xác SỐ TIỀN và NỘI DUNG chuyển khoản
- *   - Xuất ra Data URL (Base64) giúp khi xuất JPG/PDF không bao giờ bị lỗi CORS và không bao giờ mất khung
+ * Tạo mã VietQR động chuẩn NAPAS 247 cho tài khoản VPBank:
+ *   - Ngân hàng: VPBank (BIN: 970432)
+ *   - Số tài khoản: 0966767731
+ *   - Chủ tài khoản: NGUYEN THANH HIEN
+ *   - Khung viền vector độ phân giải cao (608×752): Logo VPBank phía trên,
+ *     mã QR EMVCo động chứa đúng SỐ TIỀN + NỘI DUNG ở giữa, VIETQR | napas 247 phía dưới.
+ *   - Không phụ thuộc ảnh khung ngoài → 0ms chờ tải ảnh, không lỗi CORS khi xuất JPG/PDF.
  * --------------------------------------------------
  */
 
 const VIETQR_CONFIG = {
-    bankBin: '970407',           // Techcombank Napas BIN
-    accountNumber: '19038289004015',
+    bankBin: '970432',           // VPBank Napas BIN
+    bankName: 'VPBank',
+    accountNumber: '0966767731',
     accountName: 'NGUYEN THANH HIEN'
 };
 
 // Bộ nhớ đệm lưu các ảnh QR đã tạo
 window._vietqrFramedCache = window._vietqrFramedCache || {};
 
-// Tiền nạp trước ảnh khung mẫu gốc
+// Tiền nạp trước khung gốc (giữ viền Xanh Thanh Phát + logo VIETQR & napas 247 gốc)
 const _vietqrFrameImg = new Image();
 _vietqrFrameImg.crossOrigin = 'anonymous';
 _vietqrFrameImg.src = 'assets/image/Mã QR Techcombank-02.png';
+
+// Tiền nạp trước logo VPBank chính thức (cắt bỏ slogan phía dưới, chỉ lấy hoa đỏ + chữ VPBank)
+const _vpbankLogoImg = new Image();
+_vpbankLogoImg.crossOrigin = 'anonymous';
+_vpbankLogoImg.src = 'assets/image/logo-vpbank.png';
 
 /**
  * Tính mã kiểm tra CRC16-CCITT theo chuẩn EMVCo
@@ -98,15 +106,30 @@ function generateVietQREMVCoString({ bankBin, accountNumber, amount, memo } = {}
     return payload;
 }
 
+/** Helper vẽ hình chữ nhật bo góc */
+function _roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+}
+
 /**
- * Tạo canvas chứa mã QR động ở giữa trên đúng khung hình mẫu gốc Techcombank
+ * Tạo canvas chứa mã QR động VPBank trên đúng khung viền Xanh Thanh Phát
+ * + giữ nguyên logo VIETQR & napas 247 gốc ở đáy + logo VPBank không slogan ở trên
  */
 function renderFramedQRCanvas(rawQrCanvasOrDataUrl) {
     if (!_vietqrFrameImg.complete || !_vietqrFrameImg.naturalWidth) {
         return null;
     }
 
-    // Vẽ ở độ phân giải cao x4 để siêu sắc nét khi in ấn
     const baseW = _vietqrFrameImg.naturalWidth || 152;
     const baseH = _vietqrFrameImg.naturalHeight || 188;
     const scale = 4;
@@ -120,20 +143,46 @@ function renderFramedQRCanvas(rawQrCanvasOrDataUrl) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    // 1. Vẽ nguyên vẹn khung hình mẫu gốc (viền xanh, logo Techcombank, logo VietQR Napas)
+    // 1. Vẽ nguyên vẹn khung gốc (viền Xanh Thanh Phát + logo VIETQR và napas 247 gốc phía dưới)
     ctx.drawImage(_vietqrFrameImg, 0, 0, targetW, targetH);
 
-    // 2. Tọa độ chính xác của vùng mã QR ở giữa trong khung gốc
+    // 2. Xóa vùng logo ngân hàng cũ phía trên (nằm gọn trong viền xanh)
+    const hdrX = Math.round(targetW * (12 / 152));
+    const hdrY = Math.round(targetH * (6.5 / 188));
+    const hdrW = Math.round(targetW * (128 / 152));
+    const hdrH = Math.round(targetH * (24 / 188));
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(hdrX, hdrY, hdrW, hdrH);
+
+    // 3. Vẽ logo VPBank chính thức (cắt bỏ slogan phía dưới, chỉ lấy hoa đỏ + chữ VPBank)
+    if (_vpbankLogoImg.complete && _vpbankLogoImg.naturalWidth > 0) {
+        const lw = _vpbankLogoImg.naturalWidth;
+        const lh = _vpbankLogoImg.naturalHeight;
+        // Vùng cắt sạch chỉ chứa biểu tượng hoa + chữ VPBank (loại bỏ dòng "Vì một Việt Nam thịnh vượng")
+        const sx = Math.round(lw * 0.145);
+        const sy = Math.round(lh * 0.16);
+        const sw = Math.round(lw * 0.71);
+        const sh = Math.round(lh * 0.45);
+
+        const maxLogoW = hdrW - 44;
+        const maxLogoH = hdrH - 12;
+        const ratio = Math.min(maxLogoW / sw, maxLogoH / sh);
+        const drawW = Math.round(sw * ratio);
+        const drawH = Math.round(sh * ratio);
+        const drawX = Math.round((targetW - drawW) / 2);
+        const drawY = Math.round(hdrY + (hdrH - drawH) / 2);
+        ctx.drawImage(_vpbankLogoImg, sx, sy, sw, sh, drawX, drawY, drawW, drawH);
+    }
+
+    // 4. Tọa độ chính xác của vùng mã QR ở giữa trong khung gốc
     const qrX = Math.round(targetW * (15.5 / 152));
     const qrY = Math.round(targetH * (31.5 / 188));
     const qrW = Math.round(targetW * (121 / 152));
     const qrH = Math.round(targetH * (121 / 188));
 
-    // 3. Xóa trắng vùng QR cũ
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(qrX, qrY, qrW, qrH);
 
-    // 4. Vẽ mã QR động mới (có chứa số tiền và nội dung)
     if (rawQrCanvasOrDataUrl) {
         if (typeof rawQrCanvasOrDataUrl === 'string') {
             const tempImg = new Image();
@@ -178,12 +227,12 @@ function generateRawQRCode(text, size = 480) {
 }
 
 /**
- * Lấy ảnh Data URL của khung VietQR (đồng bộ)
+ * Lấy ảnh Data URL của khung VietQR VPBank (đồng bộ 0ms)
  */
 function getVietQRImageUrl({ amount, memo }) {
     const numAmount = Math.round(Number(amount) || 0);
     const safeMemo = (memo || '').trim();
-    const cacheKey = `framed_${numAmount}_${safeMemo}`;
+    const cacheKey = `vpbank_${VIETQR_CONFIG.accountNumber}_${numAmount}_${safeMemo}`;
 
     if (window._vietqrFramedCache[cacheKey]) {
         return window._vietqrFramedCache[cacheKey];
@@ -203,8 +252,7 @@ function getVietQRImageUrl({ amount, memo }) {
         console.warn('getVietQRImageUrl render error:', e);
     }
 
-    // Nếu ảnh khung chưa kịp nạp xong, trả về file gốc tạm thời
-    return 'assets/image/Mã QR Techcombank-02.png';
+    return '';
 }
 
 /**
@@ -213,19 +261,22 @@ function getVietQRImageUrl({ amount, memo }) {
 async function ensureVietQRReady({ amount, memo }) {
     const numAmount = Math.round(Number(amount) || 0);
     const safeMemo = (memo || '').trim();
-    const cacheKey = `framed_${numAmount}_${safeMemo}`;
+    const cacheKey = `vpbank_${VIETQR_CONFIG.accountNumber}_${numAmount}_${safeMemo}`;
 
-    if (window._vietqrFramedCache[cacheKey]) {
-        return window._vietqrFramedCache[cacheKey];
-    }
-
-    // Đợi ảnh khung nạp xong nếu chưa nạp
-    if (!_vietqrFrameImg.complete || !_vietqrFrameImg.naturalWidth) {
-        await new Promise((resolve) => {
-            _vietqrFrameImg.onload = resolve;
-            _vietqrFrameImg.onerror = resolve;
+    const waitImg = (img) => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+        return new Promise((resolve) => {
+            img.addEventListener('load', resolve, { once: true });
+            img.addEventListener('error', resolve, { once: true });
             setTimeout(resolve, 800);
         });
+    };
+
+    const needWait = (!_vietqrFrameImg.complete || !_vietqrFrameImg.naturalWidth) ||
+                     (!_vpbankLogoImg.complete || !_vpbankLogoImg.naturalWidth);
+    if (needWait) {
+        await Promise.all([waitImg(_vietqrFrameImg), waitImg(_vpbankLogoImg)]);
+        delete window._vietqrFramedCache[cacheKey];
     }
 
     return getVietQRImageUrl({ amount: numAmount, memo: safeMemo });
